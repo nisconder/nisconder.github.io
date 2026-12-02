@@ -1,7 +1,7 @@
 {
   "version": 1,
   "owner": "nisconder",
-  "syncedAt": "2026-11-30T16:16:05.673Z",
+  "syncedAt": "2026-12-02T04:39:35.649Z",
   "repositories": [
     {
       "id": 1449359414,
@@ -42,7 +42,19 @@
       "language": "C#",
       "stars": 3,
       "createdAt": "2026-11-28T08:40:17Z",
-      "pushedAt": "2026-11-28T09:02:31Z",
+      "pushedAt": "2026-12-02T02:02:59Z",
+      "topics": []
+    },
+    {
+      "id": 1480109519,
+      "name": "ccwhy",
+      "description": "Explain recorded C and C++ compile flags and compare candidate build contexts for a header.",
+      "sourceUrl": "https://github.com/nisconder/ccwhy",
+      "projectUrl": null,
+      "language": "JavaScript",
+      "stars": 0,
+      "createdAt": "2026-12-02T02:03:47Z",
+      "pushedAt": "2026-12-02T02:04:39Z",
       "topics": []
     },
     {
@@ -106,7 +118,7 @@
       "language": "TypeScript",
       "stars": 10,
       "createdAt": "2026-07-29T10:29:10Z",
-      "pushedAt": "2026-11-19T07:55:23Z",
+      "pushedAt": "2026-12-01T08:14:44Z",
       "topics": [
         "ai-agents",
         "cli",
@@ -169,7 +181,7 @@
       "language": "JavaScript",
       "stars": 3,
       "createdAt": "2026-10-30T14:28:35Z",
-      "pushedAt": "2026-11-10T13:45:16Z",
+      "pushedAt": "2026-12-01T15:59:51Z",
       "topics": [
         "developer-tools",
         "diff",
@@ -189,7 +201,7 @@
       "language": "JavaScript",
       "stars": 4,
       "createdAt": "2026-08-29T11:39:28Z",
-      "pushedAt": "2026-11-13T02:42:48Z",
+      "pushedAt": "2026-12-01T15:59:36Z",
       "topics": [
         "bidi",
         "browser-tool",
@@ -212,7 +224,7 @@
       "language": "JavaScript",
       "stars": 4,
       "createdAt": "2026-10-23T11:47:09Z",
-      "pushedAt": "2026-11-13T12:50:59Z",
+      "pushedAt": "2026-12-01T15:59:42Z",
       "topics": [
         "cli",
         "diagnostics",
