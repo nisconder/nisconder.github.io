@@ -1,7 +1,7 @@
 {
   "version": 1,
   "owner": "nisconder",
-  "syncedAt": "2026-12-02T04:39:35.649Z",
+  "syncedAt": "2026-12-03T04:23:21.027Z",
   "repositories": [
     {
       "id": 1449359414,
@@ -52,7 +52,7 @@
       "sourceUrl": "https://github.com/nisconder/ccwhy",
       "projectUrl": null,
       "language": "JavaScript",
-      "stars": 0,
+      "stars": 1,
       "createdAt": "2026-12-02T02:03:47Z",
       "pushedAt": "2026-12-02T02:04:39Z",
       "topics": []
@@ -118,7 +118,7 @@
       "language": "TypeScript",
       "stars": 10,
       "createdAt": "2026-07-29T10:29:10Z",
-      "pushedAt": "2026-12-01T08:14:44Z",
+      "pushedAt": "2026-12-02T13:25:25Z",
       "topics": [
         "ai-agents",
         "cli",
