@@ -60,13 +60,34 @@ test('built homepage has separate complete article entries, not a nested recomme
   assert.equal(new Set(links).size, articles.length, 'the featured cards do not repeat one article')
 })
 
-test('both cards share typography and switch from equal desktop columns to one mobile column', () => {
-  assert.match(source, /\.home-articles\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/)
-  assert.match(source, /@media \(max-width: 52rem\)\s*\{\s*\.home-articles,[^{]*\{\s*grid-template-columns:\s*minmax\(0, 1fr\)/)
-  const headingRule = source.match(/\.article-panel h2\s*\{([^}]+)\}/)?.[1]
+test('the same uncropped title style is used for both homepage entries', () => {
+  const rows = readFileSync(new URL('../../src/components/PostRow.astro', import.meta.url), 'utf8')
+  const headingRule = rows.match(/\.post-title\s*\{([^}]+)\}/)?.[1]
   assert.ok(headingRule)
   assert.match(headingRule, /overflow-wrap:\s*anywhere/)
-  assert.ok(!/ellipsis|line-clamp|nowrap/.test(headingRule))
-  assert.ok(!source.includes('latest-panel__pinned'))
-  assert.ok(!source.includes('.article-panel--pinned h2'), 'the pinned heading is not made smaller')
+  assert.doesNotMatch(rows, /ellipsis|line-clamp|nowrap/)
+  assert.doesNotMatch(rows, /\.article-panel--pinned\s+[^{}]*\.post-title/)
+})
+
+test('the reading list precedes the player and stacks above it on narrow screens', () => {
+  const html = readFileSync(new URL('../../dist/index.html', import.meta.url), 'utf8')
+  const list = html.indexOf('class="home-articles"')
+  assert.ok(list > 0 && list < html.indexOf('<record-turntable'))
+  assert.match(source, /\.home-lead\s*\{[^}]*grid-template-columns:\s*minmax\([^)]+\) minmax\([^)]+\)/)
+  assert.match(source, /@media \(max-width: 58rem\)\s*\{\s*\.home-lead,[^{]*\{\s*grid-template-columns:\s*minmax\(0, 1fr\)/)
+})
+
+test('homepage and archive use the same cover for each illustrated article and link to its permalink', () => {
+  const read = path => readFileSync(new URL('../../dist/' + path, import.meta.url), 'utf8')
+  const home = read('index.html')
+  const archive = read('articles/index.html')
+  assert.match(archive, /<a class="post-cover"[^>]*>\s*<img src="[^"]+"/, 'archive includes the illustrated posts')
+  for (const match of home.matchAll(/<article\b[^>]*class="[^"]*article-panel[^"]*"[^>]*>([\s\S]*?)<\/article>/g)) {
+    const titleLink = match[1].match(/<h2[^>]*><a[^>]*href="([^"]+)"/)?.[1]
+    const cover = match[1].match(/<a class="post-cover" href="([^"]+)"[^>]*>\s*<img src="([^"]+)"/)
+    if (!cover) continue
+    assert.equal(cover[1], titleLink)
+    assert.ok(archive.includes('src="' + cover[2] + '"'))
+    assert.ok(read(cover[1].slice(1) + 'index.html').includes('src="' + cover[2] + '"'))
+  }
 })

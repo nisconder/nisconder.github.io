@@ -27,15 +27,15 @@ const interestPoints = await getInterestJourney('about')
       <h2>我记录的内容</h2>
       <dl class="about-list">
         <div>
-          <dt>技术笔记</dt>
+          <dt><a href="/articles/?category=技术">技术笔记</a></dt>
           <dd>写代码时踩过的坑、搭过的服务和折腾过的工具。这个博客本身也是一路实践留下的结果。</dd>
         </div>
         <div>
-          <dt>随笔与思考</dt>
+          <dt><a href="/articles/?category=随笔">随笔与思考</a></dt>
           <dd>关于哲学、社会和文化现象的零碎想法。它们不一定给出答案，但会尽量把问题讲明白。</dd>
         </div>
         <div>
-          <dt>音乐收藏</dt>
+          <dt><a href="/music/">音乐收藏</a></dt>
           <dd>用歌单保存某个阶段反复听过的音乐，偶尔也写几句与音乐有关的记忆。</dd>
         </div>
         <div>
@@ -110,7 +110,6 @@ const interestPoints = await getInterestJourney('about')
   }
   .about-copy:first-child {
     grid-row: span 2;
-    border-block-start: 3px solid var(--color-primary);
     background: var(--feature-surface);
   }
   .about-copy > :last-child { margin-block-end: 0; }

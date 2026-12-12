@@ -276,3 +276,8 @@ export const sortedSoftwareProjects = sortSoftwareProjects(softwareProjects, 'pr
 
 export const featuredSoftware =
   sortedSoftwareProjects.find((project) => project.featured) ?? sortedSoftwareProjects[0]
+
+// The homepage links to a small selection with an introduction by the author.
+// The full project index also includes new repositories awaiting an introduction.
+const describedProjects = new Set(softwareCatalog.filter(project => project.summary.trim()).map(project => project.slug))
+export const homeProjects = sortedSoftwareProjects.filter(project => describedProjects.has(project.slug)).slice(0, 3)

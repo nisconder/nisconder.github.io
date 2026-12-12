@@ -30,7 +30,6 @@ const headingId = `continue-path-${Astro.url.pathname.replace(/[^a-z0-9]+/gi, '-
     <section class="continue-path axis-section" aria-labelledby={headingId}>
       <header class="continue-path__header">
         <div>
-          <p class="eyebrow">CONTINUE / PATH</p>
           <h2 id={headingId}>{title}</h2>
         </div>
         <p>{description}</p>
@@ -114,7 +113,7 @@ const headingId = `continue-path-${Astro.url.pathname.replace(/[^a-z0-9]+/gi, '-
   .continue-path__item a {
     position: relative;
     display: grid;
-    min-height: 10.5rem;
+    min-height: 8rem;
     height: 100%;
     align-content: start;
     gap: 0.6rem;
@@ -126,14 +125,6 @@ const headingId = `continue-path-${Astro.url.pathname.replace(/[^a-z0-9]+/gi, '-
 
   .continue-path__item:first-child a {
     background: color-mix(in srgb, var(--color-primary-soft), transparent 44%);
-  }
-
-  .continue-path__item a::before {
-    width: 0.7rem;
-    height: 0.7rem;
-    margin-block-end: 0.2rem;
-    background: var(--path-accent);
-    content: '';
   }
 
   .continue-path__item a:hover {
@@ -174,13 +165,6 @@ const headingId = `continue-path-${Astro.url.pathname.replace(/[^a-z0-9]+/gi, '-
     font-size: var(--text-sm);
     font-weight: 700;
     line-height: 1.5;
-  }
-
-  .continue-path__item a[href='/music/'] strong {
-    max-width: 100%;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
   }
 
   .continue-path__arrow {

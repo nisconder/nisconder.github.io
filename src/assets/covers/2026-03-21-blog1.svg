@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180">
+  <defs>
+    <linearGradient id="sunset" x2=".12" y2=".88">
+      <stop stop-color="#ee8058"/><stop offset=".62" stop-color="#ffc983"/><stop offset="1" stop-color="#ffebad"/>
+    </linearGradient>
+    <path id="tree" d="m0 0-5 17 3-2-7 14 4-2-7 15 6-3-11 20 9-6-12 21 17-5v8h6v-8l17 5L9 54l8 4L6 39l7 3-8-16 4 3-7-15 3 3Z"/>
+  </defs>
+  <path fill="url(#sunset)" d="M0 0h240v180H0Z"/>
+  <circle cx="148" cy="65" r="44" fill="#fff2b5"/>
+  <path fill="#ffddb0" d="m0 43 49-2 76 5-72 1H0Zm7 14 53-4 34 3Zm144 14 52-4 37 1v5Zm16-36 33-6 33 1-35 4Z"/>
+  <path fill="#e78d61" d="M0 99 32 79l20 5 37-18 21 15 21 4 36 12 38-19 9 2 26-15v115H0Z"/>
+  <path fill="#ca6853" d="m0 90 31 7 22-4 17 4 48-13 56 25 66-26v97H0Z"/>
+  <path fill="#8c4853" d="m0 95 25 3 38 15 34 1 27-9 25 10 91-20v85H0Z"/>
+  <g fill="#5c374d">
+    <path d="m0 95 63 23 88 19 49-16 40-5v64H0Z"/>
+    <use href="#tree" transform="translate(201 94) scale(.52)"/>
+    <use href="#tree" transform="translate(220 73) scale(.75)"/>
+    <use href="#tree" transform="translate(233 93) scale(.52)"/>
+  </g>
+  <g fill="#24243d">
+    <path d="m0 81 19 17 26 4 17 12 34-5 30 2 28 14-21 6-6 9-10 4 10 19 15 17H0Zm156 99 38-17 13-11 33-10v38Z"/>
+    <use href="#tree" transform="translate(15 16) scale(1.23)"/>
+    <use href="#tree" transform="translate(39 60) scale(.72)"/>
+    <use href="#tree" transform="translate(53 75) scale(.51)"/>
+    <use href="#tree" transform="translate(231 90) scale(.95)"/>
+    <use href="#tree" transform="translate(209 128) scale(.51)"/>
+    <path d="M72 112q7-9 5-17-8 14-23 8 7-2 12-10 8-19 26-19l16-3 13-15 1-10 5 6 7-5 14-5-1 5-11 9-1 13-5-3 1 11-5-2-3 12-4 5-1 16 5 5h-10l-4-23-5 18 3 4h-9l2-23-13-1-5 11-3 11 2 4Z"/>
+    <path d="M94 84q-5 7-3 12l-3 12 4 5h-9l1-15-5-7Zm-8-45q6-3 12 3 2-6 9-7-7 3-8 10-5-5-13-6Zm-22 13q6-1 8 2 1-4 7-5-5 3-6 8-3-4-9-5Z"/>
+  </g>
+  <path fill="#483349" d="M9 105q29 14 72 9l40 6-31 6-16 16 7-18-21 11-24-16ZM0 124l42 21-24-1 17 24-35-9Zm69 56 19-34 19-15-10 15-1 19 9 15Z"/>
+</svg>

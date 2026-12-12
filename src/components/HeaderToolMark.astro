@@ -1,6 +1,6 @@
 <span class="site-tool-mark" aria-hidden="true">
   {[0, 1].map(() => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
       <slot />
     </svg>
   ))}
@@ -23,13 +23,13 @@
   }
 
   svg:first-child {
-    color: var(--color-primary);
+    color: currentColor;
     transform: translate(var(--tool-ink-offset), var(--tool-ink-offset));
   }
 
   svg:last-child {
     color: var(--color-secondary);
-    opacity: 0.32;
+    opacity: .18;
     transform: translate(var(--tool-echo-offset), var(--tool-echo-offset));
   }
 

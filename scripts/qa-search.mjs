@@ -170,6 +170,10 @@ const scenarios = {
     await phase(api.page, 'complete')
     assert.equal((await urls(api.page)).length, records.filter(item => item.kind === '合集').length)
     assert.ok((await api.page.locator('.search-result__meta').allTextContents()).every(text => text.startsWith('合集')))
+    // Categories apply to articles. The series view deliberately hides them.
+    assert.ok(await api.page.locator('[data-category-filter]').isHidden())
+    await api.page.locator('[data-search-type="article"]').click()
+    await api.page.locator('[data-category-filter]').waitFor()
     const category = await api.page.locator('[data-category]:not([data-category=""])').first().getAttribute('data-category')
     await api.page.locator('[data-category]:not([data-category=""])').first().click()
     await phase(api.page, 'complete')

@@ -28,7 +28,7 @@
 - 音乐页提供完整歌单、曲目切换与移动端触控操作。
 - 首页、文章、项目、音乐和关于页面均可留言；移动端留言区按需展开并延迟加载。
 - `/admin/` 是统一管理门户，可进入文章管理与 Waline 留言管理。
-- 支持青、紫、白拼色主题、深色模式和桌面／移动响应式布局。
+- 首页使用蓝色与橙色，湖畔列车随深浅模式切换日景和夜景。宽屏并排显示文章和唱机，窄屏先读文章。
 - 搜索页内嵌小型标题、摘要和标签索引，输入即可匹配；正文索引按需加载并复用。歌单与留言等第三方资源继续按需加载。
 
 ## 页面切换与动效
@@ -43,9 +43,21 @@
 
 搜索页内嵌公开标题、摘要、分类和标签，首次结果不依赖正文索引下载。只有含关键词的查询才请求 `/search-data/<内容哈希>.json`；分类与类型浏览不会下载正文。同一文档共享请求与归一化结果，新文档复用 HTTP 缓存，BFCache 返回保留内存结果；失败后可重试。正文结果返回前后若匹配列表未改变，不重复创建结果 DOM。输入使用逐帧合并，中文输入法组词期间不更新查询；切换关键词或清空后，旧请求不能覆盖当前界面。
 
-哈希由完整索引内容生成，该路径可长期缓存；内容变化会生成新路径。`/search-index.json` 保留兼容的全文数组格式。两份索引均排除草稿。站点图标由 Astro 生成 32px PNG，首页头像生成 WebP，原图用于分享元数据并保留后台兼容。
+哈希由完整索引内容生成，该路径可长期缓存；内容变化会生成新路径。`/search-index.json` 保留兼容的全文数组格式。两份索引均排除草稿。站点图标由 Astro 生成 32px PNG，页头头像生成 WebP，原图用于分享元数据并保留后台兼容。
 
 `scripts/qa-search.mjs` 检查实际浏览器的全文、IME、分类、慢请求竞争、失败重试及历史导航；`scripts/qa-native-navigation.mjs` 通过显式原生导航验证真实 BFCache、滚动与主题恢复、跨文档 HTTP 缓存、音乐暂停和留言控件。`scripts/qa-search-performance.mjs` 在固定网络/CPU模拟条件下记录首页、文章、搜索首屏与页面切换。报告输出在 `.deploy-search-performance/`，比较时使用相同服务器压缩与模拟设置，不把输入到动画帧的采样当作 INP 分数。BFCache 测试需禁用 Playwright 默认的 `--disable-back-forward-cache` 参数；HTTP 缓存检查不能使用会禁用缓存的请求拦截。
+
+## 前台组件与验收
+
+- `HomeMasthead.astro` 控制首页标题和颜色，插画在 `Lakeside.astro` 内。栏目标题与正文标题复用 `SectionMasthead.astro`。
+- 首页与归档共用 `PostRow.astro`。文章封面由 `PostCover.astro` 依次读取 `cover`、`image` 和 `src/assets/covers/<文章 ID>.svg`。没有封面时文本自动占满整行。桌面阅读页将封面放在目录上方。
+- 首页项目区最多展示三个已有手写介绍的项目，沿用项目页的维护优先排序。完整目录保留自动同步的新仓库。
+
+构建后运行 `node --test scripts/tests/*.test.mjs`。本地生产预览启动后，可以用已有的 Playwright 和 Chrome 检查日夜两种主题、窄屏布局、搜索、筛选、唱机入口和文章目录。将下方的依赖路径换成安装了 Playwright 的 node_modules 目录。
+
+```bash
+node scripts/qa-public-ui.mjs --modules /path/to/node_modules --url http://127.0.0.1:4321/
+```
 
 ## 原创项目目录
 

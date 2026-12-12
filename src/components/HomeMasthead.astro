@@ -1,0 +1,141 @@
+---
+import Lakeside from './Lakeside.astro'
+
+interface Props {
+  links: { href: string; label: string; count: number }[]
+}
+const { links } = Astro.props
+---
+
+<header class="home-dashboard" aria-labelledby="home-title">
+  <div class="landscape"><Lakeside /></div>
+  <div class="home-intro">
+    <h1 id="home-title">Nisconder<span aria-hidden="true">.</span></h1>
+    <p>写代码，读书，听歌，偶尔写点随笔。</p>
+    <nav class="home-dashboard__index" aria-label="按内容浏览">
+      {links.map(({ href, label, count }) => (
+        <a href={href}><span>{label}</span><strong>{count}</strong></a>
+      ))}
+    </nav>
+  </div>
+</header>
+
+<style>
+  .home-dashboard {
+    --zenith: #6ec4f6;
+    --air: #c1ecff;
+    --horizon: #fff2ce;
+    --mist: #e6f5ff;
+    --sun: #fff9d2;
+    --cloud: #fffefa;
+    --cloud-shadow: #e5f4ff;
+    --far: #a2d4ed;
+    --ridge: #73b4da;
+    --slope: #4888b5;
+    --island: #28638b;
+    --pine: #183e5e;
+    --iron: #122740;
+    --foam: #dcfaff;
+    --shallows: #6dcee9;
+    --water: #228ccb;
+    --sail: #fffdf5;
+    --coach: #fff2cd;
+    --trim: #8f9eaa;
+    --glass: #173751;
+    --glass-light: #6597b4;
+    --signal: #ed562a;
+    --reeds: #145563;
+    --petals: #ffbc4f;
+    --stars: 0;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    min-height: 0;
+    aspect-ratio: 10 / 3;
+    padding: 0 6% 7%;
+    overflow: hidden;
+    border-radius: 1.3rem;
+    background: var(--mist);
+    color: #102b4b;
+  }
+  :global([data-theme='dark']) .home-dashboard {
+    --zenith: #101f49;
+    --air: #505d95;
+    --horizon: #ef9890;
+    --mist: #192c4c;
+    --sun: #fff4ce;
+    --cloud: #686395;
+    --cloud-shadow: #454e7d;
+    --far: #5e6596;
+    --ridge: #394e80;
+    --slope: #2f426e;
+    --island: #1e3355;
+    --pine: #11223e;
+    --iron: #091328;
+    --foam: #ffb395;
+    --shallows: #867cad;
+    --water: #284d7d;
+    --sail: #ffc78b;
+    --coach: #96a0b7;
+    --trim: #475571;
+    --glass: #ff9f4a;
+    --glass-light: #ffe799;
+    --signal: #ec5931;
+    --reeds: #183754;
+    --petals: #e99755;
+    --stars: 1;
+    color: #eff6ff;
+  }
+  .landscape { position: absolute; inset: auto 0 0; z-index: -1; pointer-events: none; }
+  .home-intro { width: fit-content; }
+  .home-intro h1 {
+    margin: 0;
+    color: inherit;
+    font: 750 clamp(3.25rem, 6.1vw, 5rem)/1.07 var(--font-display);
+    letter-spacing: -.055em;
+  }
+  .home-intro h1 span { color: #f37141; }
+  .home-intro p { margin: .75rem 0 .6rem; font-size: clamp(.93rem, 1.35vw, 1.125rem); letter-spacing: .04em; }
+  .home-dashboard__index {
+    --link-gap: clamp(1.25rem, 3vw, 2.4rem);
+    display: flex;
+    align-items: center;
+    gap: var(--link-gap);
+  }
+  .home-dashboard__index a {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: .45rem;
+    padding-block: .56rem;
+    color: inherit;
+    font-size: .875rem;
+    text-decoration: none;
+  }
+  .home-dashboard__index a + a::before {
+    position: absolute;
+    inset: 36% auto 36% calc(var(--link-gap) / -2);
+    width: 1px;
+    background: currentColor;
+    opacity: .25;
+    content: '';
+  }
+  .home-dashboard__index strong { font-size: 1.08rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .home-dashboard__index a:hover span { text-decoration: underline; text-underline-offset: .35em; }
+  @media (max-width: 54rem) {
+    .home-dashboard { padding-left: 5%; }
+    .home-intro h1 { font-size: 6.2vw; }
+    .home-intro p { margin-block: .45rem .1rem; font-size: .875rem; letter-spacing: 0; }
+  }
+  @media (max-width: 44rem) {
+    .home-dashboard { aspect-ratio: auto; align-items: start; padding: 1.35rem 6% clamp(7.75rem, 34vw, 14rem); border-radius: 1rem; }
+    .landscape { left: -44%; width: 148%; }
+    .landscape::after { position: absolute; inset: -1px 0 56%; background: linear-gradient(var(--mist), transparent); content: ''; }
+    .home-intro h1 { font-size: clamp(2.35rem, 11vw, 3.2rem); }
+    .home-intro p { margin-top: .35rem; font-size: clamp(.78rem, 3.6vw, .95rem); }
+    .home-dashboard__index { --link-gap: 1.6rem; }
+    .home-dashboard__index a { gap: .35rem; font-size: .81rem; }
+    .home-dashboard__index strong { font-size: .95rem; }
+  }
+</style>

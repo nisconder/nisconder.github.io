@@ -87,11 +87,17 @@ try {
     assert.equal((await page.locator('h1').innerText()).trim(), entry.data.title, 'collection keeps its full title')
     const chapterLinks = await page.locator('.series-chapters > li').evaluateAll(items => items.map(item => {
       const link = item.querySelector('a')
-      return { href: link?.getAttribute('href'), text: link?.textContent }
+      return {
+        href: link?.getAttribute('href'),
+        title: link?.getAttribute('aria-label'),
+        visible: link?.firstChild?.textContent?.trim(),
+      }
     }))
     assert.deepEqual(chapterLinks.map(link => link.href), entry.posts.map(postUrl), `${entry.id} follows configured order`)
     for (const [index, post] of entry.posts.entries()) {
-      assert.ok(chapterLinks[index].text?.includes(post.data.title), `${entry.id} keeps the complete chapter title`)
+      const { title, visible } = chapterLinks[index]
+      assert.equal(title, post.data.title, `${entry.id} exposes the full chapter title to assistive technology`)
+      assert.ok(visible && title.endsWith(visible), `${entry.id} displays the chapter title without the shared prefix`)
     }
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href')
     assert.ok(canonical.endsWith(entry.href), 'collection has its own canonical URL')
@@ -115,7 +121,7 @@ try {
         }
         const geometry = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }))
         assert.ok(geometry.document <= geometry.viewport + 1, `${path} has no ${theme} overflow at ${width}px`)
-        const clippedTitles = await page.locator('.series-card h2, .series-card h3, .series-chapters h2, .series-chapters h3').evaluateAll(elements => elements.filter(element => {
+        const clippedTitles = await page.locator('.series-card h2, .series-card h3, .series-chapters h3, .series-chapters h4').evaluateAll(elements => elements.filter(element => {
           const css = getComputedStyle(element)
           return css.textOverflow === 'ellipsis' || (css.webkitLineClamp !== 'none' && css.webkitLineClamp !== '0')
         }).map(element => element.textContent))

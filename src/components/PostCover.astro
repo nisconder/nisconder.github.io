@@ -1,0 +1,27 @@
+---
+import { getPostUrl, type PostEntry } from '../lib/posts'
+
+interface Props { post: PostEntry; linked?: boolean }
+const { post, linked = false } = Astro.props
+const illustrations = import.meta.glob<string>('../assets/covers/*.svg', {
+  eager: true, query: '?url&no-inline', import: 'default',
+})
+const Frame = linked ? 'a' : 'div'
+const src = post.data.cover ?? post.data.image ?? illustrations[`../assets/covers/${post.id}.svg`]
+---
+{src && (
+  <Frame class="post-cover" href={linked ? getPostUrl(post) : undefined} aria-label={linked ? post.data.title : undefined} tabindex={linked ? -1 : undefined}>
+    <img src={src} width="240" height="180" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+  </Frame>
+)}
+
+<style>
+  .post-cover { display: block; border-radius: .85rem; }
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: .85rem;
+    object-fit: cover;
+  }
+</style>

@@ -6,14 +6,9 @@ import SeriesCard from '../../components/SeriesCard.astro'
 import { getPublishedSeries, getStandalonePosts } from '../../lib/series'
 import { getInterestJourney } from '../../lib/interests'
 import {
-  formatPostDate,
   getPostCalendarParts,
   getPostCategory,
-  getPostDateTime,
-  getPostDescription,
-  getPostReadingMinutes,
   getPostTags,
-  getPostUrl,
   getPublishedPosts,
 } from '../../lib/posts'
 
@@ -146,18 +141,7 @@ const interestPoints = await getInterestJourney('articles')
             <span data-year-count>{yearPosts.length} 篇独立文章</span>
           </header>
           <div class="post-list">
-            {yearPosts.map((post) => (
-              <PostRow
-                href={getPostUrl(post)}
-                title={post.data.title}
-                description={getPostDescription(post)}
-                date={formatPostDate(post.data.date)}
-                datetime={getPostDateTime(post.data.date)}
-                readingMinutes={getPostReadingMinutes(post)}
-                category={getPostCategory(post)}
-                tags={getPostTags(post)}
-              />
-            ))}
+            {yearPosts.map(post => <PostRow post={post} />)}
           </div>
         </section>
       ))}
@@ -352,7 +336,7 @@ const interestPoints = await getInterestJourney('articles')
     justify-content: space-between;
     gap: 0.35rem 1.5rem;
     padding-block: 0.35rem;
-    border-block: 1px solid var(--color-line);
+    border-block-end: 1px solid var(--color-line);
   }
 
   .articles-jump-nav,
@@ -401,9 +385,9 @@ const interestPoints = await getInterestJourney('articles')
 
   .category-index a:is(:hover, :focus-visible, [aria-current='page']),
   .topic-index a:is(:hover, :focus-visible) {
-    border-color: var(--color-secondary);
-    background: var(--color-secondary-soft);
-    color: var(--color-secondary);
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
   }
 
   .category-index > span,
@@ -428,7 +412,7 @@ const interestPoints = await getInterestJourney('articles')
   .articles-series,
   .articles-topics,
   .articles-tools + .year-archive {
-    margin-block-start: clamp(1.5rem, 4vw, 2.75rem);
+    margin-block-start: clamp(1.25rem, 3vw, 2rem);
   }
 
   .year-archive + .year-archive {
@@ -443,7 +427,6 @@ const interestPoints = await getInterestJourney('articles')
     padding-inline: 0.4rem;
   }
 
-  .year-archive,
   .articles-topics {
     padding: clamp(1rem, 3vw, 1.75rem);
     border: 1px solid var(--color-line);
@@ -451,8 +434,11 @@ const interestPoints = await getInterestJourney('articles')
     background: var(--color-card);
   }
 
-  .year-archive { border-block-start: 3px solid var(--color-primary); }
-  .year-archive :global(.post-row:first-child) { margin-block-start: 0.25rem; }
+  .year-archive .articles-section__heading {
+    padding-bottom: .75rem;
+    border-bottom: 1px solid var(--color-line);
+    margin-bottom: 1.1rem;
+  }
 
   .articles-section__heading {
     display: flex;

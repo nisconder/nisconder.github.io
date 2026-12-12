@@ -4,10 +4,10 @@ const year = new Date().getFullYear()
 
 <footer class="site-footer">
   <div class="site-footer__inner">
-    <p class="site-footer__statement">技术文章、个人项目、阅读与音乐记录。</p>
+    <a class="site-footer__statement" href="/">Nisconder</a>
     <nav class="site-footer__links" aria-label="站点索引">
       <a href="/articles/">文章</a>
-      <a href="/articles/#topics">索引</a>
+      <a href="/series/">合集</a>
       <a href="/music/">音乐</a>
       <a href="/software/">项目</a>
       <a href="/about/">关于</a>
@@ -43,7 +43,8 @@ const year = new Date().getFullYear()
     margin: 0;
   }
 
-  .site-footer__statement {
+  .site-footer .site-footer__statement {
+    font-weight: 750;
     color: var(--color-text);
     font-family: var(--font-display);
     font-size: 1rem;

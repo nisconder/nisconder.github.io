@@ -1,0 +1,141 @@
+// Run against a local production preview. See README for Playwright options.
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+import { resolve } from 'node:path'
+import { parseArgs } from 'node:util'
+
+const { values } = parseArgs({ options: {
+  url: { type: 'string', default: 'http://127.0.0.1:4321/' },
+  channel: { type: 'string', default: 'chrome' },
+  modules: { type: 'string', default: 'node_modules' },
+} })
+const base = new URL(values.url)
+assert.ok(['127.0.0.1', 'localhost'].includes(base.hostname))
+const { chromium } = createRequire(resolve(values.modules, 'package.json'))('playwright')
+const browser = await chromium.launch({ channel: values.channel, headless: true })
+const errors = []
+
+async function localPage(width, colorScheme) {
+  const page = await browser.newPage({
+    viewport: { width, height: 850 }, colorScheme, reducedMotion: 'reduce',
+    hasTouch: width < 600, isMobile: width < 600, serviceWorkers: 'block',
+  })
+  page.setDefaultTimeout(7000)
+  page.on('pageerror', error => errors.push(error.message))
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url())
+    return url.origin === base.origin && route.request().method() === 'GET'
+      ? route.continue() : route.abort()
+  })
+  return page
+}
+
+async function visit(page, path) {
+  const response = await page.goto(new URL(path, base).href)
+  assert.equal(response?.status(), 200, path)
+  await page.locator('main h1').waitFor()
+}
+
+async function layouts(theme) {
+  const page = await localPage(1440, theme)
+  const widths = [320, 375, 430, 640, 704, 721, 768, 844, 929, 1025, 1200, 1440]
+  const routes = ['/', '/articles/', '/series/', '/series/ics-8086/', '/software/', '/music/',
+    '/about/', '/search/?q=npm', '/rss/', '/gkd/', '/subscribe/']
+  await visit(page, '/')
+  routes.push(await page.locator('.post-title a').first().getAttribute('href'))
+  routes.push(await page.locator('chapter-folio ol a').first().getAttribute('href'))
+  for (const path of routes) {
+    await visit(page, path)
+    assert.equal(await page.locator('html').getAttribute('data-theme'), theme)
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: width === 844 ? 390 : 860 })
+      const issues = await page.evaluate(async () => {
+        await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
+        const problems = []
+        const bounds = selector => document.querySelector(selector)?.getBoundingClientRect()
+        const limit = document.documentElement.clientWidth
+        for (const node of document.querySelectorAll('.site-header__inner, .site-nav, .site-tools, .reading-frame, .post-title, .software-filter, .turntable__notes, .article-page__content, .section-masthead, .site-footer__inner')) {
+          const rect = node.getBoundingClientRect()
+          if (rect.width && (rect.right > limit + 1 || rect.left < -1 || node.scrollWidth > node.clientWidth + 2)) problems.push([node.className, limit, rect.left, rect.right, node.scrollWidth, node.clientWidth])
+        }
+        const articles = bounds('.home-articles')
+        const playlist = bounds('.home-music')
+        if (articles && playlist) {
+          if (innerWidth > 928 ? playlist.left < articles.right : playlist.top < articles.bottom) problems.push('article and music order')
+          if (innerWidth <= 430 && bounds('.post-title').top >= 600) problems.push('article below first screen')
+          for (const cover of document.querySelectorAll('.post-cover')) {
+            if (cover.clientWidth > articles.width * .36 || cover.clientWidth === 0) problems.push('cover sizing')
+          }
+          const titles = [...document.querySelectorAll('.post-title')].map(el => getComputedStyle(el).fontSize)
+          if (new Set(titles).size > 1) problems.push('inconsistent title sizes')
+        }
+        return problems
+      })
+      if (issues.length) errors.push({ path, width, theme, issues })
+    }
+  }
+  console.log(theme, routes.length * widths.length, 'layouts')
+  await page.close()
+}
+
+async function interactions(width) {
+  const page = await localPage(width, 'light')
+  const click = selector => page.locator(selector).first().click()
+  await visit(page, '/')
+  await click('[data-theme-toggle]')
+  await page.locator('html[data-theme="dark"]').waitFor()
+  await click('chapter-folio [data-step="1"]')
+  assert.match(await page.locator('chapter-folio output').innerText(), /^2 /)
+  await click('chapter-folio [data-step="-1"]')
+  assert.match(await page.locator('chapter-folio output').innerText(), /^1 /)
+  await click('.post-title a')
+  await page.locator('[data-reading-root]').waitFor()
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
+  assert.equal(await page.locator('.site-nav [aria-current]').getAttribute('href'), '/articles/')
+  if (width < 960) await click('[data-mobile-toc] summary')
+  await click('[data-toc-link]:visible')
+  await page.waitForFunction(() => location.hash && document.querySelector('[data-toc-link][aria-current]'))
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight * .5))
+  await page.waitForFunction(() => Number(document.querySelector('[data-reading-meter]').getAttribute('aria-valuenow')) > 10)
+  await click('.site-nav a[href="/articles/"]')
+  await click('[data-archive-category="随笔"]')
+  assert.equal(await page.locator('.post-row:visible:not([data-post-category="随笔"])').count(), 0)
+  assert.ok(await page.locator('.post-row:visible').count())
+  await click('[data-archive-category=""]')
+  assert.ok(await page.locator('.post-row:visible').count() >= 2)
+  await click('.site-nav a[href="/software/"]')
+  const input = page.locator('[data-software-filter] input')
+  await input.fill('npm-safe')
+  assert.ok(await page.locator('.software-card:visible').count() > 0)
+  await input.fill('no-project-with-this-name')
+  await page.locator('[data-software-empty]').waitFor()
+  await click('[data-software-clear]')
+  assert.equal(await input.inputValue(), '')
+  await click('.site-brand')
+  await page.locator('[data-preview-toggle]').waitFor()
+  const id = await page.locator('record-turntable').getAttribute('data-track-id')
+  await click('.turntable__listen')
+  await page.locator('[data-music-studio]').waitFor()
+  assert.equal(new URL(page.url()).searchParams.get('track'), id)
+  await click('[data-playlist-toggle]')
+  await page.locator('[data-playlist-extra]:visible').first().waitFor()
+  await page.keyboard.press('/')
+  await page.locator('[data-search-input]:focus').waitFor()
+  await page.locator('[data-search-input]').fill('npm-safe')
+  await page.locator('.search-result').first().waitFor()
+  await click('.site-brand')
+  await page.locator('#home-title').waitFor()
+  await click('[data-theme-toggle]')
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'light')
+  console.log(width, 'interaction checks passed')
+  await page.close()
+}
+
+try {
+  for (const theme of ['light', 'dark']) await layouts(theme)
+  for (const width of [375, 1440]) await interactions(width)
+} finally {
+  if (errors.length) console.error(errors.slice(0, 25))
+  await browser.close()
+}
+assert.deepEqual(errors, [])

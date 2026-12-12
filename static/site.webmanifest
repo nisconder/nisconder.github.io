@@ -6,8 +6,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "browser",
-  "background_color": "#e8f0f2",
-  "theme_color": "#246d75",
+  "background_color": "#fbfcfe",
+  "theme_color": "#fbfcfe",
   "icons": [
     {
       "src": "/img/nisconder-avatar.png",

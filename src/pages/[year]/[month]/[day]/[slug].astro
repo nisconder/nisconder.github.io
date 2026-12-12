@@ -3,6 +3,7 @@ import { render } from 'astro:content'
 import type { GetStaticPaths } from 'astro'
 import BaseLayout from '../../../../layouts/BaseLayout.astro'
 import SectionMasthead from '../../../../components/SectionMasthead.astro'
+import PostCover from '../../../../components/PostCover.astro'
 import ArticleProse from '../../../../components/ArticleProse.astro'
 import SeriesNavigation from '../../../../components/SeriesNavigation.astro'
 import { getPublishedSeries, getSeriesForPost, getStandalonePosts } from '../../../../lib/series'
@@ -102,6 +103,7 @@ const interestPoints = await getInterestJourney('article', post, postSeries[0])
           </nav>
         )}
       </div>
+      <PostCover post={post} />
     </SectionMasthead>
 
     <div class="article-page">
@@ -214,6 +216,12 @@ const interestPoints = await getInterestJourney('article', post, postSeries[0])
 </BaseLayout>
 
 <style>
+  [data-reading-root] {
+    --guide-width: 15rem;
+    --reading-gap: clamp(2rem, 5vw, 4.5rem);
+    max-width: calc(var(--content-width) + var(--reading-gap) + var(--guide-width));
+    margin-inline: auto;
+  }
   .article-footer {
     max-width: none;
   }
@@ -305,9 +313,9 @@ const interestPoints = await getInterestJourney('article', post, postSeries[0])
     z-index: 80;
     inset-block-start: 0;
     inset-inline: 0;
-    height: 4px;
+    height: 3px;
     overflow: hidden;
-    background: var(--color-secondary-soft);
+    background: transparent;
     pointer-events: none;
   }
 
@@ -324,44 +332,44 @@ const interestPoints = await getInterestJourney('article', post, postSeries[0])
 
   .article-page {
     display: grid;
-    grid-template-columns: minmax(11.75rem, 13.5rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) var(--guide-width);
     align-items: start;
-    gap: clamp(1.25rem, 3vw, 2rem);
+    gap: var(--reading-gap);
     min-width: 0;
     overflow: visible;
   }
 
   .article-kicker { margin: 0 0 0.25rem; }
-  .article-publication { margin-block-start: 0.85rem; }
-  .article-publication .article-tags { margin-block-start: 0.2rem; }
+  .article-publication {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.15rem;
+    margin-block-start: .8rem;
+  }
+  .article-publication .article-tags { margin: 0; }
   .article-page__content > :global(.prose) { margin-block-start: 0; }
 
   .article-page__content {
+    grid-area: 1 / 1;
     min-width: 0;
-    padding: clamp(1.25rem, 5vw, 4rem);
-    border: 1px solid var(--color-line-strong);
-    border-radius: var(--card-radius);
-    background: var(--color-card);
   }
 
   .reading-guide--desktop {
+    grid-area: 1 / 2;
     position: sticky;
     inset-block-start: 1.25rem;
     min-width: 0;
     max-height: calc(100vh - 2.5rem);
-    overflow: hidden;
-    border: 1px solid var(--color-line-strong);
-    border-block-start: 3px solid var(--color-primary);
-    border-radius: var(--card-radius);
-    background: var(--color-card);
+    overflow-y: auto;
+    border-inline-start: 1px solid var(--color-line);
+    scrollbar-width: thin;
   }
 
   .reading-guide__sticky {
     display: grid;
-    gap: 1rem;
-    max-height: inherit;
-    padding: 1.5rem 1.15rem 1.5rem 1.25rem;
-    overflow: hidden;
+    gap: .85rem;
+    padding-inline-start: 1.25rem;
   }
 
   .reading-meter__label {
@@ -383,12 +391,11 @@ const interestPoints = await getInterestJourney('article', post, postSeries[0])
 
   .reading-meter__track {
     display: block;
-    height: 0.45rem;
-    margin-block-start: 0.65rem;
+    height: .25rem;
+    margin-block-start: .35rem;
     overflow: hidden;
-    border: 1px solid var(--color-line-strong);
     border-radius: var(--card-radius);
-    background: var(--color-field);
+    background: var(--color-line);
   }
 
   .reading-toc {
@@ -427,10 +434,10 @@ const interestPoints = await getInterestJourney('article', post, postSeries[0])
   .reading-toc a,
   .reading-guide--mobile nav a {
     display: flex;
-    min-height: 2.75rem;
+    min-height: 2.5rem;
     align-items: center;
-    padding: 0.5rem 0.55rem;
-    border-inline-start: 0.25rem solid transparent;
+    padding: .45rem .55rem;
+    border-inline-start: 2px solid transparent;
     border-radius: calc(var(--card-radius) - 0.3rem);
     color: var(--color-text);
     font-size: 0.78rem;
@@ -449,11 +456,10 @@ const interestPoints = await getInterestJourney('article', post, postSeries[0])
   .reading-toc a[aria-current='location'],
   .reading-guide--mobile nav a[aria-current='location'] {
     border-inline-start-color: var(--color-primary);
-    border-radius: calc(var(--card-radius) - 0.15rem);
-    background: var(--color-secondary-soft);
-    color: var(--color-text);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-secondary), transparent 58%);
-    font-weight: 750;
+    border-radius: 0 var(--control-radius) var(--control-radius) 0;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-weight: 650;
   }
 
   .reading-guide__back {
@@ -482,6 +488,7 @@ const interestPoints = await getInterestJourney('article', post, postSeries[0])
   }
 
   @media (max-width: 60rem) {
+    [data-reading-root] { max-width: var(--content-width); }
     .article-page {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -492,21 +499,21 @@ const interestPoints = await getInterestJourney('article', post, postSeries[0])
 
     .reading-guide-mobile-shell {
       display: block;
-      margin-block: 1rem 1.35rem;
+      margin-block: 0 .8rem;
     }
 
     .reading-guide-mobile-shell--toc {
       position: sticky;
       z-index: 20;
       inset-block-start: 0;
-      padding-block: 0.5rem;
-      background: var(--color-card);
+      padding-block: .5rem;
+      background: var(--color-canvas);
     }
 
     .reading-guide--mobile {
-      border: 1px solid var(--color-line-strong);
-      border-radius: var(--card-radius);
-      background: var(--color-surface);
+      border: 1px solid var(--color-line);
+      border-radius: var(--control-radius);
+      background: var(--color-surface-soft);
     }
 
     .reading-guide--mobile summary,
@@ -576,7 +583,7 @@ const interestPoints = await getInterestJourney('article', post, postSeries[0])
       cursor: default;
     }
 
-    .prose :is(h2, h3, h4)[id] {
+    .article-page__content :global(.prose :is(h2, h3, h4)[id]) {
       scroll-margin-block-start: 5rem;
     }
   }
@@ -597,14 +604,6 @@ const interestPoints = await getInterestJourney('article', post, postSeries[0])
   }
 
   @media (max-width: 42rem) {
-    .article-page__content {
-      padding: clamp(0.85rem, 4vw, 1.3rem);
-    }
-
-    .prose {
-      margin-block-start: 1.35rem;
-    }
-
     .article-pagination {
       grid-template-columns: minmax(0, 1fr);
       gap: 0.75rem;
