@@ -5,10 +5,16 @@
   aria-label="切换为深色模式"
   aria-pressed="false"
 >
-  <span class="theme-toggle__polarity" aria-hidden="true">
-    <span></span>
-    <span></span>
-  </span>
+  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" aria-hidden="true">
+    <g class="moon">
+      <path d="M20 15A9 9 0 0 1 9 4a8.8 8.8 0 1 0 11 11Z" />
+      <path d="m17 2 1.2 3.8L22 7l-3.8 1.2L17 12l-1.2-3.8L12 7l3.8-1.2Z" stroke="none" fill="var(--accent)" />
+    </g>
+    <g class="sun">
+      <circle cx="12" cy="12" r="4.7" fill="var(--sunlight)" stroke="none" />
+      <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19" />
+    </g>
+  </svg>
   <span data-theme-label>深色</span>
 </button>
 
@@ -126,65 +132,9 @@
 
 <style>
   .theme-toggle { cursor: pointer; }
-  .theme-toggle__polarity {
-    position: relative;
-    display: block;
-    width: 1.25rem;
-    height: 1.25rem;
-    flex: 0 0 auto;
-    overflow: visible;
-    transform: rotate(0deg);
-    transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  .theme-toggle__polarity span {
-    position: absolute;
-    inset: 0.21rem;
-    border: 1.5px solid currentColor;
-    border-radius: 0.14rem;
-    transition: transform 170ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  .theme-toggle__polarity span:first-child {
-    background: color-mix(in srgb, var(--color-primary-soft), transparent 24%);
-    color: var(--color-primary);
-    transform: translate(-1px, -1px) rotate(45deg);
-  }
-
-  .theme-toggle__polarity span:last-child {
-    background: color-mix(in srgb, var(--color-secondary-soft), transparent 45%);
-    color: var(--color-secondary);
-    transform: translate(1.5px, 1.5px) rotate(45deg);
-  }
-
-  .theme-toggle[aria-pressed='true'] .theme-toggle__polarity {
-    transform: rotate(45deg);
-  }
-
-  .theme-toggle[aria-pressed='true'] .theme-toggle__polarity span {
-    border-radius: 50%;
-  }
-
-  .theme-toggle:hover .theme-toggle__polarity span:first-child {
-    transform: translate(-2.5px, -2.5px) rotate(45deg);
-  }
-
-  .theme-toggle:hover .theme-toggle__polarity span:last-child {
-    transform: translate(3px, 3px) rotate(45deg);
-  }
-
-  .theme-toggle[data-theme-switching='true'] .theme-toggle__polarity span:first-child,
-  .theme-toggle[data-theme-switching='true'] .theme-toggle__polarity span:last-child {
-    transform: translate(0, 0) rotate(45deg);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .theme-toggle__polarity {
-      transition: none;
-    }
-
-    .theme-toggle__polarity span {
-      transition: none;
-    }
-  }
+  .sun, :global([data-theme='dark']) .moon { display: none; }
+  :global([data-theme='dark']) .sun { display: inline; }
+  svg { transition: transform .32s var(--ease-settle); }
+  .theme-toggle:hover svg { transform: rotate(-20deg); }
+  .theme-toggle[data-theme-switching] svg { transform: rotate(30deg); }
 </style>

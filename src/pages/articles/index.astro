@@ -321,7 +321,7 @@ const interestPoints = await getInterestJourney('articles')
     background: var(--color-reading-panel);
     color: var(--color-on-reading-panel);
     cursor: pointer;
-    font-weight: 750;
+    font-weight: var(--weight-label);
   }
 
   .articles-search__field button:hover {
@@ -366,7 +366,7 @@ const interestPoints = await getInterestJourney('articles')
 
   .articles-jump-nav a {
     padding-inline: 0.25rem;
-    font-weight: 700;
+    font-weight: var(--weight-label);
   }
 
   .articles-jump-nav a:is(:hover, :focus-visible),
@@ -468,7 +468,7 @@ const interestPoints = await getInterestJourney('articles')
     overflow-wrap: anywhere;
   }
   .topic-index a[hidden] { display: none; }
-  .topic-index a[data-frequent] { font-weight: 700; background: var(--color-primary-soft); }
+  .topic-index a[data-frequent] { font-weight: var(--weight-label); background: var(--color-primary-soft); }
   .topics-toggle { margin-block-start: .8rem; min-height: 2.75rem; padding: .4rem .8rem; border: 1px solid var(--color-line-strong); border-radius: var(--control-radius); background: var(--color-card); color: var(--color-primary); cursor: pointer; }
 
 </style>

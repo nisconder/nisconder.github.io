@@ -1,4 +1,5 @@
 ---
+import StudyDesk from './StudyDesk.astro'
 import type { BlogSeries } from '../lib/series'
 import { getPostUrl } from '../lib/posts'
 import { chapterLabel } from '../lib/chapter-label'
@@ -18,6 +19,7 @@ const pages = Math.ceil(series.posts.length / 3)
   <div class="series-card__intro">
     <p class="series-card__meta">系列笔记 <span>·</span> {series.posts.length} 篇</p>
     <Heading class="series-card__title"><a data-astro-prefetch href={series.href}>{series.data.title}</a></Heading>
+    {series.id === 'ics-8086' && <span class="series-card__art"><StudyDesk /></span>}
     <p class="series-card__description">{series.data.description}</p>
     <a data-astro-prefetch class="series-card__open" href={series.href} aria-label={`查看《${series.data.title}》的完整目录`}>打开合集 <span aria-hidden="true">→</span></a>
   </div>
@@ -55,27 +57,32 @@ const pages = Math.ceil(series.posts.length / 3)
     border: 1px solid var(--color-line);
     border-radius: var(--card-radius);
     background: var(--color-card);
+    box-shadow: var(--paper-shadow);
   }
   .series-card__intro {
     min-width: 0;
     padding: clamp(1.25rem, 3vw, 2rem);
     border-radius: var(--card-radius) 0 0 var(--card-radius);
-    background: color-mix(in srgb, var(--color-secondary-soft) 36%, var(--color-card));
+    --ruling: color-mix(in srgb, var(--color-primary) 5%, transparent);
+    background-color: color-mix(in srgb, var(--color-secondary-soft) 34%, var(--color-card));
+    background-image: linear-gradient(var(--ruling) 1px, transparent 1px), linear-gradient(90deg, var(--ruling) 1px, transparent 1px);
+    background-size: 1.25rem 1.25rem;
   }
+  .series-card__art { float: right; width: min(36%, 12rem); margin: -.2rem 0 .25rem 1.1rem; }
   .series-card__meta { margin: 0 0 1rem; color: var(--color-secondary); font: 0.75rem/1.6 var(--font-utility); }
   .series-card__meta span { margin-inline: 0.45rem; }
-  .series-card__title { margin: 0 0 0.85rem; font: 700 clamp(1.45rem, 2.6vw, 2rem)/1.4 var(--font-display); overflow-wrap: anywhere; }
+  .series-card__title { margin: 0 0 0.85rem; font: var(--weight-title) clamp(1.45rem, 2.6vw, 2rem)/1.4 var(--font-display); overflow-wrap: anywhere; }
   .series-card__title a { color: var(--color-heading); text-decoration: none; }
   .series-card__title a:hover { color: var(--color-primary); }
   .series-card__description { margin: 0; color: var(--color-muted); font-size: 0.9375rem; line-height: 1.8; overflow-wrap: anywhere; }
   .series-card__open, .series-card__more { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 2.75rem; text-underline-offset: 0.25em; }
-  .series-card__open { margin-block-start: 0.75rem; color: var(--color-primary); font-size: 0.875rem; font-weight: 650; }
+  .series-card__open { text-decoration: none; margin-block-start: 0.75rem; color: var(--color-primary); font-size: 0.875rem; font-weight: var(--weight-label); }
   .series-card__contents {
     display: block; min-width: 0; padding: clamp(1.15rem, 2.6vw, 1.85rem);
     border-inline-start: 1px solid var(--color-line); border-radius: 0 var(--card-radius) var(--card-radius) 0;
     background: var(--color-card);
   }
-  .series-card__contents > p { margin: 0 0 0.4rem; color: var(--color-muted); font: 650 0.8rem/1.6 var(--font-body); }
+  .series-card__contents > p { margin: 0 0 0.4rem; color: var(--color-muted); font: var(--weight-label) 0.8rem/1.6 var(--font-body); }
   .series-card__paper { position: relative; isolation: isolate; perspective: 700px; overflow: clip; }
   .series-card__paper ol { display: grid; padding: 0; margin: 0; list-style: none; transform-origin: left center; }
   .series-card__contents[data-remaining] ol { grid-template-rows: repeat(3, minmax(2.95rem, auto)); }
@@ -91,7 +98,8 @@ const pages = Math.ceil(series.posts.length / 3)
   .series-card__paper li a:hover { color: var(--color-primary); text-decoration: underline; text-underline-offset: 0.2em; }
   .series-card__footer, .series-card__pager:not([hidden]) { display: flex; align-items: center; }
   .series-card__footer { flex-wrap: wrap; justify-content: space-between; gap: 0.15rem 0.7rem; padding-block-start: 0.45rem; }
-  .series-card__more { color: var(--color-muted); font-size: 0.8rem; }
+  .series-card__open:hover, .series-card__more:hover { text-decoration: underline; }
+  .series-card__more { text-decoration: none; color: var(--color-muted); font-size: 0.8rem; }
   .series-card__pager { gap: 0.15rem; }
   .series-card__pager output { min-width: 3.5ch; text-align: center; color: var(--color-muted); font: 0.75rem/1 var(--font-utility); }
   .series-card__pager button { width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--color-primary); font: 700 1.2rem/1 var(--font-body); cursor: pointer; }
@@ -100,6 +108,7 @@ const pages = Math.ceil(series.posts.length / 3)
   @media (max-width: 40rem) {
     .series-card { grid-template-columns: minmax(0, 1fr); }
     .series-card__intro { border-radius: var(--card-radius) var(--card-radius) 0 0; padding: 1.1rem 1.2rem 0.65rem; }
+    .series-card__art { width: 35%; margin: .4rem 0 0 .7rem; }
     .series-card__contents { padding: 0.85rem 1.2rem; border: 0; border-block-start: 1px solid var(--color-line); border-radius: 0 0 var(--card-radius) var(--card-radius); }
   }
 </style>

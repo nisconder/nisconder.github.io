@@ -104,12 +104,12 @@ const releaseHistory = [
   .gkd-start h2, .gkd-maintenance h2 { margin: 0 0 1.25rem; font-family: var(--font-display); font-size: var(--title-card); }
   .gkd-start .eyebrow { margin-block-end: 0.35rem; }
   .backup-address { margin-block-start: 0.75rem; border-block-start: 1px solid var(--color-line); }
-  .backup-address summary { padding-block: 0.8rem; color: var(--color-text); cursor: pointer; font-size: var(--text-sm); font-weight: 650; }
+  .backup-address summary { padding-block: 0.8rem; color: var(--color-text); cursor: pointer; font-size: var(--text-sm); font-weight: var(--weight-label); }
   .address-help { margin: 0 0 0.75rem; color: var(--color-muted); font-size: var(--text-sm); }
   .subscription-steps { border-inline-start: 1px solid var(--color-line); background: var(--color-primary-soft); }
   .subscription-steps ol { display: grid; gap: 1.2rem; margin: 0; padding-inline-start: 1.5rem; }
   .subscription-steps li { padding-inline-start: 0.35rem; }
-  .subscription-steps li::marker { color: var(--color-primary); font-family: var(--font-utility); font-weight: 800; }
+  .subscription-steps li::marker { color: var(--color-primary); font-family: var(--font-utility); font-weight: var(--weight-label); }
   .subscription-steps strong, .subscription-steps li span { display: block; }
   .subscription-steps li span, .steps-note { color: var(--color-muted); font-size: var(--text-sm); }
   .steps-note { padding-block-start: 1rem; margin: 1.25rem 0 0; border-block-start: 1px solid var(--color-line); }
@@ -118,14 +118,14 @@ const releaseHistory = [
   .release-history h2 { margin: 0; font-family: var(--font-display); font-size: var(--title-section); }
   .release-list { padding: 0; margin: 0; border-block-start: 1px solid var(--color-line-strong); list-style: none; }
   .release-list > li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1rem; padding-block: 1.5rem; border-block-end: 1px solid var(--color-line); }
-  .release-date { color: var(--color-primary); font-family: var(--font-utility); font-size: var(--text-sm); font-weight: 800; white-space: nowrap; }
+  .release-date { color: var(--color-primary); font-family: var(--font-utility); font-size: var(--text-sm); font-weight: var(--weight-label); white-space: nowrap; }
   .release-list h3 { margin: 0 0 0.75rem; font-family: var(--font-display); font-size: 1.15rem; }
   .release-list ul { display: grid; gap: 0.5rem; margin: 0; padding-inline-start: 1.1rem; color: var(--color-muted); font-size: var(--text-sm); line-height: 1.8; }
   .gkd-maintenance { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding-block: 1.5rem; border-block-start: 1px solid var(--color-line-strong); }
   .gkd-maintenance h2 { margin-block-end: 0.5rem; }
   .gkd-maintenance p { margin: 0; color: var(--color-muted); font-size: var(--text-sm); }
   .gkd-maintenance nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
-  .gkd-maintenance a { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.35rem; font-size: var(--text-sm); font-weight: 700; }
+  .gkd-maintenance a { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.35rem; font-size: var(--text-sm); font-weight: var(--weight-label); }
   @media (max-width: 48rem) {
     .gkd-start { grid-template-columns: minmax(0, 1fr); }
     .subscription-steps { border-inline-start: 0; border-block-start: 1px solid var(--color-line); }

@@ -1,5 +1,13 @@
 ---
+import Postmark from './Postmark.astro'
+import Signature from './Signature.astro'
 import Lakeside from './Lakeside.astro'
+
+const linkIcons: Record<string, string> = {
+  '/articles/': 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6v6h6M8 13h8m-8 4h5',
+  '/music/': 'M9 17V5l12-2v12M9 8l12-2M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0Zm12-2a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0Z',
+  '/software/': 'M3 8v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8L9 3H5a2 2 0 0 0-2 2v3h18',
+}
 
 interface Props {
   links: { href: string; label: string; count: number }[]
@@ -9,12 +17,18 @@ const { links } = Astro.props
 
 <header class="home-dashboard" aria-labelledby="home-title">
   <div class="landscape"><Lakeside /></div>
+  <Postmark />
   <div class="home-intro">
-    <h1 id="home-title">Nisconder<span aria-hidden="true">.</span></h1>
+    <h1 id="home-title"><span>Nisconder</span><Signature /></h1>
     <p>写代码，读书，听歌，偶尔写点随笔。</p>
     <nav class="home-dashboard__index" aria-label="按内容浏览">
       {links.map(({ href, label, count }) => (
-        <a href={href}><span>{label}</span><strong>{count}</strong></a>
+        <a href={href}>
+          <span>{label}</span><strong>{count}</strong>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d={linkIcons[href]} />
+          </svg>
+        </a>
       ))}
     </nav>
   </div>
@@ -22,30 +36,30 @@ const { links } = Astro.props
 
 <style>
   .home-dashboard {
-    --zenith: #6ec4f6;
-    --air: #c1ecff;
+    --zenith: #6ac5e8;
+    --air: #c6ebec;
     --horizon: #fff2ce;
-    --mist: #e6f5ff;
+    --mist: #fdf1d9;
     --sun: #fff9d2;
-    --cloud: #fffefa;
-    --cloud-shadow: #e5f4ff;
-    --far: #a2d4ed;
-    --ridge: #73b4da;
-    --slope: #4888b5;
-    --island: #28638b;
-    --pine: #183e5e;
-    --iron: #122740;
-    --foam: #dcfaff;
-    --shallows: #6dcee9;
-    --water: #228ccb;
+    --cloud: #fff9e9;
+    --cloud-shadow: #f8e3c8;
+    --far: #9ecfd6;
+    --ridge: #6fb4c8;
+    --slope: #448ca3;
+    --island: #20607a;
+    --pine: #18455a;
+    --iron: #112d40;
+    --foam: #fff9d9;
+    --shallows: #71d1cf;
+    --water: #258caa;
     --sail: #fffdf5;
     --coach: #fff2cd;
     --trim: #8f9eaa;
     --glass: #173751;
     --glass-light: #6597b4;
-    --signal: #ed562a;
-    --reeds: #145563;
-    --petals: #ffbc4f;
+    --signal: #f0532a;
+    --reeds: #17646b;
+    --petals: #ffb54b;
     --stars: 0;
     position: relative;
     isolation: isolate;
@@ -53,11 +67,12 @@ const { links } = Astro.props
     align-items: center;
     min-height: 0;
     aspect-ratio: 10 / 3;
-    padding: 0 6% 7%;
+    padding: 0 5.5% 6.5%;
     overflow: hidden;
-    border-radius: 1.3rem;
+    border-radius: 1.4rem;
+    box-shadow: var(--paper-shadow);
     background: var(--mist);
-    color: #102b4b;
+    color: #133a51;
   }
   :global([data-theme='dark']) .home-dashboard {
     --zenith: #101f49;
@@ -88,17 +103,21 @@ const { links } = Astro.props
     color: #eff6ff;
   }
   .landscape { position: absolute; inset: auto 0 0; z-index: -1; pointer-events: none; }
-  .home-intro { width: fit-content; }
-  .home-intro h1 {
-    margin: 0;
-    color: inherit;
-    font: 750 clamp(3.25rem, 6.1vw, 5rem)/1.07 var(--font-display);
-    letter-spacing: -.055em;
+  .home-dashboard::after {
+    position: absolute;
+    inset: 0;
+    background: var(--paper-texture);
+    box-shadow: var(--printed-edge);
+    border-radius: inherit;
+    content: '';
+    pointer-events: none;
   }
-  .home-intro h1 span { color: #f37141; }
-  .home-intro p { margin: .75rem 0 .6rem; font-size: clamp(.93rem, 1.35vw, 1.125rem); letter-spacing: .04em; }
+  .home-intro { width: fit-content; }
+  .home-intro h1 { width: min(35vw, 27rem); margin: 0 0 0 -.35rem; color: inherit; }
+  .home-intro h1 span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .home-intro p { margin: .68rem 0 .32rem; font-size: clamp(.93rem, 1.4vw, 1.125rem); font-weight: 400; letter-spacing: .05em; }
   .home-dashboard__index {
-    --link-gap: clamp(1.25rem, 3vw, 2.4rem);
+    --link-gap: clamp(1.25rem, 2.7vw, 2.25rem);
     display: flex;
     align-items: center;
     gap: var(--link-gap);
@@ -106,11 +125,11 @@ const { links } = Astro.props
   .home-dashboard__index a {
     position: relative;
     display: inline-flex;
-    align-items: baseline;
-    gap: .45rem;
+    align-items: center;
+    gap: .42rem;
     padding-block: .56rem;
     color: inherit;
-    font-size: .875rem;
+    font-size: .9rem;
     text-decoration: none;
   }
   .home-dashboard__index a + a::before {
@@ -121,21 +140,36 @@ const { links } = Astro.props
     opacity: .25;
     content: '';
   }
-  .home-dashboard__index strong { font-size: 1.08rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .home-dashboard__index svg { order: -1; }
+  .home-dashboard__index strong { font-size: 1.04rem; font-weight: 500; font-variant-numeric: tabular-nums; }
   .home-dashboard__index a:hover span { text-decoration: underline; text-underline-offset: .35em; }
   @media (max-width: 54rem) {
     .home-dashboard { padding-left: 5%; }
-    .home-intro h1 { font-size: 6.2vw; }
+    .home-intro h1 { width: 33vw; }
     .home-intro p { margin-block: .45rem .1rem; font-size: .875rem; letter-spacing: 0; }
   }
+  @media (min-width: 44.01rem) and (max-width: 66rem) {
+    .home-dashboard__index { --link-gap: 1.35rem; }
+    .home-dashboard__index a { gap: .3rem; font-size: .8rem; }
+    .home-dashboard__index strong { font-size: .91rem; }
+    .home-dashboard__index svg { width: .9rem; }
+  }
+  @media (min-width: 44.01rem) and (max-width: 52rem) {
+    .home-dashboard__index svg { display: none; }
+    .home-intro p { margin-top: .34rem; margin-bottom: -.12rem; font-size: .805rem; }
+  }
   @media (max-width: 44rem) {
-    .home-dashboard { aspect-ratio: auto; align-items: start; padding: 1.35rem 6% clamp(7.75rem, 34vw, 14rem); border-radius: 1rem; }
+    .home-dashboard { aspect-ratio: auto; align-items: start; padding: 1.25rem 6% clamp(7.75rem, 34vw, 14rem); border-radius: 1rem; }
     .landscape { left: -44%; width: 148%; }
     .landscape::after { position: absolute; inset: -1px 0 56%; background: linear-gradient(var(--mist), transparent); content: ''; }
-    .home-intro h1 { font-size: clamp(2.35rem, 11vw, 3.2rem); }
+    .home-intro h1 { width: min(55vw, 19rem); margin-left: -.16rem; }
     .home-intro p { margin-top: .35rem; font-size: clamp(.78rem, 3.6vw, .95rem); }
-    .home-dashboard__index { --link-gap: 1.6rem; }
+    .home-dashboard__index { --link-gap: clamp(1.25rem, 5.8vw, 2rem); }
+    .home-dashboard__index svg { width: 1rem; }
     .home-dashboard__index a { gap: .35rem; font-size: .81rem; }
     .home-dashboard__index strong { font-size: .95rem; }
+  }
+  @media (max-width: 22.5rem) {
+    .home-dashboard__index svg { display: none; }
   }
 </style>

@@ -46,6 +46,7 @@ async function layouts(theme) {
   routes.push(await page.locator('chapter-folio ol a').first().getAttribute('href'))
   for (const path of routes) {
     await visit(page, path)
+    await page.locator('.site-brand img').evaluate(img => img.decode())
     assert.equal(await page.locator('html').getAttribute('data-theme'), theme)
     for (const width of widths) {
       await page.setViewportSize({ width, height: width === 844 ? 390 : 860 })
@@ -58,6 +59,9 @@ async function layouts(theme) {
           const rect = node.getBoundingClientRect()
           if (rect.width && (rect.right > limit + 1 || rect.left < -1 || node.scrollWidth > node.clientWidth + 2)) problems.push([node.className, limit, rect.left, rect.right, node.scrollWidth, node.clientWidth])
         }
+        const portrait = document.querySelector('.site-brand img')
+        const avatar = portrait?.getBoundingClientRect()
+        if (!portrait?.naturalWidth || !portrait.currentSrc.includes('nisconder-avatar') || avatar.width < 28 || avatar.height < 28) problems.push('missing header portrait')
         const articles = bounds('.home-articles')
         const playlist = bounds('.home-music')
         if (articles && playlist) {
@@ -76,6 +80,25 @@ async function layouts(theme) {
   }
   console.log(theme, routes.length * widths.length, 'layouts')
   await page.close()
+}
+
+async function checkTrain(page) {
+  for (const [position, low, high] of [['start', 0, 1], ['middle', 25, 75], ['end', 99, 100]]) {
+    await page.evaluate(position => {
+      const prose = document.querySelector('[data-reading-body]')
+      const middle = scrollY + prose.getBoundingClientRect().top + prose.scrollHeight / 2 - innerHeight / 2
+      scrollTo(0, position === 'start' ? 0 : position === 'middle' ? middle : document.body.scrollHeight)
+    }, position)
+    await page.waitForFunction(([low, high]) => {
+      const meter = document.querySelector('[data-reading-meter]')
+      const percent = Number(meter.getAttribute('aria-valuenow'))
+      const rail = meter.querySelector('.reading-meter__track').getBoundingClientRect()
+      const train = meter.querySelector('[data-route-train] svg').getBoundingClientRect()
+      const expected = rail.left + (rail.width - train.width) * percent / 100
+      return percent >= low && percent <= high && train.width > 0 && Math.abs(train.left - expected) < 1
+    }, [low, high])
+  }
+  console.log('Train position follows the reading meter at the start, middle and end')
 }
 
 async function interactions(width) {
@@ -97,6 +120,7 @@ async function interactions(width) {
   await page.waitForFunction(() => location.hash && document.querySelector('[data-toc-link][aria-current]'))
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight * .5))
   await page.waitForFunction(() => Number(document.querySelector('[data-reading-meter]').getAttribute('aria-valuenow')) > 10)
+  if (width > 960) await checkTrain(page)
   await click('.site-nav a[href="/articles/"]')
   await click('[data-archive-category="随笔"]')
   assert.equal(await page.locator('.post-row:visible:not([data-post-category="随笔"])').count(), 0)

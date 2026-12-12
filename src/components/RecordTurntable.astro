@@ -1,4 +1,5 @@
 ---
+import NightSky from './NightSky.astro'
 import ListeningAudio from './ListeningAudio.astro'
 import { getTrackListeningUrl, isPlayableTrack, type PlaylistTrack } from '../lib/playlist'
 
@@ -18,6 +19,7 @@ const playable = isPlayableTrack(track)
   data-track-id={track.id}
   data-preview-src={!studio && playable ? track.audio : undefined}
 >
+  <NightSky />
   <div class="turntable__deck">
     <div class="turntable__chassis" aria-hidden="true">
       <div class="turntable__platter">
@@ -112,25 +114,25 @@ const playable = isPlayableTrack(track)
   .turntable[data-mode='preview'] {
     --color-heading: #fff;
     --color-text: #f5f8ff;
-    --color-muted: #c7d8ed;
+    --color-muted: #d4e6ef;
     grid-template-columns: minmax(0, .93fr) minmax(0, 1fr);
-    gap: .85rem;
-    padding: 1.05rem;
+    gap: .95rem;
+    padding: 1.1rem 1rem 1.4rem;
     --color-primary: var(--deck-key);
     --color-on-primary: var(--deck-key-ink);
     border-color: var(--deck-edge);
-    background: var(--deck-finish);
-    box-shadow: inset 0 1px #ffffff20, 0 3px 0 #14273d, 0 8px 15px -11px #071a36a1;
+    background: var(--paper-texture), var(--deck-finish);
+    box-shadow: inset 0 1px #ffffff20, var(--paper-shadow);
   }
   .turntable__deck { position: relative; aspect-ratio: 1.28; perspective: 560px; }
   .turntable__chassis {
     position: absolute;
     inset: 4% 3% 9%;
-    border: 1px solid #dce1e4;
+    border: 1px solid #102d3c;
     border-radius: 7% / 9%;
-    background: linear-gradient(135deg, #f3e8d4, #c2cccf 45%, #8c9dac);
-    box-shadow: inset 0 1px #f5f2d9, 0 2px #98a9b7, 0 5px #617187, 0 8px #435368, 0 14px 13px -6px #101e20aa;
-    transform: rotateX(10deg) rotateY(-5deg) rotateZ(-2deg);
+    background: linear-gradient(145deg, #fff5d6, #ffe2b2 74%, #efbc78);
+    box-shadow: inset 0 2px #fff9e9, 0 3px #ef7540, 0 5px #ab492d, 0 6px #17374b, 0 14px 13px -6px #051826ab;
+    transform: rotateX(10deg) rotateY(-5deg) rotateZ(-4deg);
     transform-style: preserve-3d;
   }
   .turntable__platter {
@@ -184,7 +186,7 @@ const playable = isPlayableTrack(track)
   .turntable__arm {
     position: absolute;
     inset: 15% auto auto 82%;
-    width: 4px;
+    width: 3px;
     height: 61%;
     border-radius: 3px;
     background: linear-gradient(to right, #455861, #eff2e9 48%, #617079);
@@ -214,7 +216,7 @@ const playable = isPlayableTrack(track)
     height: 18%;
     border: 1px solid #182a30;
     border-radius: 2px;
-    background: linear-gradient(90deg, #647b80, #d7d7bb);
+    background: #e96638;
     transform: rotate(12deg);
   }
 
@@ -226,7 +228,7 @@ const playable = isPlayableTrack(track)
     height: 5px;
     border: 1px solid #405751;
     border-radius: 50%;
-    background: #697a70;
+    background: #e75b2e;
   }
   .turntable[data-playing] .turntable__lamp { background: #fbe197; box-shadow: 0 0 4px #ffe6a4; }
 
@@ -244,7 +246,18 @@ const playable = isPlayableTrack(track)
   .turntable__surface:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
   .turntable--studio .turntable__surface:focus-visible { outline-color: #f4d6a8; }
 
-  .turntable__notes { min-width: 0; overflow-wrap: anywhere; }
+  .turntable__notes { position: relative; min-width: 0; overflow-wrap: anywhere; }
+  .turntable__notes p { font-weight: var(--weight-label); letter-spacing: .055em; }
+  .turntable__notes p::before {
+    display: inline-block;
+    width: .42rem;
+    height: .42rem;
+    margin-inline-end: .4rem;
+    border-radius: 50%;
+    background: var(--deck-key);
+    content: '';
+    vertical-align: .08em;
+  }
   .turntable__notes p, .turntable__notes small { display: block; margin: 0; color: var(--color-muted); font-size: var(--text-xs); }
   .turntable__track {
     display: block;
@@ -252,16 +265,17 @@ const playable = isPlayableTrack(track)
     color: var(--color-heading);
     font-size: 1rem;
     text-wrap: balance;
-    font-weight: 700;
+    font-weight: var(--weight-title);
     line-height: 1.35;
     overflow-wrap: anywhere;
   }
   .turntable__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .6rem; margin-block-start: .5rem; }
-  .turntable__listen { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.3rem; color: var(--color-primary); font-size: var(--text-xs); font-weight: 650; }
+  .turntable__listen { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.3rem; color: var(--color-primary); font-size: .8rem; font-weight: var(--weight-label); text-decoration: none; }
+  .turntable__listen:hover { text-decoration: underline; }
   .turntable__control:not([hidden]) {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
     min-height: 2.75rem; padding: 0 .72rem; border: 1px solid transparent; border-radius: 2rem;
-    background: var(--color-primary); color: var(--color-on-primary, var(--color-surface)); font: 700 var(--text-xs)/1 var(--font-body); cursor: pointer;
+    background: var(--color-primary); color: var(--color-on-primary, var(--color-surface)); font: var(--weight-label) var(--text-xs)/1 var(--font-body); cursor: pointer;
   }
   .turntable__control:is(:hover, :focus-visible) { box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 3px var(--color-primary); }
   .turntable__icon { width: 0.55rem; height: 0.63rem; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
@@ -284,11 +298,11 @@ const playable = isPlayableTrack(track)
   }
   .turntable--studio .turntable__deck { grid-area: disc; width: min(100%, 20rem); justify-self: center; }
   .turntable--studio .turntable__notes { grid-area: notes; }
-  .turntable--studio > :global(.studio-transport) { grid-area: controls; flex-direction: column; }
+  .turntable--studio > :global(.studio-transport) { position: relative; grid-area: controls; flex-direction: column; }
   .turntable--studio .turntable__track {
     margin: 0.35rem 0 0.2rem; color: #fff6e5;
-    font: 700 clamp(1.3rem, 2.6vw, 2rem)/1.22 var(--font-display);
-    letter-spacing: -0.03em; text-wrap: balance;
+    font: var(--weight-title) clamp(1.3rem, 2.6vw, 2rem)/1.22 var(--font-display);
+    letter-spacing: .005em; text-wrap: balance;
   }
   .turntable--studio .turntable__notes :is(p, small) { color: #c0d0cc; }
   .turntable--studio .turntable__notes small { font-size: var(--text-sm); }

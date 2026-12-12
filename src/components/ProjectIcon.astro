@@ -1,0 +1,13 @@
+---
+import type { SoftwareProject } from '../data/software'
+import SectionIcon from './SectionIcon.astro'
+
+interface Props { project: SoftwareProject }
+const { project } = Astro.props
+const byKind = {
+  tool: 'folder', integration: 'code', game: 'game',
+  site: 'web', service: 'web', data: 'series',
+} as const
+const name = project.slug === 'npm-safe' ? 'parcel' : project.slug === 'paste-xray' ? 'search' : byKind[project.kind]
+---
+<SectionIcon name={name} />

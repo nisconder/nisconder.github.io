@@ -1,4 +1,10 @@
 ---
+import SectionIcon from './SectionIcon.astro'
+const sectionArt = {
+  articles: 'writing', music: 'music', software: 'code', series: 'series',
+  about: 'about', search: 'search', subscribe: 'mail', gkd: 'mail', rss: 'mail',
+} as const
+const section = Astro.url.pathname.split('/')[1] as keyof typeof sectionArt
 interface Props {
   title: string
   description?: string
@@ -10,7 +16,10 @@ const { title, description, id, anchor, variant = 'section' } = Astro.props
 ---
 
 <header id={anchor} aria-labelledby={id} class:list={['section-masthead', { 'section-masthead--story': variant === 'story' }]}>
-  <div class="section-masthead__copy">
+  <div class="section-masthead__copy" data-has-intro={Astro.slots.has('before-title') || undefined}>
+    {variant === 'section' && sectionArt[section] && (
+      <span class="section-masthead__art"><SectionIcon name={sectionArt[section]} /></span>
+    )}
     <slot name="before-title" />
     <h1 id={id}>{title}</h1>
     {description && <p>{description}</p>}
@@ -25,25 +34,36 @@ const { title, description, id, anchor, variant = 'section' } = Astro.props
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 1rem clamp(1.5rem, 4vw, 3.5rem);
-    padding-block: .6rem var(--section-gap);
+    padding-block: .4rem var(--section-gap);
     border-bottom: 1px solid var(--color-line);
     margin-block-end: var(--section-gap);
   }
   .section-masthead__copy { min-width: 0; }
+  .section-masthead__copy:has(.section-masthead__art) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: clamp(.9rem, 2vw, 1.55rem);
+    align-items: center;
+  }
+  .section-masthead__art {
+    grid-row: 1 / span 3;
+    --icon-size: clamp(3.5rem, 7vw, 5.5rem);
+  }
+  .section-masthead:not(.section-masthead--story) h1 { font-size: clamp(1.85rem, 3vw, 2.45rem); }
   h1 {
     margin: 0;
-    font: 720 var(--title-page)/1.24 var(--font-display);
-    letter-spacing: -.03em;
+    font: var(--weight-title) var(--title-page)/1.24 var(--font-display);
+    letter-spacing: .015em;
     text-wrap: balance;
     overflow-wrap: anywhere;
   }
   .section-masthead:not(.section-masthead--story) h1::after {
     display: inline-block;
-    width: .19em;
-    height: .19em;
-    margin-inline-start: .12em;
+    width: .135em;
+    height: .135em;
+    margin-inline-start: .17em;
     border-radius: 50%;
-    background: #ef7540;
+    background: var(--accent);
     content: '';
   }
   .section-masthead__copy > p {
@@ -64,6 +84,12 @@ const { title, description, id, anchor, variant = 'section' } = Astro.props
   }
   @media (max-width: 45rem) {
     .section-masthead { grid-template-columns: minmax(0, 1fr); }
+    .section-masthead__copy:has(.section-masthead__art) { display: flex; flex-wrap: wrap; gap: .4rem .65rem; }
+    .section-masthead__art { --icon-size: 2.5rem; }
+    .section-masthead__art ~ h1 { flex: 1 1 min-content; min-width: 65%; }
+    .section-masthead__art ~ p { flex: 1 0 100%; margin: 0; font-size: .9rem; }
+    .section-masthead__copy[data-has-intro] .section-masthead__art { display: none; }
+    .section-masthead__copy :global(.series-detail__breadcrumb) { width: 100%; }
     .section-masthead__tools { width: 100%; max-width: none; }
   }
 </style>

@@ -755,7 +755,7 @@ const interestPoints = await getInterestJourney('music')
     align-items: center;
     gap: 0.45rem;
     font-size: var(--text-sm);
-    font-weight: 650;
+    font-weight: var(--weight-label);
     text-underline-offset: 0.28em;
   }
 
@@ -775,7 +775,7 @@ const interestPoints = await getInterestJourney('music')
   }
 
   .music-console {
-    background: var(--deck-finish);
+    background: var(--paper-texture), var(--deck-finish);
     border-color: var(--deck-edge);
     box-shadow: inset 0 1px 0 #ffffff1a;
     color: #f8f1de;
@@ -798,10 +798,10 @@ const interestPoints = await getInterestJourney('music')
     padding: 0 0.8rem;
     border: 1px solid #869db9;
     border-radius: 2rem;
-    background: #1d3450;
+    background: #1c4358;
     color: #faf3e6;
     cursor: pointer;
-    font: 650 0.9rem var(--font-body);
+    font: var(--weight-label) 0.9rem var(--font-body);
   }
 
   .studio-transport .studio-play {
@@ -842,7 +842,7 @@ const interestPoints = await getInterestJourney('music')
   .music-engine :global(.music-player__retry) {
     display: block; padding: 0 1.25rem; min-height: 2.75rem; margin: 0 1rem 0.4rem;
     border: 0; border-radius: var(--card-radius); color: #e7ecce; background: transparent; cursor: pointer;
-    font: 650 var(--text-xs) var(--font-body); text-decoration: underline;
+    font: var(--weight-label) var(--text-xs) var(--font-body); text-decoration: underline;
   }
   .music-engine:global(.aplayer) {
     display: block; margin: 0 1.25rem 0.55rem; overflow: visible; background: transparent;
@@ -875,7 +875,7 @@ const interestPoints = await getInterestJourney('music')
   .music-engine :global(.aplayer-bar), .music-engine :global(.aplayer-played), .music-engine :global(.aplayer-loaded) { min-height: 4px; border-radius: 1rem; }
   .music-engine :global(.aplayer-bar) { background: rgb(255 255 255 / 16%) !important; }
   .music-engine :global(.aplayer-loaded) { background: rgb(255 255 255 / 9%) !important; }
-  .music-engine :global(.aplayer-played) { background: #abdaff !important; }
+  .music-engine :global(.aplayer-played) { background: #94dbe3 !important; }
   .music-engine :global(.aplayer-thumb) { background: var(--deck-key) !important; transform: scale(1) !important; box-shadow: 0 0 0 2px #24415e; }
   .music-engine:global(.aplayer) :global(.aplayer-controller .aplayer-time) { display: flex; align-items: center; gap: .3rem; margin: 0; line-height: 1.3; }
   .music-engine :global(.aplayer-time-inner) { margin-inline-end: auto; }
@@ -891,7 +891,7 @@ const interestPoints = await getInterestJourney('music')
     padding-inline: clamp(1rem, 2.7vw, 1.65rem);
   }
   .studio-library__head { padding-block: 1.1rem; }
-  .studio-library__head h2 { margin: 0; font: 700 var(--title-section)/1.15 var(--font-display); }
+  .studio-library__head h2 { margin: 0; font: var(--weight-label) var(--title-section)/1.15 var(--font-display); }
   .studio-library__head > span, .studio-group h3 span {
     color: var(--color-muted); font: 500 var(--text-xs) var(--font-utility);
   }
@@ -905,7 +905,7 @@ const interestPoints = await getInterestJourney('music')
   }
   .library-more:not([hidden]) {
     min-height: 3.2rem; width: 100%; border: 0; border-block-start: 1px solid var(--color-line);
-    background: var(--color-surface); color: var(--color-primary); cursor: pointer; font-size: var(--text-sm); font-weight: 700;
+    background: var(--color-surface); color: var(--color-primary); cursor: pointer; font-size: var(--text-sm); font-weight: var(--weight-label);
   }
   .library-more[aria-expanded='true'] > span:last-child { transform: rotate(180deg); }
   .library-more:is(:hover,:focus-visible) { background: var(--color-primary-soft); }

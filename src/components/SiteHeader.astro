@@ -1,6 +1,5 @@
 ---
-import { Image } from 'astro:assets'
-import avatar from '../../source/img/nisconder-avatar.png'
+import Avatar from './Avatar.astro'
 import HeaderToolMark from './HeaderToolMark.astro'
 import ThemeToggle from './ThemeToggle.astro'
 
@@ -25,8 +24,8 @@ const isCurrent = (href: string) => {
 <header class="site-header" id="site-top" tabindex="-1">
   <div class="site-header__inner">
     <a class="site-brand" href="/" data-astro-prefetch="hover" aria-label="Nisconder 首页">
-      <Image src={avatar} width="76" height="76" format="webp" quality={88} alt="" loading="eager" decoding="async" />
-      <span class="site-brand__word">Nisconder</span>
+      <Avatar />
+      <span class="site-brand__word">Nisconder<span aria-hidden="true">.</span></span>
     </a>
 
     <nav class="site-nav" aria-label="主要导航">
@@ -90,11 +89,11 @@ const isCurrent = (href: string) => {
 </script>
 
 <style>
-  .site-header { background: var(--color-surface); }
+  .site-header { background: var(--color-bg) var(--paper-texture); }
   .site-header__inner {
     display: flex;
     width: min(100%, var(--header-width));
-    min-height: 4.5rem;
+    min-height: 4.65rem;
     align-items: center;
     justify-content: space-between;
     gap: clamp(.45rem, 1.4vw, 1.25rem);
@@ -110,12 +109,12 @@ const isCurrent = (href: string) => {
   .site-brand {
     gap: .65rem;
     min-height: 2.75rem;
-    font: 750 1.45rem/1 var(--font-display);
-    letter-spacing: -.04em;
+    font: 550 1.43rem/1 var(--font-display);
+    letter-spacing: -.02em;
     color: var(--color-heading);
   }
-  .site-brand img { width: 2.35rem; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
-  .site-nav { gap: clamp(.22rem, 1.1vw, 1.1rem); }
+  .site-brand__word span { color: var(--accent); }
+  .site-nav { gap: clamp(.22rem, 1.28vw, 1.25rem); }
   .site-nav a {
     position: relative;
     justify-content: center;
@@ -124,46 +123,57 @@ const isCurrent = (href: string) => {
     padding-inline: .4rem;
     color: var(--color-text);
     font-size: .9375rem;
-    font-weight: 550;
+    font-weight: 450;
   }
   .site-nav a:is(:hover, :focus-visible, [aria-current]) { color: var(--color-primary); }
-  .site-nav [aria-current] { font-weight: 700; }
+  .site-nav [aria-current] { font-weight: var(--weight-label); }
   .site-nav [aria-current]::after {
     position: absolute;
-    inset: auto 26% 0;
-    height: 3px;
-    border-radius: 2px;
-    background: currentColor;
+    inset: auto 15% 0;
+    height: 1.5px;
+    border-radius: 50%;
+    background: var(--accent);
     content: '';
   }
   .site-tools {
-    --tool-ink-offset: 0px;
-    --tool-echo-offset: 1px;
-    gap: .2rem;
+    gap: .125rem;
   }
   .site-tools > :global(:is(a, button)) {
     min-width: 2.75rem;
     min-height: 2.75rem;
     justify-content: center;
     gap: .3rem;
-    padding: .4rem .55rem;
+    padding: .4rem .45rem;
     border: none;
     border-radius: var(--control-radius);
     background: transparent;
     color: var(--color-text);
     font-size: .8125rem;
-    font-weight: 600;
+    font-weight: var(--weight-label);
     transition: background-color var(--motion-feedback) ease;
   }
   .site-tools > :global(:is(:hover,:focus-visible,[aria-current])) {
-    --tool-ink-offset: -1px;
-    --tool-echo-offset: 2px;
     background: var(--color-primary-soft);
     color: var(--color-primary);
   }
-  .site-tools > .site-search-link { margin-right: .3rem; background: var(--color-surface-soft); }
+  .site-tools :global([data-theme-label]), .site-rss-link .site-tool-label { display: none; }
+  .site-tools > .site-search-link {
+    min-width: clamp(7.4rem, 9.8vw, 8.4rem);
+    min-height: 2.45rem;
+    margin-right: .45rem;
+    padding-inline: .83rem .58rem;
+    gap: .45rem;
+    color: var(--color-muted);
+    background: var(--color-card);
+    border: 1px solid var(--color-line);
+    border-radius: 2rem;
+    font-weight: 500;
+  }
+  .site-search-link :global(svg) { width: 1.1rem; height: 1.1rem; }
+  .site-tools > .site-search-link:hover { border-color: var(--color-primary); }
+  .site-tools > :global(button), .site-tools > .site-rss-link { border-radius: 50%; }
   .search-shortcut {
-    margin-left: .4rem;
+    margin-left: auto;
     padding: .08rem .32rem;
     border: 1px solid var(--color-line);
     border-radius: .28rem;
@@ -194,17 +204,16 @@ const isCurrent = (href: string) => {
   }
 
   @media (max-width: 64rem) {
-    .site-tools :global([data-theme-label]), .site-search-link .site-tool-label,
+    .site-search-link .site-tool-label,
     .site-tools .search-shortcut { display: none; }
-    .site-tools > .site-search-link { margin-right: 0; background: transparent; }
+    .site-tools > .site-search-link { min-width: 2.75rem; min-height: 2.75rem; margin-right: 0; padding: .35rem; background: transparent; border: 0; color: var(--color-text); }
     .site-nav { gap: .25rem; }
   }
   @media (max-width: 54rem) {
     .site-tools > :global(:is(a,button)) { padding-inline: .25rem; }
-    .site-rss-link .site-tool-label, .site-gkd-link :global(.site-tool-mark) { display: none; }
+    .site-gkd-link :global(.site-tool-mark) { display: none; }
     .site-tools { gap: 0; }
-    .site-brand { gap: .4rem; font-size: 1.22rem; }
-    .site-brand img { width: 2rem; }
+    .site-brand { gap: .4rem; font-size: 1.22rem; --avatar-size: 2.1rem; }
   }
   @media (max-width: 45rem) {
     .site-header__inner { flex-wrap: wrap; gap: 0; padding-block-start: .35rem; }
@@ -212,8 +221,8 @@ const isCurrent = (href: string) => {
     .site-nav a { font-size: .875rem; padding-inline: .25rem; }
   }
   @media (max-width: 22rem) {
-    .site-brand img { display: none; }
-    .site-brand { font-size: 1.1rem; }
+    .site-brand { font-size: 1.1rem; --avatar-size: 1.9rem; gap: .24rem; }
+    .site-tools > :global(:is(a,button)) { min-width: 2.35rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     :global(html[data-navigation-loading]) .site-header__signal::after { animation: none; }

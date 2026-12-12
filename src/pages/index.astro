@@ -2,6 +2,8 @@
 import { homeProjects, sortedSoftwareProjects, softwareKindLabels } from '../data/software'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import HomeMasthead from '../components/HomeMasthead.astro'
+import ProjectIcon from '../components/ProjectIcon.astro'
+import SectionIcon from '../components/SectionIcon.astro'
 import PostRow from '../components/PostRow.astro'
 import RecordTurntable from '../components/RecordTurntable.astro'
 import SectionLink from '../components/SectionLink.astro'
@@ -76,7 +78,7 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
               <a href={getTrackListeningUrl(track)}>
                 <span class="track-number" aria-hidden="true">{String(index + 2).padStart(2, '0')}</span>
                 <span><strong>{track.title}</strong><small>{track.author}</small></span>
-                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" fill="none" aria-hidden="true">
                   <path d={isPlayableTrack(track) ? 'm7 4 13 8-13 8Z' : 'M6 18 18 6M7 6h11v11'} />
                 </svg>
               </a>
@@ -102,6 +104,7 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
       <div class="projects">
         {homeProjects.map(project => (
           <a href={`/software/#${project.slug}`}>
+            <ProjectIcon project={project} />
             <span>{softwareKindLabels[project.kind]} {project.language && ` · ${project.language}`}</span>
             <h3>{project.name} <i aria-hidden="true">↗</i></h3>
             <p>{project.summary}</p>
@@ -112,7 +115,7 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
   )}
 
   <section class="home-section home-search" aria-labelledby="home-search-title">
-    <h2 id="home-search-title">站内搜索</h2>
+    <h2 id="home-search-title"><SectionIcon name="search" />站内搜索</h2>
     <form action="/search/" method="get" role="search">
       <input id="home-search-input" aria-label="搜索本站" name="q" type="search" autocomplete="off" placeholder="搜索文章、合集和项目" />
       <button class="button" type="submit">搜索</button>
@@ -126,7 +129,7 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
 </BaseLayout>
 
 <style>
-  .home-lead, .home-section { margin-top: clamp(1.65rem, 2.6vw, 2.35rem); }
+  .home-lead, .home-section { margin-top: clamp(1.65rem, 2.75vw, 2.5rem); }
   .home-section { content-visibility: auto; contain-intrinsic-size: auto 20rem; }
   .home-lead {
     display: grid;
@@ -138,26 +141,37 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
   .projects p { margin: 0; color: var(--color-muted); font-size: .92rem; line-height: 1.78; overflow-wrap: anywhere; }
   .home-search a { display: inline-flex; min-height: 2.75rem; align-items: center; text-decoration: none; }
   .home-search a:hover { text-decoration: underline; }
-  .track-links { margin: .8rem 0 0; padding: 0; list-style: none; }
+  .track-links { margin: .6rem 0 0; padding: 0; list-style: none; }
   .track-links a {
     display: grid;
     grid-template-columns: 1.6rem minmax(0, 1fr) auto;
     gap: .65rem;
     align-items: center;
-    padding: .78rem .5rem;
+    padding: .8rem .4rem;
     color: var(--color-text);
     text-decoration: none;
   }
   .track-links li + li { border-top: 1px solid var(--color-line); }
-  .track-number { color: var(--color-muted); font: .82rem var(--font-utility); }
+  .track-number { color: var(--color-muted); font: italic 1.04rem Georgia, serif; }
   .track-links strong, .track-links small { display: block; line-height: 1.48; overflow-wrap: anywhere; }
-  .track-links strong { font-size: .88rem; font-weight: 600; }
+  .track-links strong { font-size: .9rem; font-weight: var(--weight-label); }
   .track-links small { margin-top: .2rem; font-size: .78rem; color: var(--color-muted); }
-  .track-links svg { color: var(--color-muted); }
+  .track-links svg {
+    width: 1.85rem;
+    height: 1.85rem;
+    padding: .38rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 50%;
+    color: var(--color-primary);
+    transition: color var(--motion-feedback), background-color var(--motion-feedback);
+  }
+  .track-links a:hover svg { background-color: var(--color-primary-soft); border-color: currentColor; }
   .track-links a:hover, .track-links a:hover svg { color: var(--color-primary); }
 
   .projects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
   .projects a {
+    --icon-size: 2.85rem;
+    box-shadow: var(--paper-shadow);
     padding: clamp(1.1rem, 2.2vw, 1.65rem);
     border: 1px solid var(--color-line);
     border-radius: var(--card-radius);
@@ -167,8 +181,14 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
     transition: border-color var(--motion-feedback);
   }
   .projects a:hover { border-color: var(--color-primary); }
+  .projects a > :global(.section-icon) { float: left; margin: .3rem 1rem 0 0; }
+  .projects a p { clear: both; padding-top: .55rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .projects :global(.section-icon) { transition: transform .25s var(--ease-settle); }
+    .projects a:hover :global(.section-icon) { transform: translateY(-2px) rotate(-7deg); }
+  }
   .projects span { color: var(--color-muted); font-size: .8rem; }
-  .projects h3 { margin: .5rem 0; font-size: 1.2rem; }
+  .projects h3 { margin: .18rem 0 .38rem; font-size: 1.24rem; }
   .projects i { color: var(--color-primary); font: 1rem var(--font-body); }
   .home-search, .home-search form, .home-search nav { display: flex; align-items: center; }
   .home-search {
@@ -179,7 +199,7 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
     background: var(--color-surface-soft);
     border-radius: var(--card-radius);
   }
-  .home-search h2 { margin: 0; font-size: 1.25rem; }
+  .home-search h2 { display: flex; align-items: center; gap: .5rem; margin: 0; font-size: 1.25rem; }
   .home-search form { flex: 1 1 19rem; min-width: 0; gap: .5rem; }
   .home-search input { min-width: 0; }
   .home-search button { flex: none; cursor: pointer; }

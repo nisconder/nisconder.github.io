@@ -1,4 +1,5 @@
 ---
+import Avatar from '../../components/Avatar.astro'
 import BaseLayout from "../../layouts/BaseLayout.astro"
 import SectionMasthead from '../../components/SectionMasthead.astro'
 import { getInterestJourney } from "../../lib/interests"
@@ -24,7 +25,7 @@ const interestPoints = await getInterestJourney('about')
 
   <div class="about-sections">
     <section id="writing" class="about-copy" data-note="我在写什么">
-      <h2>我记录的内容</h2>
+      <h2><Avatar />我记录的内容</h2>
       <dl class="about-list">
         <div>
           <dt><a href="/articles/?category=技术">技术笔记</a></dt>
@@ -72,6 +73,7 @@ const interestPoints = await getInterestJourney('about')
 </BaseLayout>
 
 <style>
+  #writing h2 { --avatar-size: 3.1rem; display: flex; align-items: center; gap: .85rem; }
   .about-list {
     margin: 1.5rem 0 0;
   }
@@ -89,7 +91,7 @@ const interestPoints = await getInterestJourney('about')
     align-items: center;
     color: var(--color-secondary);
     font-size: var(--text-sm);
-    font-weight: 700;
+    font-weight: var(--weight-label);
     text-decoration: none;
   }
 
@@ -137,7 +139,7 @@ const interestPoints = await getInterestJourney('about')
   }
 
   .about-list dt {
-    font-weight: 650;
+    font-weight: var(--weight-label);
   }
 
   .about-list dd {

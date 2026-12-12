@@ -1,10 +1,11 @@
 ---
+import Avatar from './Avatar.astro'
 const year = new Date().getFullYear()
 ---
 
 <footer class="site-footer">
   <div class="site-footer__inner">
-    <a class="site-footer__statement" href="/">Nisconder</a>
+    <a class="site-footer__statement" href="/"><Avatar />Nisconder</a>
     <nav class="site-footer__links" aria-label="站点索引">
       <a href="/articles/">文章</a>
       <a href="/series/">合集</a>
@@ -44,7 +45,9 @@ const year = new Date().getFullYear()
   }
 
   .site-footer .site-footer__statement {
-    font-weight: 750;
+    --avatar-size: 1.9rem;
+    gap: .5rem;
+    font-weight: 550;
     color: var(--color-text);
     font-family: var(--font-display);
     font-size: 1rem;
@@ -70,7 +73,7 @@ const year = new Date().getFullYear()
   }
 
   .site-footer__copyright {
-    margin-inline-start: auto;
+    font-size: .75rem;
     font-family: var(--font-utility);
   }
 

@@ -28,7 +28,7 @@
 - 音乐页提供完整歌单、曲目切换与移动端触控操作。
 - 首页、文章、项目、音乐和关于页面均可留言；移动端留言区按需展开并延迟加载。
 - `/admin/` 是统一管理门户，可进入文章管理与 Waline 留言管理。
-- 首页使用蓝色与橙色，湖畔列车随深浅模式切换日景和夜景。宽屏并排显示文章和唱机，窄屏先读文章。
+- 首页使用纸色背景、湖蓝和橙色细线，湖畔列车随深浅模式切换日景和夜景。宽屏并排显示文章和唱机，窄屏先读文章。
 - 搜索页内嵌小型标题、摘要和标签索引，输入即可匹配；正文索引按需加载并复用。歌单与留言等第三方资源继续按需加载。
 
 ## 页面切换与动效
@@ -49,8 +49,9 @@
 
 ## 前台组件与验收
 
-- `HomeMasthead.astro` 控制首页标题和颜色，插画在 `Lakeside.astro` 内。栏目标题与正文标题复用 `SectionMasthead.astro`。
-- 首页与归档共用 `PostRow.astro`。文章封面由 `PostCover.astro` 依次读取 `cover`、`image` 和 `src/assets/covers/<文章 ID>.svg`。没有封面时文本自动占满整行。桌面阅读页将封面放在目录上方。
+- `HomeMasthead.astro` 控制首页标题和颜色，插画在 `Lakeside.astro` 内。手写站名和邮戳分别在 `Signature.astro` 和 `Postmark.astro` 内。栏目标题与正文标题复用 `SectionMasthead.astro`。
+- 页头、页脚与关于页通过 `Avatar.astro` 共用原头像。更换头像时更新 `source/img/nisconder-avatar.png`。栏目和项目插图在 `SectionIcon.astro` 内，标题与标签的字重统一由 `src/styles/global.css` 控制。
+- 首页与归档共用 `PostRow.astro`。文章封面由 `PostCover.astro` 依次读取 `cover`、`image` 和 `src/assets/covers/<文章 ID>.svg`。没有封面时文本自动占满整行。桌面阅读页将封面放在目录上方，小列车与阅读进度条同步前进。
 - 首页项目区最多展示三个已有手写介绍的项目，沿用项目页的维护优先排序。完整目录保留自动同步的新仓库。
 
 构建后运行 `node --test scripts/tests/*.test.mjs`。本地生产预览启动后，可以用已有的 Playwright 和 Chrome 检查日夜两种主题、窄屏布局、搜索、筛选、唱机入口和文章目录。将下方的依赖路径换成安装了 Playwright 的 node_modules 目录。

@@ -1,5 +1,6 @@
 ---
 import '../styles/waline.css'
+import SectionIcon from './SectionIcon.astro'
 
 interface Props {
   path?: string | URL
@@ -24,7 +25,7 @@ const commentPath = pathname === '/' ? '/' : `${pathname.replace(/\/+$/, '')}/`
   data-site-comments
 >
   <header class="site-comments__header">
-    <span class="site-comments__icon" aria-hidden="true"><i></i><i></i></span>
+    <SectionIcon name="mail" />
     <div class="site-comments__heading">
       <h2 id="comments-title">{title}</h2>
       <p data-comments-caption>{description}</p>
@@ -54,7 +55,7 @@ const commentPath = pathname === '/' ? '/' : `${pathname.replace(/\/+$/, '')}/`
 <style>
   .site-comments {
     width: min(100%, var(--discussion-width));
-    margin: clamp(2rem, 5vw, 4rem) auto 0;
+    margin: clamp(1.65rem, 2.75vw, 2.5rem) auto 0;
     border: 1px solid var(--masthead-line);
     border-radius: var(--card-radius);
     background: var(--color-card);
@@ -63,49 +64,18 @@ const commentPath = pathname === '/' ? '/' : `${pathname.replace(/\/+$/, '')}/`
   .site-comments__header {
     display: flex;
     align-items: center;
-    gap: clamp(.75rem, 2vw, 1.2rem);
+    gap: .75rem;
+    --icon-size: 2.4rem;
     padding: clamp(1rem, 2.7vw, 1.8rem);
     border-radius: var(--card-radius) var(--card-radius) 0 0;
     background: var(--masthead-surface);
-  }
-  .site-comments__icon {
-    position: relative;
-    flex: none;
-    width: 2.8rem;
-    height: 2.8rem;
-    color: var(--color-primary);
-  }
-  .site-comments__icon i {
-    position: absolute;
-    width: 1.85rem;
-    height: 1.45rem;
-    border: 1.8px solid currentColor;
-    border-radius: .55rem .55rem .55rem .12rem;
-  }
-  .site-comments__icon i:first-child {
-    right: .15rem;
-    bottom: .34rem;
-    color: var(--color-secondary);
-    background: var(--color-secondary-soft);
-    transform: scaleX(-1);
-  }
-  .site-comments__icon i:last-child {
-    top: .28rem;
-    left: .12rem;
-    background: var(--color-primary-soft);
-  }
-  .site-comments__icon i:last-child::after {
-    position: absolute;
-    inset: .45rem .38rem auto;
-    border-top: 2px solid currentColor;
-    content: '';
   }
   .site-comments__heading { flex: 1; min-width: 0; }
   .site-comments__heading h2 {
     margin: 0;
     color: var(--color-heading);
-    font: 720 clamp(1.12rem, 2vw, 1.45rem)/1.22 var(--font-display);
-    letter-spacing: -.035em;
+    font: var(--weight-title) clamp(1.12rem, 2vw, 1.45rem)/1.22 var(--font-display);
+    letter-spacing: .015em;
   }
   .site-comments__heading p, .site-comments__status, .site-comments noscript {
     color: var(--color-muted);
@@ -125,7 +95,7 @@ const commentPath = pathname === '/' ? '/' : `${pathname.replace(/\/+$/, '')}/`
     border-radius: var(--control-radius);
     background: var(--color-surface);
     color: var(--color-primary);
-    font: 650 .83rem/1.2 var(--font-body);
+    font: var(--weight-label) .83rem/1.2 var(--font-body);
     cursor: pointer;
   }
   .site-comments__toggle-mark {
@@ -140,11 +110,8 @@ const commentPath = pathname === '/' ? '/' : `${pathname.replace(/\/+$/, '')}/`
   .site-comments__body { min-width: 0; padding: clamp(.85rem, 2.6vw, 1.75rem); }
   .site-comments[data-comments-expanded='false'] .site-comments__header { border-radius: var(--card-radius); padding-block: .85rem; }
   @media (max-width: 44rem) {
-    .site-comments__header { flex-wrap: wrap; gap: .65rem; }
+    .site-comments__header { --icon-size: 1.8rem; flex-wrap: wrap; gap: .55rem; }
     .site-comments__heading p { display: none; }
-    .site-comments__icon { width: 2.1rem; height: 2.1rem; }
-    .site-comments__icon i { width: 1.45rem; height: 1.1rem; }
-    .site-comments__icon i:last-child::after { inset: .33rem .25rem auto; }
   }
   @media (prefers-reduced-motion: reduce) { .site-comments__toggle-mark { transition: none; } }
 </style>

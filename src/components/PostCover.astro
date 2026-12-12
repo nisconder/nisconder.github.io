@@ -16,12 +16,19 @@ const src = post.data.cover ?? post.data.image ?? illustrations[`../assets/cover
 )}
 
 <style>
-  .post-cover { display: block; border-radius: .85rem; }
+  .post-cover { display: block; position: relative; overflow: hidden; border-radius: .92rem; box-shadow: var(--paper-shadow); }
+  .post-cover::after {
+    position: absolute; inset: 0; border-radius: inherit; content: '';
+    box-shadow: var(--printed-edge); background: var(--paper-texture); pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    img { transition: transform 400ms var(--ease-settle); }
+    a:is(:hover,:focus-visible) img { transform: scale(1.045); }
+  }
   img {
     display: block;
     width: 100%;
     aspect-ratio: 4 / 3;
-    border-radius: .85rem;
     object-fit: cover;
   }
 </style>
