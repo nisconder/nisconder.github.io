@@ -33,13 +33,23 @@ const playable = isPlayableTrack(track)
     {playable && <button class="turntable__surface" type="button" data-disc-surface aria-label={`播放《${track.title}》`} hidden={!studio}></button>}
   </div>
   <div class="turntable__notes">
-    <p>{studio ? '当前曲目' : <span data-preview-status role="status">歌单选曲</span>}{studio && <span class="turntable__position" data-disc-position></span>}</p>
-    {studio ? (
-      <h2 class="turntable__track" title={track.title} data-disc-title>{track.title}</h2>
-    ) : (
-      <strong class="turntable__track" title={track.title} data-disc-title>{track.title}</strong>
+    <div>
+      <p>{studio ? '当前曲目' : <span data-preview-status role="status">歌单选曲</span>}{studio && <span class="turntable__position" data-disc-position></span>}</p>
+      {studio ? (
+        <h2 class="turntable__track" title={track.title} data-disc-title>{track.title}</h2>
+      ) : (
+        <strong class="turntable__track" title={track.title} data-disc-title>{track.title}</strong>
+      )}
+      <small data-disc-artist>{track.author}</small>
+    </div>
+    {studio && (
+      <button type="button" class="turntable__sleeve" aria-label="放大唱片封面" title="放大唱片封面" aria-haspopup="dialog" data-cover-open hidden>
+        <span class="record-art"></span>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 3h4v4m0-4L9 7m-2 6H3V9m0 4 4-4"/>
+        </svg>
+      </button>
     )}
-    <small data-disc-artist>{track.author}</small>
     {!studio && <div class="turntable__actions">
       {playable && <button type="button" class="turntable__control" data-preview-toggle hidden>
         <span class="turntable__icon" aria-hidden="true"></span>
@@ -50,20 +60,56 @@ const playable = isPlayableTrack(track)
   </div>
   {!studio && playable && <ListeningAudio />}
   {studio && <slot />}
+  {studio && (
+    <dialog class="record-cover" aria-label="唱片封面" data-cover-dialog>
+      <form method="dialog">
+        <div class="record-art"></div>
+        <div class="record-cover__caption">
+          <span data-cover-number></span>
+          <strong data-cover-name></strong>
+          <button type="submit" aria-label="关闭封面" autofocus>
+            <svg viewBox="0 0 20 20" width="20" height="20" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+              <path d="m5 5 10 10M5 15 15 5"/>
+            </svg>
+          </button>
+        </div>
+      </form>
+    </dialog>
+  )}
 </record-turntable>
 
 <script>
   import { bindRecordPreview } from '../lib/record-preview'
   import { bindDeckTilt } from '../lib/deck-tilt'
-  import { getRecordPrintPosition } from '../lib/record-prints'
+  import { getRecordPrint } from '../lib/record-prints'
 
   customElements.define('record-turntable', class extends HTMLElement {
     static observedAttributes = ['data-track-id']
     private events?: AbortController
 
     private showPrint() {
-      const label = this.querySelector<HTMLElement>('[data-record-label]')
-      if (label && this.dataset.trackId) label.style.backgroundPositionY = getRecordPrintPosition(this.dataset.trackId)
+      if (!this.dataset.trackId) return
+      const print = getRecordPrint(this.dataset.trackId)
+      this.style.setProperty('--record-y', print.position)
+      const name = this.querySelector('[data-cover-name]')
+      const number = this.querySelector('[data-cover-number]')
+      if (name) name.textContent = print.title
+      if (number) number.textContent = print.number
+    }
+
+    private bindCover(signal: AbortSignal) {
+      const button = this.querySelector<HTMLButtonElement>('[data-cover-open]')
+      const cover = this.querySelector<HTMLDialogElement>('[data-cover-dialog]')
+      if (!button || !cover?.showModal) return
+      button.hidden = false
+      button.addEventListener('click', () => cover.showModal(), { signal })
+      cover.addEventListener('click', event => {
+        if (event.target === cover) cover.close()
+      }, { signal })
+      // Let Escape dismiss the cover without also collapsing the playlist.
+      cover.addEventListener('keydown', event => {
+        if (event.key === 'Escape') event.stopPropagation()
+      }, { signal })
     }
 
     attributeChangedCallback() { this.showPrint() }
@@ -88,6 +134,7 @@ const playable = isPlayableTrack(track)
       queueMicrotask(() => {
         if (signal.aborted) return
         this.showPrint()
+        this.bindCover(signal)
         const audio = this.querySelector<HTMLAudioElement>('[data-native-audio]')
         if (audio && this.dataset.previewSrc) bindRecordPreview(this, audio, signal)
       })
@@ -156,21 +203,21 @@ const playable = isPlayableTrack(track)
     animation: vinyl-rotation 3.6s linear infinite paused;
   }
   @keyframes vinyl-rotation { to { transform: rotate(1turn); } }
+  .turntable__label, .record-art {
+    background: #ffebc2 url('../assets/record-covers.svg') center var(--record-y, 0%) / 100% 600% no-repeat;
+  }
   .turntable__label {
     position: absolute;
-    inset: 29%;
+    inset: 25%;
     overflow: hidden;
     border: 1px solid #17212a;
     border-radius: 50%;
-    background: #e9d9b7 url('../assets/record-labels.webp') center top / 100% auto no-repeat;
-  }
-  @media (min-resolution: 1.5dppx) {
-    .turntable__label { background-image: url('../assets/record-labels-hd.webp'); }
+    box-shadow: inset 0 0 0 1px #fff1c7bc;
   }
   .turntable__label::before {
     position: absolute;
     inset: 4%;
-    border: 1px solid #3937353b;
+    border: 1px solid #fff1c745;
     border-radius: 50%;
     content: '';
   }
@@ -297,7 +344,88 @@ const playable = isPlayableTrack(track)
     border: 0; border-radius: inherit; background: transparent;
   }
   .turntable--studio .turntable__deck { grid-area: disc; width: min(100%, 20rem); justify-self: center; }
-  .turntable--studio .turntable__notes { grid-area: notes; }
+  .turntable--studio .turntable__notes {
+    grid-area: notes;
+    padding-inline-end: .25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .turntable__sleeve {
+    position: relative;
+    flex: none;
+    width: clamp(4rem, 7vw, 5.75rem);
+    padding: 3px;
+    border: 0;
+    border-radius: 3px;
+    background: #fff2db var(--paper-texture);
+    box-shadow: 0 1px 2px #071b2c80, 0 6px 12px #0315274d;
+    transform: rotate(4deg);
+    cursor: zoom-in;
+  }
+  .turntable__sleeve svg {
+    position: absolute;
+    right: .36rem;
+    bottom: .36rem;
+    width: 1.25rem;
+    padding: .15rem;
+    border-radius: 50%;
+    background: #0f263db8;
+    color: #fff8e7;
+  }
+  .record-art {
+    display: block;
+    aspect-ratio: 1;
+  }
+  .record-art::after {
+    content: '';
+    display: block;
+    height: 100%;
+    background: var(--paper-texture);
+    box-shadow: inset 0 0 0 1px #12293914;
+  }
+  .record-cover {
+    position: fixed;
+    width: min(28rem, 88vw, 76vh);
+    width: min(28rem, 88vw, 76dvh);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: #fff7e7 var(--paper-texture);
+    color: #17384b;
+    box-shadow: 0 20px 64px #020e2359;
+  }
+  .record-cover::backdrop { background: #071c32c9; }
+  .record-cover form { padding: clamp(.6rem, 2vw, 1rem); padding-bottom: .35rem; }
+  .record-cover__caption {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    padding-top: .35rem;
+    letter-spacing: .08em;
+  }
+  .record-cover__caption span { font: .85rem var(--font-utility); color: #ad4923; }
+  .record-cover__caption strong { font: var(--weight-title) 1.06rem var(--font-display); }
+  .record-cover__caption button {
+    display: grid;
+    place-items: center;
+    margin-left: auto;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  .record-cover__caption button:is(:hover, :focus-visible) { background: #1a607115; outline-color: #2c7587; outline-offset: -3px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .turntable__sleeve { transition: transform 220ms var(--ease-settle); }
+    .turntable__sleeve:is(:hover, :focus-visible) { transform: rotate(0) translateY(-3px); }
+  }
   .turntable--studio > :global(.studio-transport) { position: relative; grid-area: controls; flex-direction: column; }
   .turntable--studio .turntable__track {
     margin: 0.35rem 0 0.2rem; color: #fff6e5;
@@ -309,11 +437,13 @@ const playable = isPlayableTrack(track)
   .turntable__position { margin-inline-start: 0.7rem; font-family: var(--font-utility); }
   @container (max-width: 20rem) {
     .turntable[data-mode='preview'] { padding: .75rem; gap: .55rem; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); }
-    .turntable__label { inset: 27%; }
+    .turntable__label { inset: 24%; }
     .turntable__actions { gap: .25rem; }
   }
   @media (max-width: 43rem) {
     .turntable--studio { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); grid-template-areas: 'disc notes' 'controls controls'; gap: 1rem; }
+    .turntable--studio > :global(.moon) { right: auto; left: 5%; top: .5rem; width: 5%; }
+    .turntable--studio .turntable__notes { flex-direction: column; align-items: flex-start; gap: .7rem; }
     .turntable--studio > :global(.studio-transport) { flex-direction: row; }
   }
   @media (max-width: 25rem) {
@@ -324,7 +454,8 @@ const playable = isPlayableTrack(track)
     }
     .turntable--studio { grid-template-areas: 'disc' 'notes' 'controls'; }
     .turntable--studio .turntable__deck { width: min(100%, 13rem); justify-self: center; }
-    .turntable--studio .turntable__notes { text-align: center; }
+    .turntable--studio > :global(.moon) { left: auto; right: 5.5%; top: .85rem; width: 7%; }
+    .turntable--studio .turntable__notes { flex-direction: row; align-items: center; }
     .turntable--studio > :global(.studio-transport) { justify-content: center; }
     .turntable--studio .turntable__track { font-size: 1.15rem; }
   }

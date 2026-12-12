@@ -4,7 +4,7 @@ import { setImmediate as nextTurn } from 'node:timers/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 import { bindRecordPreview } from '../../src/lib/record-preview.ts'
-import { getRecordPrintPosition } from '../../src/lib/record-prints.ts'
+import { getRecordPrint } from '../../src/lib/record-prints.ts'
 import prints from '../../src/data/record-prints.json' with { type: 'json' }
 
 const source = readFileSync(new URL('../../src/pages/music/index.astro', import.meta.url), 'utf8')
@@ -189,11 +189,26 @@ test('the home selection opens the same record on the music page', () => {
   assert.ok(music.match(/<audio\b[^>]*>/)[0].includes(persist), 'the same audio can continue into the playlist')
 })
 
-test('record center labels include all six local illustrations', () => {
+test('the six original print sources remain available for the WebP packing script', () => {
   assert.deepEqual(prints, ['overprint', 'cutout', 'window', 'pixel', 'clay', 'riverbend'])
   for (const print of prints) {
     const artwork = readFileSync(new URL(`../../src/assets/record-prints/${print}.webp`, import.meta.url))
     assert.equal(artwork.toString('ascii', 8, 12), 'WEBP', print)
+  }
+})
+
+test('the sleeve caption, number and vinyl crop identify the same scene', () => {
+  const svg = readFileSync(new URL('../../src/assets/record-covers.svg', import.meta.url), 'utf8')
+  const scenes = [...svg.matchAll(/<g id="([\w-]+)" transform="translate\(0 (\d+)\)" clip-path="url\(#frame\)"/g)]
+  const titles = ['湖畔列车', '落日归帆', '暮色灯塔', '乘风远行', '山巅观星', '极光小屋']
+  assert.deepEqual(scenes.map(match => match[1]), ['rail', 'sail', 'beacon', 'balloon', 'stargazer', 'aurora'])
+  assert.deepEqual(scenes.map(match => Number(match[2])), [0, 240, 480, 720, 960, 1200])
+  const draw = titles.map((_, i) => getRecordPrint('sleeve-' + i))
+  assert.equal(new Set(draw.map(print => print.number)).size, titles.length)
+  for (const print of draw) {
+    const index = Number(print.number) - 1
+    assert.equal(print.title, titles[index])
+    assert.equal(print.position, index * 20 + '%')
   }
 })
 
@@ -212,21 +227,21 @@ test('a session from before the riverbend artwork keeps its track assignments', 
     if (originalStorage) Object.defineProperty(globalThis, 'sessionStorage', originalStorage)
     else Reflect.deleteProperty(globalThis, 'sessionStorage')
   })
-  const { getRecordPrintPosition: position } = await import('../../src/lib/record-prints.ts?returning-session')
-  assert.equal(position('portrait-track'), '100%')
-  assert.equal(position('window-track'), '40%')
+  const { getRecordPrint: print } = await import('../../src/lib/record-prints.ts?returning-session')
+  assert.equal(print('portrait-track').position, '100%')
+  assert.equal(print('window-track').position, '40%')
   assert.deepEqual(keysRead, [previousKey])
 })
 
 test('records share a shuffled pool and retain their first assigned print when revisited', () => {
   const tracks = Array.from({ length: prints.length * 3 }, (_, index) => 'test-' + index)
-  const draws = tracks.map(getRecordPrintPosition)
+  const draws = tracks.map(id => getRecordPrint(id).position)
   for (let i = 0; i < draws.length; i += prints.length) {
     assert.equal(new Set(draws.slice(i, i + prints.length)).size, prints.length)
     if (i) assert.notEqual(draws[i], draws[i - 1], 'rounds start with a different print')
   }
   assert.equal(new Set(draws).size, prints.length)
-  assert.deepEqual(tracks.toReversed().map(getRecordPrintPosition), draws.toReversed())
+  assert.deepEqual(tracks.toReversed().map(id => getRecordPrint(id).position), draws.toReversed())
 })
 
 test('the home record starts on actual playback and stops on buffering, pause and failure', () => {

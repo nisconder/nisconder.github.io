@@ -1,8 +1,7 @@
-import prints from '../data/record-prints.json' with { type: 'json' }
-
-// Riverbend replaces the artwork in the old glass slot. Existing tracks keep their slots.
-const slotIds = prints.map(print => print === 'riverbend' ? 'glass' : print)
-const key = 'nisconder-record-prints:' + slotIds.join(',')
+// The titles follow the six squares in record-covers.svg. Keep the original
+// storage key so changing the artwork doesn't reshuffle an open playlist.
+const prints = ['湖畔列车', '落日归帆', '暮色灯塔', '乘风远行', '山巅观星', '极光小屋']
+const key = 'nisconder-record-prints:overprint,cutout,window,pixel,clay,glass'
 let assigned: Map<string, number> | undefined
 
 function restore() {
@@ -22,7 +21,7 @@ function restore() {
   return entries
 }
 
-export function getRecordPrintPosition(id: string) {
+export function getRecordPrint(id: string) {
   assigned ??= restore()
   let index = assigned.get(id)
   if (index === undefined) {
@@ -34,5 +33,9 @@ export function getRecordPrintPosition(id: string) {
     assigned.set(id, index)
     try { sessionStorage.setItem(key, JSON.stringify([...assigned])) } catch { /* Memory remains valid. */ }
   }
-  return `${100 * index / Math.max(1, prints.length - 1)}%`
+  return {
+    title: prints[index],
+    number: String(index + 1).padStart(2, '0'),
+    position: `${100 * index / (prints.length - 1)}%`,
+  }
 }
