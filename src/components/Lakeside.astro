@@ -1,6 +1,5 @@
 ---
-/* One illustration, two palettes. Reuse the train cars and foliage without
-   downloading or decoding a second scene when the reader changes themes. */
+/* Shared geometry keeps the construction view aligned with the printed scene. */
 ---
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" aria-hidden="true" focusable="false">
   <defs>
@@ -43,14 +42,14 @@
     </g>
     <g id="shore-window">
       <rect width="25" height="22" rx="2" fill="var(--iron)" />
-      <rect x="1" y="1" width="23" height="20" rx=".8" fill="url(#shore-glass)" />
+      <rect x="1" y="1" width="23" height="20" rx=".8" fill="var(--reflection)" />
       <path d="M3 20 15 2h6L9 20Zm10 0L23 5v4l-7 11Z" fill="var(--sail)" opacity=".24" />
-      <path d="M1 7h23" stroke="var(--iron)" stroke-width=".65" />
+      <path d="M1 7h23" stroke="var(--wire, var(--iron))" stroke-width=".65" />
     </g>
     <g id="shore-door">
       <path d="M0 0h23v47H0Z" fill="var(--coach)" stroke="var(--trim)" />
       <path d="M0 30h23v10H0Z" fill="var(--signal)" />
-      <path d="M3 5h7v19H3zm10 0h7v19h-7Z" fill="url(#shore-glass)" stroke="var(--iron)" />
+      <path d="M3 5h7v19H3zm10 0h7v19h-7Z" fill="var(--reflection)" stroke="var(--wire, var(--iron))" />
       <path d="M11.5 1v45" stroke="var(--trim)" />
     </g>
     <g id="shore-car">
@@ -72,11 +71,11 @@
       <use href="#shore-window" x="92" y="9" />
       <use href="#shore-window" x="120" y="9" />
       <use href="#shore-door" x="151" y="4" />
-      <path d="M180 9h12v22h-12Z" fill="url(#shore-glass)" stroke="var(--iron)" />
+      <path d="M180 9h12v22h-12Z" fill="var(--reflection)" stroke="var(--wire, var(--iron))" />
     </g>
     <g id="shore-mast" fill="var(--iron)">
       <path d="M-1.5 0H.5L1.7 179H-2.2Z M-61 12H12v1.65H-61Zm34-6h37v1.25h-37Z" />
-      <path d="m-3 51-46-37M-2 1l-54 12m14 1v9" fill="none" stroke="var(--iron)" stroke-width="1" />
+      <path d="m-3 51-46-37M-2 1l-54 12m14 1v9" fill="none" stroke="var(--wire, var(--iron))" stroke-width="1" />
       <path d="M-46 20h9v2h-9Zm18-18h3v5h-3ZM5 0h3v6H5Z" />
     </g>
     <g id="shore-tuft">
@@ -84,95 +83,237 @@
       <path d="M1-6q-4-29-13-42M4-4q2-38 11-50M6-4q9-28 29-41" fill="none" stroke="currentColor" stroke-width="1.2" />
       <g fill="var(--petals)"><ellipse cx="-13" cy="-48" rx="3" ry="4" /><circle cx="15" cy="-54" r="4" /><circle cx="35" cy="-45" r="3" /></g>
     </g>
+    <mask id="shore-crescent" x="-48" y="-48" width="96" height="96" maskUnits="userSpaceOnUse">
+      <circle r="39" fill="white" />
+      <circle r="36" cx="17" cy="-13" fill="black" />
+    </mask>
+    <linearGradient id="shore-beam">
+      <stop stop-color="#ffc15a" stop-opacity="0"/>
+      <stop offset="1" stop-color="#ffeca5" stop-opacity=".77"/>
+    </linearGradient>
+    <pattern id="shore-grid" width="60" height="60" patternUnits="userSpaceOnUse" fill="none">
+      <path d="M0 15H60M0 30H60M0 45H60M15 0V60M30 0V60M45 0V60" stroke="#529ac4" opacity=".28" stroke-width=".55"/>
+      <path d="M60 0H0V60" stroke="#6cc8e4" opacity=".48" stroke-width="1.2"/>
+      <path d="M2 0H0V2" stroke="#a0d6de" stroke-width="1.6"/>
+    </pattern>
+    <pattern id="shore-shade" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <path d="M0 0V6" stroke="#80dafb" stroke-width="1.2" opacity=".4"/>
+    </pattern>
+    <linearGradient id="shore-paper">
+      <stop stop-color="#092e4e"/><stop offset=".34" stop-color="#103c60"/><stop offset=".72" stop-color="#0c5475"/><stop offset="1" stop-color="#113958"/>
+    </linearGradient>
+    <linearGradient id="shore-shield">
+      <stop stop-color="#092e4e" stop-opacity=".9"/><stop offset=".38" stop-color="#092e4e" stop-opacity=".64"/><stop offset=".54" stop-color="#092e4e" stop-opacity="0"/>
+    </linearGradient>
   </defs>
 
   <path fill="url(#shore-sky)" d="M0 0h1200v360H0Z" />
-  <circle fill="url(#shore-halo)" cx="808" cy="107" r="177" />
-  <circle fill="var(--sun)" cx="808" cy="107" r="49" />
+  <g class="orb sun">
+    <circle fill="url(#shore-halo)" r="170"/>
+    <circle fill="var(--sun)" r="48"/>
+  </g>
+  <g class="orb moon" opacity="var(--stars)">
+    <circle fill="url(#shore-halo)" r="110" opacity=".35"/>
+    <circle fill="var(--sun)" r="39" mask="url(#shore-crescent)"/>
+  </g>
   <g fill="#fff" opacity="var(--stars)">
+    <g class="stars">
+      <use href="#shore-star" x="757" y="57"/><use href="#shore-star" x="877" y="32"/>
+      <use href="#shore-star" x="677" y="88"/><use href="#shore-star" x="811" y="127"/>
+      <path d="m677 88 52-66 28 35 120-25 86 17" stroke="#d3efff" stroke-width=".75" opacity=".34" fill="none"/>
+      <path d="M770 14h2v2h-2zm-56 67h2v2h-2zm-104-43h3v3h-3zm137 74h2v2h-2zm161-48h2v2h-2zm-48 23h2v2h-2z"/>
+    </g>
     <use href="#shore-star" x="512" y="65" /><use href="#shore-star" x="963" y="49" />
     <use href="#shore-star" x="221" y="36" /><use href="#shore-star" x="623" y="145" />
     <use href="#shore-star" x="728" y="22" /><use href="#shore-star" x="1098" y="88" />
     <path d="M91 46h2v2h-2zm176 19h2v2h-2zm184-36h2v2h-2zm111 68h3v3h-3zm55-66h2v2h-2zm43 33h2v2h-2zm48 42h2v2h-2zm159-75h2v2h-2zm17 68h3v3h-3zm147-83h2v2h-2zm104 38h2v2h-2z"/>
   </g>
-  <g fill="var(--cloud)">
-    <path d="M404 120q25-8 60-8 10-18 31-12 18-32 55-17 8-30 44-35 46-5 63 38 28-7 40 16 31-3 44 12l69 7-209 4Z" />
-    <path d="M836 109q36-6 76-6 8-14 39-11 20-35 56-26 15-37 48-43 42-7 71 23 40-6 74 12v62l-205-1Z" />
-    <path d="M624 150q50-5 94-4 22-17 58-5l131 10-133 3Zm-65-122 64-5 74 4-76 4Zm310 28 24-3 61 4-39 2Z" />
-  </g>
-  <g fill="var(--cloud-shadow)">
-    <path d="M533 122q35-15 54-13 26-25 59-8 16-9 31 2l12 10 64 9Zm408-10q32-16 53-13 6-17 26-17 25-21 66-4 33-29 70-14l44 15v41Z" />
-  </g>
-  <path fill="var(--far)" d="M0 208 97 231l120 7 128 9 84-17 52-22 22 4 76-26 23 4 62-28 37 20 13-2 44 17 76-19 25 3 76-52 44 17 74-29 40 25 28-1 79 33v98H0Z" />
-  <path fill="var(--ridge)" d="M180 257 404 246l47-10 54-5 45-18 26 5 54-20 38 1 26 9 24 1 59-17 52-24 29 8 33-17 39-13 35 17 34-8 40-24 80-30 81-24v190Z" />
-  <path fill="var(--slope)" d="M398 262 512 245l48-14 86-4 66-15 42-3 53-17 24 2 63-10 35-10 41-3 82-25 54-30 94-18v166Z" />
-  <path fill="var(--island)" d="M554 262q50-14 94-14l37-8 26 1 59-15 75-7 98-20 53-9 74-26 130-30v131Z" />
-  <path fill="url(#shore-water)" d="M0 258h1200v102H0Z" />
-  <path fill="var(--foam)" opacity=".77" d="m0 270 177 1 90 4-181 2Zm122 27 126-4 139 3-117 3Zm237-29 179-2 76 3-139 3Zm-29 52 151-4-34 4Zm-75 16 99-2 40 3Zm253-36 116-2-17 3Zm110-17 83-3 13 3Zm-92 54 84-3-42 5Z" />
-  <path fill="var(--sun)" d="M658 260h169l-35 4-123-1Zm4 11 88-2 31 3-56 2Zm-5 10 71-4-16 5ZM602 293l62-2-3 3Zm29 11 33-2 25 3Zm-54 9 51 1-5 2h-26Zm-69 18 49-3-15 4Zm-59 18 68-3-27 5Z" />
-  <path fill="url(#shore-mist)" d="M0 0h1200v260H0Z" />
-  <g fill="var(--pine)">
-    <path d="M0 228q31 7 70 18l71 18 53 3H0Z" />
-    <path d="M1014 219q94-56 186-64v91l-225 5Z" />
-    <use href="#shore-grove" transform="translate(1105 98) scale(1.25)" />
-    <use href="#shore-grove" transform="translate(1042 139) scale(.85)" />
-    <use href="#shore-pine" transform="translate(1183 61) scale(1.8)" />
-  </g>
-  <g fill="var(--slope)">
-    <use href="#shore-grove" transform="translate(2 219) scale(.43)" />
-    <use href="#shore-grove" transform="translate(39 228) scale(.39)" />
-    <use href="#shore-grove" transform="translate(78 242) scale(.25)" />
-  </g>
-  <use href="#shore-sail" transform="translate(471 232) scale(.92)" />
-  <use href="#shore-sail" transform="translate(557 246) scale(.46)" />
-  <g fill="var(--iron)">
-    <path d="M523 155q12-3 20 3 6-9 21-10-15 5-20 16-8-7-21-9Zm34-26q11-4 18 1 4-7 14-8-9 3-13 12-10-5-19-5Zm14 38q9-3 15 0 3-6 11-7-7 4-10 11-6-4-16-4Zm118-91q9-1 13 3 6-5 15-3-9 1-15 7-5-5-13-7Z" />
-  </g>
-  <g transform="translate(702 221) rotate(-3)">
-    <g stroke="var(--iron)" stroke-width=".88" fill="none">
-      <path d="M-47-88Q95-47 273-95Q391-79 517-111M-47-82Q96-41 273-88Q391-72 517-104" />
-      <path d="M-80-72 231-80 475-97M-46-93Q91-58 273-101L517-119" />
-      <path d="M133-49 112-62l21-15 21 15-21 13m-14-28h28" stroke-width="1.35" />
+  <g id="shore-scene">
+    <g class="cloudbank">
+      <g fill="var(--cloud)">
+        <path d="M404 120q25-8 60-8 10-18 31-12 18-32 55-17 8-30 44-35 46-5 63 38 28-7 40 16 31-3 44 12l69 7-209 4Z" />
+        <path d="M836 109q36-6 76-6 8-14 39-11 20-35 56-26 15-37 48-43 42-7 71 23 40-6 74 12v62l-205-1Z" />
+        <path d="M624 150q50-5 94-4 22-17 58-5l131 10-133 3Zm-65-122 64-5 74 4-76 4Zm310 28 24-3 61 4-39 2Z" />
+      </g>
+      <g fill="var(--cloud-shadow)">
+        <path d="M533 122q35-15 54-13 26-25 59-8 16-9 31 2l12 10 64 9Zm408-10q32-16 53-13 6-17 26-17 25-21 66-4 33-29 70-14l44 15v41Z" />
+      </g>
     </g>
-    <use href="#shore-mast" transform="translate(-47 -93) scale(.8 .94)" />
-    <g transform="translate(14 -41)">
-      <use href="#shore-car" x="402" />
-      <use href="#shore-car" x="201" />
-      <use href="#shore-car" />
-      <path d="M-30 1q1-5 10-5H8Q0 0 0 6H-31Z" fill="var(--trim)" />
-      <path d="M-30 1H1v52h-34l-1-23Z" fill="var(--signal)" />
-      <path d="M-29 5H1v25h-34Z" fill="var(--iron)" />
-      <path d="M-27 8h11v19h-14Zm13 0h11v19h-11Z" fill="url(#shore-glass)" />
-      <path d="M-34 31H0v9h-34Zm5 20h27v9h-22Z" fill="var(--coach)" />
-      <path d="M-25 54H1v9h-20Z" fill="var(--iron)" />
-      <circle cx="-28" cy="35" r="3" fill="#fff3a3" /><circle cx="-6" cy="35" r="3" fill="#fff3a3" />
+    <path fill="var(--far)" d="M0 208 97 231l120 7 128 9 84-17 52-22 22 4 76-26 23 4 62-28 37 20 13-2 44 17 76-19 25 3 76-52 44 17 74-29 40 25 28-1 79 33v98H0Z" />
+    <path fill="var(--ridge)" d="M180 257 404 246l47-10 54-5 45-18 26 5 54-20 38 1 26 9 24 1 59-17 52-24 29 8 33-17 39-13 35 17 34-8 40-24 80-30 81-24v190Z" />
+    <path fill="var(--slope)" d="M398 262 512 245l48-14 86-4 66-15 42-3 53-17 24 2 63-10 35-10 41-3 82-25 54-30 94-18v166Z" />
+    <path fill="var(--island)" d="M554 262q50-14 94-14l37-8 26 1 59-15 75-7 98-20 53-9 74-26 130-30v131Z" />
+    <path fill="var(--lake)" d="M0 258h1200v102H0Z" />
+    <g class="reflections">
+      <path fill="var(--foam)" opacity=".77" d="m0 270 177 1 90 4-181 2Zm122 27 126-4 139 3-117 3Zm237-29 179-2 76 3-139 3Zm-29 52 151-4-34 4Zm-75 16 99-2 40 3Zm253-36 116-2-17 3Zm110-17 83-3 13 3Zm-92 54 84-3-42 5Z" />
+      <path fill="var(--sun)" d="M658 260h169l-35 4-123-1Zm4 11 88-2 31 3-56 2Zm-5 10 71-4-16 5ZM602 293l62-2-3 3Zm29 11 33-2 25 3Zm-54 9 51 1-5 2h-26Zm-69 18 49-3-15 4Zm-59 18 68-3-27 5Z" />
     </g>
-    <use href="#shore-mast" transform="translate(273 -101)" />
-    <use href="#shore-mast" transform="translate(517 -119)" />
-    <g fill="var(--iron)">
-      <path d="M-94 26h646v4H-94Zm-6 8h643v12h-643Z" />
-      <path d="M-82 43h22l3 48h-28Zm126 0h32l4 63H39Zm143 0h35l5 81h-45Zm155 0h36v91h-36Z" />
-      <path d="M-63 51 44 87v-6L-43 49Zm136 0 114 36v-6L90 49Zm149 0 115 38v-6L239 49Z" />
+    <path stroke="none" fill="var(--fog)" d="M0 0h1200v260H0Z" />
+    <g fill="var(--pine)">
+      <path d="M0 228q31 7 70 18l71 18 53 3H0Z" />
+      <path d="M1014 219q94-56 186-64v91l-225 5Z" />
+      <use href="#shore-grove" transform="translate(1105 98) scale(1.25)" />
+      <use href="#shore-grove" transform="translate(1042 139) scale(.85)" />
+      <use href="#shore-pine" transform="translate(1183 61) scale(1.8)" />
     </g>
-    <path d="M-100 30h648v4h-648ZM-85 48h8l-1 36h-7Zm125 0h10l-1 50H39Zm144 0h10v57h-11Z" fill="var(--trim)" />
+    <g fill="var(--slope)">
+      <use href="#shore-grove" transform="translate(2 219) scale(.43)" />
+      <use href="#shore-grove" transform="translate(39 228) scale(.39)" />
+      <use href="#shore-grove" transform="translate(78 242) scale(.25)" />
+    </g>
+    <g class="sails">
+      <use href="#shore-sail" transform="translate(471 232) scale(.92)" />
+      <use href="#shore-sail" transform="translate(557 246) scale(.46)" />
+    </g>
+    <g class="birds" fill="var(--iron)">
+      <path d="M523 155q12-3 20 3 6-9 21-10-15 5-20 16-8-7-21-9Zm34-26q11-4 18 1 4-7 14-8-9 3-13 12-10-5-19-5Zm14 38q9-3 15 0 3-6 11-7-7 4-10 11-6-4-16-4Zm118-91q9-1 13 3 6-5 15-3-9 1-15 7-5-5-13-7Z" />
+    </g>
+    <g transform="translate(702 221) rotate(-3)">
+      <g stroke="var(--wire, var(--iron))" stroke-width=".88" fill="none">
+        <path d="M-47-88Q95-47 273-95Q391-79 517-111M-47-82Q96-41 273-88Q391-72 517-104" />
+        <path d="M-80-72 231-80 475-97M-46-93Q91-58 273-101L517-119" />
+      </g>
+      <use href="#shore-mast" transform="translate(-47 -93) scale(.8 .94)" />
+      <g class="convoy">
+        <g stroke="var(--wire, var(--iron))" fill="none">
+          <path d="M133-49 112-62l21-15 21 15-21 13m-14-28h28" stroke-width="1.35" />
+        </g>
+        <g transform="translate(14 -41)">
+          <use href="#shore-car" x="402" />
+          <use href="#shore-car" x="201" />
+          <use href="#shore-car" />
+          <path d="M-30 1q1-5 10-5H8Q0 0 0 6H-31Z" fill="var(--trim)" />
+          <path d="M-30 1H1v52h-34l-1-23Z" fill="var(--signal)" />
+          <path d="M-29 5H1v25h-34Z" fill="var(--iron)" />
+          <path d="M-27 8h11v19h-14Zm13 0h11v19h-11Z" fill="var(--reflection)" />
+          <path d="M-34 31H0v9h-34Zm5 20h27v9h-22Z" fill="var(--coach)" />
+          <path d="M-25 54H1v9h-20Z" fill="var(--iron)" />
+          <path fill="url(#shore-beam)" stroke="none" opacity="var(--lamps)" d="m-28 32-126-14v40l126-20Z"/>
+          <circle cx="-28" cy="35" r="3" fill="#fff3a3" /><circle cx="-6" cy="35" r="3" fill="#fff3a3" />
+        </g>
+      </g>
+      <use href="#shore-mast" transform="translate(273 -101)" />
+      <use href="#shore-mast" transform="translate(517 -119)" />
+      <g fill="var(--iron)">
+        <path d="M-94 26h646v4H-94Zm-6 8h643v12h-643Z" />
+        <path d="M-82 43h22l3 48h-28Zm126 0h32l4 63H39Zm143 0h35l5 81h-45Zm155 0h36v91h-36Z" />
+        <path d="M-63 51 44 87v-6L-43 49Zm136 0 114 36v-6L90 49Zm149 0 115 38v-6L239 49Z" />
+      </g>
+      <path d="M-100 30h648v4h-648ZM-85 48h8l-1 36h-7Zm125 0h10l-1 50H39Zm144 0h10v57h-11Z" fill="var(--trim)" />
+    </g>
+    <g fill="var(--pine)">
+      <path d="M488 360q63-21 88-83l11-20 22-24 23-3 28 7 21 11 9 47 44 65Z" />
+      <use href="#shore-grove" transform="translate(598 202) scale(.77)" />
+      <use href="#shore-grove" transform="translate(649 220) scale(.46)" />
+    </g>
+    <path d="M0 271q67 9 120 30l108 12 33 12 122 15 34 20H0Zm543 89 84-37 18-2 44-18 74 12 68-12 103-12 66-27 75-5 26-20 99-7v128Z" fill="var(--island)" />
+    <path d="M0 284l56 19 29 2 18 12 35-1 31 8 28 2 39 14 65 4 32 16H0Zm628 76 42-23 48-6 15-10 58 6 14-10 47-6 34 9 37-21 29-4 58-30 23 13 68-27 75-6 24-39v154Z" fill="var(--pine)" />
+    <path d="M0 314l111 20 54 26H0Zm774 46 62-23 51 4 46-21 74-18 83-5 55-42 55-4v109Z" fill="var(--iron)" />
+    <g class="reeds" fill="var(--reeds)" color="var(--reeds)">
+      <use href="#shore-tuft" transform="translate(22 346) scale(1.28)" />
+      <use href="#shore-tuft" transform="translate(73 360) scale(.88)" />
+      <use href="#shore-tuft" transform="translate(109 360) scale(.58)" />
+      <use href="#shore-tuft" transform="translate(189 368) scale(.52)" />
+      <use href="#shore-tuft" transform="translate(895 365) scale(.55)" />
+      <use href="#shore-tuft" transform="translate(959 366) scale(.95)" />
+      <use href="#shore-tuft" transform="translate(1024 360) scale(1.18)" />
+      <use href="#shore-tuft" transform="translate(1110 362) scale(1.55)" />
+      <use href="#shore-tuft" transform="translate(1191 358) scale(1.95)" />
+    </g>
   </g>
-  <g fill="var(--pine)">
-    <path d="M488 360q63-21 88-83l11-20 22-24 23-3 28 7 21 11 9 47 44 65Z" />
-    <use href="#shore-grove" transform="translate(598 202) scale(.77)" />
-    <use href="#shore-grove" transform="translate(649 220) scale(.46)" />
-  </g>
-  <path d="M0 271q67 9 120 30l108 12 33 12 122 15 34 20H0Zm543 89 84-37 18-2 44-18 74 12 68-12 103-12 66-27 75-5 26-20 99-7v128Z" fill="var(--island)" />
-  <path d="M0 284l56 19 29 2 18 12 35-1 31 8 28 2 39 14 65 4 32 16H0Zm628 76 42-23 48-6 15-10 58 6 14-10 47-6 34 9 37-21 29-4 58-30 23 13 68-27 75-6 24-39v154Z" fill="var(--pine)" />
-  <path d="M0 314l111 20 54 26H0Zm774 46 62-23 51 4 46-21 74-18 83-5 55-42 55-4v109Z" fill="var(--iron)" />
-  <g fill="var(--reeds)" color="var(--reeds)">
-    <use href="#shore-tuft" transform="translate(22 346) scale(1.28)" />
-    <use href="#shore-tuft" transform="translate(73 360) scale(.88)" />
-    <use href="#shore-tuft" transform="translate(109 360) scale(.58)" />
-    <use href="#shore-tuft" transform="translate(189 368) scale(.52)" />
-    <use href="#shore-tuft" transform="translate(895 365) scale(.55)" />
-    <use href="#shore-tuft" transform="translate(959 366) scale(.95)" />
-    <use href="#shore-tuft" transform="translate(1024 360) scale(1.18)" />
-    <use href="#shore-tuft" transform="translate(1110 362) scale(1.55)" />
-    <use href="#shore-tuft" transform="translate(1191 358) scale(1.95)" />
+  <!-- Trace the same geometry as the painted view, including the moving train. -->
+  <g class="blueprint">
+    <path fill="url(#shore-paper)" d="M0 0h1200v360H0Z"/>
+    <path fill="url(#shore-grid)" d="M0 0h1200v360H0Z"/>
+    <g class="construction" stroke="#92daf0" fill="none" stroke-width=".86" stroke-linejoin="round">
+      <use href="#shore-scene"/>
+    </g>
+    <path d="M577 109h441M806 13v282M473 258h708M650 228C675 12 865 12 890 228" stroke="#a1e2fb" stroke-width=".8" stroke-dasharray="6 5" opacity=".8" fill="none"/>
+    <g class="orb sun" fill="none" stroke="#ffd288" stroke-width="1.1">
+      <circle r="48"/><circle r="54" stroke-dasharray="1 5"/>
+      <path d="M-69 0H69M0-69V69M-40 40l80-80"/>
+    </g>
+    <g class="orb moon" fill="none" stroke="#ffe2a2" stroke-width="1.1" opacity="var(--stars)">
+      <circle r="39" stroke-dasharray="2 4"/><path d="M-55 0H55M0-55V55"/>
+    </g>
+    <g fill="none" stroke="#ffc27a" stroke-width="1.15">
+      <path d="M584 234h-17v46h17m-21-46h8m-8 46h8m-4-23h15M733 279v33m146-39v39m-146-8h146m-141-4-10 8m156-8-10 8"/>
+      <path d="m929 124 34-46h61m-100 46h10m-5-5v10"/>
+      <circle cx="929" cy="124" r="7"/>
+    </g>
+    <g fill="#ffdda5" font-size="12.5" font-family="var(--font-utility)" letter-spacing="1">
+      <text x="556" y="260" text-anchor="end">46</text>
+      <text x="806" y="319" text-anchor="middle">146</text>
+      <text x="965" y="72">−3.0°</text>
+    </g>
+    <g data-reticle transform="translate(806 188)" fill="none" stroke="#ffdc93">
+      <path d="M-1200 0h2400M0-360v720" stroke-width=".8" stroke-dasharray="3 4" opacity=".68"/>
+      <circle r="13" stroke-width="1.4"/>
+      <path d="M-19 0h12m14 0h12M0-19v12M0 7v12" stroke-width="1.5"/>
+      <circle r="2" fill="#ffdc93"/>
+    </g>
+    <path fill="url(#shore-shield)" d="M0 0h1200v360H0Z"/>
   </g>
 </svg>
+
+<style>
+  svg {
+    --drift: 0px;
+    --lift: 0px;
+    --reflection: url(#shore-glass);
+    --lake: url(#shore-water);
+    --fog: url(#shore-mist);
+  }
+  .orb.sun { opacity: var(--daylight); transform: translate(var(--sun-x), var(--sun-y)); }
+  .orb.moon { transform: translate(var(--moon-x), var(--moon-y)); }
+  .blueprint {
+    visibility: hidden;
+    clip-path: inset(0 0 0 100%);
+  }
+  :global([data-plan]) .blueprint {
+    visibility: visible;
+    clip-path: inset(0);
+  }
+  .construction {
+    --cloud: none;
+    --cloud-shadow: none;
+    --far: #0c466248;
+    --ridge: none;
+    --island: #124c69;
+    --slope: #0a4261;
+    --iron: #0c3754;
+    --pine: #0e425f;
+    --reeds: #0b405a;
+    --petals: #ffde93;
+    --glass: none;
+    --sun: none;
+    --sail: #104968;
+    --trim: #99deeb;
+    --signal: url(#shore-shade);
+    --reflection: url(#shore-shade);
+    --coach: #0e4468;
+    --water: none;
+    --foam: none;
+    --lake: none;
+    --fog: none;
+    --lamps: 0;
+    --wire: #a1e7fc;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .blueprint { transition: clip-path .56s var(--ease-settle), visibility 0s .56s; }
+    :global([data-plan]) .blueprint { transition-delay: 0s; }
+    :global(.home-dashboard:has(lake-clock[data-playing])) .reflections { animation-iteration-count: infinite; }
+    :global(.home-dashboard:has(lake-clock[data-playing])) .stars { animation-iteration-count: infinite; }
+    .cloudbank, .birds, .sails, .reeds { transition: transform .65s var(--ease-settle); }
+    .cloudbank { transform: translate(calc(var(--drift) * -.46), calc(var(--lift) * -.6)); }
+    .birds { transform: translate(calc(var(--flight) - var(--drift) * 1.7), calc(var(--lift) * -1.5)); }
+    .sails { transform: translateX(calc(var(--sail-x) + var(--drift) * .8)); }
+    .reeds { transform: translateX(var(--drift)); }
+    .convoy { animation: arrive 2.75s cubic-bezier(.18,.58,.2,1) both; }
+    .reflections { animation: shimmer 2s ease-in-out 2 alternate; }
+    .stars { animation: twinkle 1.7s ease-in-out 2 alternate; }
+  }
+  @keyframes arrive { from { transform: translateX(270px); } to { transform: translateX(0); } }
+  @keyframes shimmer { to { transform: translateX(12px); opacity: .55; } }
+  @keyframes twinkle { to { opacity: .35; } }
+</style>

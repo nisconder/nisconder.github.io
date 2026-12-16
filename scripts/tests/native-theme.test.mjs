@@ -8,11 +8,16 @@ const script = source.match(/<script is:inline data-astro-rerun>([\s\S]*?)<\/scr
 assert.ok(script)
 
 function setup({ saved = 'light', darkSystem = false, animate = false } = {}) {
-  const root = { dataset: {}, style: {}, hasAttribute: () => false }
+  const style = {
+    setProperty(key, value) { this[key] = value },
+    removeProperty(key) { delete this[key] },
+  }
+  const root = { dataset: {}, style, hasAttribute: () => false }
   const label = { textContent: '' }
   const attributes = new Map()
   const button = Object.assign(new EventTarget(), {
     dataset: {},
+    getBoundingClientRect: () => ({ left: 580, top: 20, width: 40, height: 40 }),
     setAttribute: (name, value) => attributes.set(name, value),
     querySelector: () => label,
   })
@@ -23,6 +28,7 @@ function setup({ saved = 'light', darkSystem = false, animate = false } = {}) {
   })
   const system = Object.assign(new EventTarget(), { matches: darkSystem })
   const window = Object.assign(new EventTarget(), {
+    innerWidth: 700, innerHeight: 840,
     matchMedia: query => query.includes('color-scheme') ? system : { matches: !animate },
     setTimeout: () => 1,
     clearTimeout() {},
@@ -68,6 +74,16 @@ test('a prerendered document reads the current theme when activated', () => {
   env.activate()
   assert.equal(env.root.dataset.theme, 'dark')
   assert.equal(env.root.style.colorScheme, 'dark')
+})
+
+test('the theme reveal starts at the control, reaches the opposite corner and clears on exit', () => {
+  const env = setup({ animate: true })
+  env.button.dispatchEvent(new Event('click'))
+  assert.equal(env.root.style['--theme-center'], '600px 40px')
+  assert.equal(env.root.style['--theme-radius'], '1000px')
+  env.hide()
+  assert.equal(env.root.style['--theme-center'], undefined)
+  assert.equal(env.root.style['--theme-radius'], undefined)
 })
 
 test('a queued theme update from a departed page cannot overwrite the restored choice', () => {

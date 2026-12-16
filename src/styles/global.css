@@ -66,7 +66,7 @@
 }
 
 /* Navigation is immediate: no zoom/blur rasterization or animation wait.
-   Theme switching retains its separate, short colour crossfade below. */
+   Only explicit theme changes use the radial reveal below. */
 html::view-transition-old(root),
 html::view-transition-new(root) {
   animation: none;
@@ -92,24 +92,13 @@ html::view-transition {
   view-transition-name: none;
 }
 
-html[data-theme-transition]::view-transition-old(root) {
-  animation: site-fade-out 180ms ease-in both;
-}
-
 html[data-theme-transition]::view-transition-new(root) {
-  animation: site-fade-in 260ms var(--ease-settle) both;
+  animation: theme-reveal 520ms cubic-bezier(.32, .08, .22, 1) both;
 }
 
-@keyframes site-fade-out {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes site-fade-in {
-  from {
-    opacity: 0;
-  }
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--theme-center)); }
+  to { clip-path: circle(var(--theme-radius) at var(--theme-center)); }
 }
 
 :root[data-theme='dark'] {

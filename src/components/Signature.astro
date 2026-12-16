@@ -14,5 +14,12 @@
     <path d="M426 72c29 1 38-32 18-27-20 6-30 46-3 46 24 0 50-43 41-51-7-6-15 25 28 8-20 42-3 54 26 20"/>
     <path stroke-width="5.8" d="M107 47c-2 15-8 30-3 39m51-30c0 8 12 22 3 32m39-39q-14 10-9 31m62-33q-18 14-13 35m62-36-5 42m34-39c3 9-5 26 0 37m41-38q-14 12-12 30m35-27q-4 26 2 36m45-40q-17 11-12 34m83-33c-8 17-10 31-5 36" />
   </g>
-  <path d="M103 134q132-19 360-20" stroke="var(--accent)" stroke-width="2.3" />
+  <path pathLength="1" d="M103 134q132-19 360-20" stroke="var(--accent)" stroke-width="2.3" />
 </svg>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .signature > path { stroke-dasharray: 1; animation: underline .7s .25s var(--ease-settle) both; }
+  }
+  @keyframes underline { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+</style>

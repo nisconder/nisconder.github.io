@@ -31,11 +31,11 @@
     top: 3.2%;
     right: 8.5%;
     width: 10.5%;
-    color: #1d516b;
+    color: var(--stamp, #1d516b);
     opacity: .8;
     pointer-events: none;
   }
-  :global([data-theme='dark']) .postmark { color: #ffe6b6; opacity: .9; }
+  :global([data-theme='dark']) .postmark { opacity: .9; }
   @media (max-width: 44rem) {
     .postmark { width: 22%; top: 5%; right: 4%; }
   }

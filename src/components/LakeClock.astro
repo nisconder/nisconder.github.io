@@ -1,0 +1,295 @@
+<lake-clock hidden>
+  <div class="time-panel">
+    <button class="play" type="button" aria-label="播放湖畔的一天" title="播放湖畔的一天">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path class="start" d="M5.5 4.6Q5.5 3 7 3.9l9 5.3q1.4.8 0 1.6l-9 5.3q-1.5.9-1.5-.7Z"/>
+        <path class="pause" d="M5 4h3.3v12H5zm6.7 0H15v12h-3.3Z"/>
+        <path class="step" d="M3 4v12l9-6Zm10 0h2v12h-2Z"/>
+      </svg>
+    </button>
+    <span class="clock" aria-hidden="true"></span>
+    <div class="dial">
+      <span class="scale"></span>
+      <input type="range" min="0" max="1440" step="1" value="600" aria-label="湖畔时间" title="拖动查看昼夜变化" />
+    </div>
+    <svg class="phase" width="18" height="18" viewBox="0 0 20 20" stroke-width="1.25" stroke="currentColor" fill="none" stroke-linecap="round" aria-hidden="true">
+      <g class="day"><circle cx="10" cy="10" r="3.7"/><path d="M10 1.5v2m0 13v2M1.5 10h2m13 0h2M4 4l1.4 1.4m9.2 9.2L16 16M4 16l1.4-1.4m9.2-9.2L16 4"/></g>
+      <path class="night" d="M16.5 12A7 7 0 0 1 8 3a7.2 7.2 0 1 0 8.5 9Zm-3-9v4m-2-2h4"/>
+    </svg>
+  </div>
+  <span class="coords" aria-hidden="true"></span>
+  <button type="button" class="mode" aria-pressed="false" aria-label="蓝图与彩绘" title="查看工程蓝图">
+    <svg width="18" height="18" viewBox="0 0 22 22" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.35" fill="none" aria-hidden="true">
+      <path class="layers" d="m2 7 9-5 9 5-9 5Zm0 4 9 5 9-5M2 15l9 5 9-5"/>
+      <g class="picture"><rect x="2" y="3" width="18" height="16" rx="2"/><circle cx="7.5" cy="8" r="1.75"/><path d="m2 16 5-4 3 2 5-6 5 7"/></g>
+    </svg>
+    <span class="layers">蓝图</span><span class="picture">彩绘</span>
+  </button>
+</lake-clock>
+
+<script>
+  import { clockLabel, dayStart, lakeLight, nightStart } from '../lib/lakeside'
+
+  customElements.define('lake-clock', class extends HTMLElement {
+    private events?: AbortController
+
+    connectedCallback() {
+      this.events = new AbortController()
+      const { signal } = this.events
+      const header = this.closest<HTMLElement>('.home-dashboard')!
+      const scene = header.querySelector<SVGSVGElement>('.landscape svg')!
+      const pointer = scene.querySelector<SVGGElement>('[data-reticle]')!
+      const readout = this.querySelector<HTMLElement>('.coords')!
+      const clock = this.querySelector<HTMLElement>('.clock')!
+      const range = this.querySelector<HTMLInputElement>('input')!
+      const play = this.querySelector<HTMLButtonElement>('.play')!
+      const mode = this.querySelector<HTMLButtonElement>('.mode')!
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+      let frame = 0
+      let pointerFrame = 0
+
+      const show = (minutes: number, manual = true) => {
+        const text = clockLabel(minutes)
+        range.valueAsNumber = minutes
+        range.setAttribute('aria-valuetext', text)
+        clock.textContent = text
+        this.style.setProperty('--elapsed', (minutes / 14.4) + '%')
+        this.toggleAttribute('data-night', minutes < 360 || minutes >= 1110)
+        if (manual) {
+          for (const [key, value] of Object.entries(lakeLight(minutes))) {
+            header.style.setProperty(key, value)
+          }
+        }
+      }
+      const playing = (active: boolean) => {
+        this.toggleAttribute('data-playing', active)
+        play.title = reduced.matches ? '切换到下一个时段' : active ? '暂停湖畔时光' : '播放湖畔的一天'
+        play.setAttribute('aria-label', play.title)
+      }
+      const stop = () => {
+        cancelAnimationFrame(frame)
+        frame = 0
+        playing(false)
+      }
+      const reset = () => {
+        stop()
+        for (const key of Object.keys(lakeLight(dayStart))) header.style.removeProperty(key)
+        show(document.documentElement.dataset.theme === 'dark' ? nightStart : dayStart, false)
+      }
+      play.addEventListener('click', () => {
+        if (reduced.matches) {
+          show([390, dayStart, 780, 1065, 1140, nightStart].find(time => time > range.valueAsNumber) ?? 390)
+          return
+        }
+        if (frame) return stop()
+        const start = performance.now()
+        const initial = range.valueAsNumber
+        playing(true)
+        let lastPaint = -Infinity
+        const advance = (now: number) => {
+          const elapsed = Math.floor((now - start) * .06)
+          if (elapsed >= 1440) {
+            show(initial)
+            stop()
+            return
+          }
+          const minutes = (initial + Math.max(elapsed, 0)) % 1440
+          if (minutes !== range.valueAsNumber && now - lastPaint >= 32) {
+            show(minutes)
+            lastPaint = now
+          }
+          frame = requestAnimationFrame(advance)
+        }
+        frame = requestAnimationFrame(advance)
+      }, { signal })
+      range.addEventListener('input', () => { stop(); show(range.valueAsNumber) }, { signal })
+      range.addEventListener('pointerdown', stop, { signal })
+
+      // Coordinates are SVG user units, even on phones where the drawing is cropped.
+      const aim = (x: number, y: number) => {
+        pointer.setAttribute('transform', `translate(${x} ${y})`)
+        readout.textContent = 'X ' + String(x).padStart(4, '0') + '   Y ' + String(y).padStart(3, '0')
+      }
+      const center = () => {
+        cancelAnimationFrame(pointerFrame)
+        pointerFrame = 0
+        scene.style.removeProperty('--drift')
+        scene.style.removeProperty('--lift')
+        aim(806, 188)
+      }
+      mode.addEventListener('click', () => {
+        const enabled = header.toggleAttribute('data-plan')
+        mode.setAttribute('aria-pressed', String(enabled))
+        mode.title = enabled ? '返回湖畔彩绘' : '查看工程蓝图'
+        center()
+      }, { signal })
+      header.addEventListener('pointermove', event => {
+        if (pointerFrame || reduced.matches || event.pointerType === 'touch' || document.hidden) return
+        pointerFrame = requestAnimationFrame(() => {
+          pointerFrame = 0
+          const box = scene.getBoundingClientRect()
+          if (!box.width || !box.height) return
+          const x = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width))
+          const y = Math.min(1, Math.max(0, (event.clientY - box.top) / box.height))
+          if (header.hasAttribute('data-plan')) aim(Math.round(x * 1200), Math.round(y * 360))
+          else {
+            scene.style.setProperty('--drift', ((x - .5) * 24).toFixed(1) + 'px')
+            scene.style.setProperty('--lift', ((y - .5) * 10).toFixed(1) + 'px')
+          }
+        })
+      }, { signal, passive: true })
+      header.addEventListener('pointerleave', center, { signal })
+      header.addEventListener('pointercancel', center, { signal })
+      reduced.addEventListener('change', () => { stop(); center() }, { signal })
+      document.addEventListener('visibilitychange', () => { if (document.hidden) stop() }, { signal })
+      window.addEventListener('pagehide', stop, { signal })
+
+      const theme = new MutationObserver(reset)
+      theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+      const visibility = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) stop()
+      })
+      visibility.observe(header)
+      signal.addEventListener('abort', () => {
+        stop()
+        center()
+        visibility.disconnect()
+        theme.disconnect()
+      }, { once: true })
+      reset()
+      center()
+      this.hidden = false
+    }
+
+    disconnectedCallback() {
+      this.events?.abort()
+    }
+  })
+</script>
+
+<style>
+  lake-clock:not([hidden]) {
+    position: absolute;
+    inset: auto 2.1% 4.8%;
+    display: flex;
+    gap: .5rem;
+    align-items: center;
+    color: #fffcf1;
+    pointer-events: none;
+    --brass: #ffcd82;
+  }
+  .time-panel, .mode {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 2.75rem;
+    pointer-events: auto;
+    isolation: isolate;
+  }
+  .time-panel::before, .mode::before {
+    position: absolute;
+    z-index: -1;
+    inset: .19rem 0;
+    content: '';
+    background: linear-gradient(120deg, #0d3045f2, #10394bdb);
+    border: 1px solid #ecfcff54;
+    border-radius: 3rem;
+    box-shadow: 0 3px 6px #01182924, inset 0 1px #f0faff12;
+  }
+  button {
+    padding: 0;
+    border: 0;
+    color: inherit;
+    background: transparent;
+    cursor: pointer;
+    border-radius: 3rem;
+    font: 500 .8rem/1 var(--font-body);
+  }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; }
+  .mode { margin-left: auto; gap: .38rem; padding-inline: 1rem; letter-spacing: .04em; }
+  .mode:hover::before, .mode[aria-pressed="true"]::before { background: #0c445d; border-color: var(--brass); }
+  .mode[aria-pressed="true"], .mode:hover { color: var(--brass); }
+  .time-panel { width: clamp(15rem, 22vw, 18.5rem); padding-inline-end: .85rem; }
+  .play { width: 2.65rem; height: 100%; flex: none; display: grid; place-items: center; color: var(--brass); }
+  .play:hover { color: white; }
+  .clock, .coords { font: 400 .83rem/1 var(--font-utility); font-variant-numeric: tabular-nums; }
+  .coords {
+    display: none;
+    padding: .27rem .62rem;
+    background: #092e4ee6;
+    border-radius: .45rem;
+    font-size: .76rem;
+    color: #cdf4ff;
+    white-space: pre;
+  }
+  .phase { flex: none; color: var(--brass); }
+  .dial { position: relative; flex: 1; margin-inline: .84rem; height: 100%; }
+  .dial input {
+    position: absolute;
+    inset: 0;
+    appearance: none;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    background: none;
+    width: 100%;
+    height: 100%;
+    cursor: ew-resize;
+    border-radius: .38rem;
+    touch-action: pan-y;
+  }
+  .scale, .scale::before, .scale::after { position: absolute; inset: 50% 0 auto; height: 1px; }
+  .scale {
+    margin-inline: 5px;
+    background: linear-gradient(to right, var(--brass) var(--elapsed), #b3d4db88 var(--elapsed));
+  }
+  .scale::before, .scale::after {
+    content: '';
+    height: 5px;
+    transform: translateY(-50%);
+    background: repeating-linear-gradient(to right, #dbf5f78c 0 1px, transparent 1px calc(100% / 24));
+  }
+  .scale::after { height: 11px; width: 100%; background-size: 400% 100%; border-right: 1px solid #dbf5f78c; }
+  .dial input::-webkit-slider-thumb {
+    appearance: none;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--brass);
+    box-shadow: 0 0 0 2px #12364b, 0 0 0 3px #ffdb8d73;
+  }
+  .dial input::-moz-range-thumb {
+    width: 11px;
+    height: 11px;
+    border: none;
+    border-radius: 50%;
+    background: var(--brass);
+    box-shadow: 0 0 0 2px #12364b, 0 0 0 3px #ffdb8d73;
+  }
+  .pause, .night, .picture, .step, [data-playing] .start, [data-night] .day, [aria-pressed=true] .layers { display: none; }
+  [data-playing] .pause, [data-night] .night, [aria-pressed=true] .picture { display: inline; }
+  @media (prefers-reduced-motion: reduce) {
+    .start { display: none; }
+    .step { display: inline; }
+  }
+  @media (min-width: 54rem) {
+    :global([data-plan]) .coords { display: block; }
+  }
+  @media (max-width: 58rem) {
+    lake-clock:not([hidden]) { bottom: 2.5%; }
+  }
+  @media (max-width: 44rem) {
+    lake-clock:not([hidden]) { inset: auto .68rem .18rem; }
+    .time-panel { width: min(100%, 15.5rem); }
+    .mode { flex: none; padding-inline: .74rem; gap: .28rem; }
+    .dial { margin-inline: .58rem; }
+    .time-panel::before, .mode::before { inset: .31rem 0; }
+  }
+  @media (max-width: 25rem) {
+    .time-panel { flex: 1; padding-inline-end: .64rem; }
+    .play { width: 2.1rem; }
+    .clock { font-size: .765rem; }
+    .phase { width: .93rem; }
+    .mode { padding-inline: .62rem; }
+  }
+</style>

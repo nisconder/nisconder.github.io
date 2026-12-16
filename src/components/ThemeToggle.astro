@@ -49,12 +49,18 @@
       updateControls(theme)
     }
 
+    const clearReveal = () => {
+      delete root.dataset.themeTransition
+      root.style.removeProperty('--theme-center')
+      root.style.removeProperty('--theme-radius')
+    }
+
     const finishTransition = () => {
       themeRevision += 1
       themeTransition?.skipTransition()
       themeTransition = undefined
       window.clearTimeout(feedbackTimer)
-      delete root.dataset.themeTransition
+      clearReveal()
       document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
         delete button.dataset.themeSwitching
       })
@@ -83,6 +89,13 @@
         const revision = ++themeRevision
         themeTransition?.skipTransition()
         if (!reducedMotion.matches && !root.hasAttribute('data-astro-transition') && typeof document.startViewTransition === 'function') {
+          // The control is the origin for mouse, touch and keyboard activation.
+          const rect = button.getBoundingClientRect()
+          const x = rect.left + rect.width / 2
+          const y = rect.top + rect.height / 2
+          const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
+          root.style.setProperty('--theme-center', x + 'px ' + y + 'px')
+          root.style.setProperty('--theme-radius', Math.ceil(radius) + 'px')
           root.dataset.themeTransition = ''
           const transition = document.startViewTransition(() => {
             if (revision === themeRevision) applyTheme(nextTheme)
@@ -91,7 +104,7 @@
           transition.finished.catch(() => {}).finally(() => {
             if (themeTransition !== transition) return
             themeTransition = undefined
-            delete root.dataset.themeTransition
+            clearReveal()
           })
         } else {
           applyTheme(nextTheme)

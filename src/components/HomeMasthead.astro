@@ -2,6 +2,8 @@
 import Postmark from './Postmark.astro'
 import Signature from './Signature.astro'
 import Lakeside from './Lakeside.astro'
+import LakeClock from './LakeClock.astro'
+import { lakeDefaults } from '../lib/lakeside'
 
 const linkIcons: Record<string, string> = {
   '/articles/': 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6v6h6M8 13h8m-8 4h5',
@@ -15,6 +17,7 @@ interface Props {
 const { links } = Astro.props
 ---
 
+<style is:inline set:html={lakeDefaults()}></style>
 <header class="home-dashboard" aria-labelledby="home-title">
   <div class="landscape"><Lakeside /></div>
   <Postmark />
@@ -32,35 +35,11 @@ const { links } = Astro.props
       ))}
     </nav>
   </div>
+  <LakeClock />
 </header>
 
 <style>
   .home-dashboard {
-    --zenith: #6ac5e8;
-    --air: #c6ebec;
-    --horizon: #fff2ce;
-    --mist: #fdf1d9;
-    --sun: #fff9d2;
-    --cloud: #fff9e9;
-    --cloud-shadow: #f8e3c8;
-    --far: #9ecfd6;
-    --ridge: #6fb4c8;
-    --slope: #448ca3;
-    --island: #20607a;
-    --pine: #18455a;
-    --iron: #112d40;
-    --foam: #fff9d9;
-    --shallows: #71d1cf;
-    --water: #258caa;
-    --sail: #fffdf5;
-    --coach: #fff2cd;
-    --trim: #8f9eaa;
-    --glass: #173751;
-    --glass-light: #6597b4;
-    --signal: #f0532a;
-    --reeds: #17646b;
-    --petals: #ffb54b;
-    --stars: 0;
     position: relative;
     isolation: isolate;
     display: grid;
@@ -72,36 +51,15 @@ const { links } = Astro.props
     border-radius: 1.4rem;
     box-shadow: var(--paper-shadow);
     background: var(--mist);
-    color: #133a51;
+    color: var(--shore-type);
   }
-  :global([data-theme='dark']) .home-dashboard {
-    --zenith: #101f49;
-    --air: #505d95;
-    --horizon: #ef9890;
-    --mist: #192c4c;
-    --sun: #fff4ce;
-    --cloud: #686395;
-    --cloud-shadow: #454e7d;
-    --far: #5e6596;
-    --ridge: #394e80;
-    --slope: #2f426e;
-    --island: #1e3355;
-    --pine: #11223e;
-    --iron: #091328;
-    --foam: #ffb395;
-    --shallows: #867cad;
-    --water: #284d7d;
-    --sail: #ffc78b;
-    --coach: #96a0b7;
-    --trim: #475571;
-    --glass: #ff9f4a;
-    --glass-light: #ffe799;
-    --signal: #ec5931;
-    --reeds: #183754;
-    --petals: #e99755;
-    --stars: 1;
-    color: #eff6ff;
+  .home-dashboard[data-plan] {
+    background: #092e4e;
+    color: #f1f9ff;
+    --accent: #ffbd71;
   }
+  .home-dashboard[data-plan] :global(.postmark) { color: #a9dfed; }
+  .home-dashboard[data-plan] .landscape::after { background: linear-gradient(#092e4e, transparent); }
   .landscape { position: absolute; inset: auto 0 0; z-index: -1; pointer-events: none; }
   .home-dashboard::after {
     position: absolute;
@@ -159,8 +117,10 @@ const { links } = Astro.props
     .home-intro p { margin-top: .34rem; margin-bottom: -.12rem; font-size: .805rem; }
   }
   @media (max-width: 44rem) {
-    .home-dashboard { aspect-ratio: auto; align-items: start; padding: 1.25rem 6% clamp(7.75rem, 34vw, 14rem); border-radius: 1rem; }
-    .landscape { left: -44%; width: 148%; }
+    .home-dashboard { aspect-ratio: auto; align-items: start; padding: 1.25rem 6% clamp(8.5rem, 37vw, 14rem); border-radius: 1rem; }
+    .landscape { left: -44%; width: 148%; bottom: 1.55rem; }
+    .home-dashboard { background: linear-gradient(var(--mist) 64%, var(--iron) 84%); }
+    .home-dashboard[data-plan] { background: #092e4e; }
     .landscape::after { position: absolute; inset: -1px 0 56%; background: linear-gradient(var(--mist), transparent); content: ''; }
     .home-intro h1 { width: min(55vw, 19rem); margin-left: -.16rem; }
     .home-intro p { margin-top: .35rem; font-size: clamp(.78rem, 3.6vw, .95rem); }
