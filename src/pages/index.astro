@@ -1,5 +1,5 @@
 ---
-import { homeProjects, sortedSoftwareProjects, softwareKindLabels } from '../data/software'
+import { homeProjects, sortedSoftwareProjects } from '../data/software'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import HomeMasthead from '../components/HomeMasthead.astro'
 import ProjectIcon from '../components/ProjectIcon.astro'
@@ -53,12 +53,12 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
 
 <BaseLayout
   title="Nisconder"
-  description="Nisconder 的个人站：技术文章、个人项目、阅读与音乐记录。"
+  description="Nisconder 的开源项目、开发工具、计算机系统笔记与个人随笔。"
   comments
   commentsTitle="在首页留言"
   commentsDescription="站点建议、想讨论的话题，或简单打个招呼，都可以写在这里。"
 >
-  <HomeMasthead links={contentLinks} />
+  <HomeMasthead />
 
   <div class="home-lead">
     <section class="home-articles" aria-labelledby="home-articles-title">
@@ -68,9 +68,46 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
       {!homeArticles.length && <p>独立文章正在整理，先去<a href="/articles/">文章目录</a>看看。</p>}
     </section>
 
-    {record && (
-      <section class="home-music" aria-labelledby="home-music-title">
-        <SectionLink icon="music" id="home-music-title" title="音乐收藏" href="/music/" label="完整歌单" />
+    {homeProjects.length > 0 && (
+      <section class="projects" aria-labelledby="home-projects-title">
+        <SectionLink icon="code" id="home-projects-title" title="开源项目"
+          href="/software/" label={`全部 ${sortedSoftwareProjects.length} 个项目`} />
+        <ul>
+          {homeProjects.map(project => (
+            <li>
+              <a href={project.sourceUrl ?? `/software/#${project.slug}`} rel={project.sourceUrl && 'noopener'} target={project.sourceUrl && '_blank'}>
+                <span class="symbol"><ProjectIcon project={project} /></span>
+                <div>
+                  <h3>{project.name}<svg class="external" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></h3>
+                  <p>{project.summary}</p>
+                  <div class="details">
+                    {project.language && <span><i data-lang={project.language}></i>{project.language}</span>}
+                    <span aria-label={`${project.stars ?? 0} 个 GitHub 星标`}>
+                      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 2.55 5.07 5.6.82-4.06 4 1 5.6L10 14.8l-5.09 2.69 1-5.6-4.06-4 5.6-.82Z"/></svg>
+                      {project.stars ?? 0}
+                    </span>
+                  </div>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
+
+  {series.length > 0 && (
+    <section class="home-section" aria-labelledby="home-series-title">
+      <SectionLink icon="series" id="home-series-title" title="系列合集"
+        href="/series/" label={`全部 ${series.length} 个合集`} />
+      <SeriesCard series={series[0]} headingLevel={3} />
+    </section>
+  )}
+
+  {record && (
+    <section class="home-music" aria-labelledby="home-music-title">
+      <SectionLink icon="music" id="home-music-title" title="音乐收藏" href="/music/" label="完整歌单" />
+      <div class="listening">
         <RecordTurntable track={record} />
         <ol class="track-links" aria-label="更多歌单选曲" start="2">
           {moreTracks.slice(0, 3).map((track, index) => (
@@ -85,31 +122,6 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
             </li>
           ))}
         </ol>
-      </section>
-    )}
-  </div>
-
-  {series.length > 0 && (
-    <section class="home-section" aria-labelledby="home-series-title">
-      <SectionLink icon="series" id="home-series-title" title="系列合集"
-        href="/series/" label={`全部 ${series.length} 个合集`} />
-      <SeriesCard series={series[0]} headingLevel={3} />
-    </section>
-  )}
-
-  {homeProjects.length > 0 && (
-    <section class="home-section" aria-labelledby="home-projects-title">
-      <SectionLink icon="code" id="home-projects-title" title="项目与工具"
-        href="/software/" label={`全部 ${sortedSoftwareProjects.length} 个项目`} />
-      <div class="projects">
-        {homeProjects.map(project => (
-          <a href={`/software/#${project.slug}`}>
-            <ProjectIcon project={project} />
-            <span>{softwareKindLabels[project.kind]} {project.language && ` · ${project.language}`}</span>
-            <h3>{project.name} <i aria-hidden="true">↗</i></h3>
-            <p>{project.summary}</p>
-          </a>
-        ))}
       </div>
     </section>
   )}
@@ -120,6 +132,11 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
       <input id="home-search-input" aria-label="搜索本站" name="q" type="search" autocomplete="off" placeholder="搜索文章、合集和项目" />
       <button class="button" type="submit">搜索</button>
     </form>
+    <nav class="home-dashboard__index" aria-label="按内容浏览">
+      {contentLinks.map(({ href, label, count }) => (
+        <a href={href}><span>{label}</span><strong>{count}</strong></a>
+      ))}
+    </nav>
     {querySeeds.length > 0 && (
       <nav aria-label="常用搜索标签">
         {querySeeds.map((seed) => <a href={searchHref(seed)}>#{seed}</a>)}
@@ -129,16 +146,15 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
 </BaseLayout>
 
 <style>
-  .home-lead, .home-section { margin-top: clamp(1.65rem, 2.75vw, 2.5rem); }
+  .home-lead, .home-section { margin-top: clamp(1.5rem, 2.6vw, 2.2rem); }
   .home-section { content-visibility: auto; contain-intrinsic-size: auto 20rem; }
   .home-lead {
     display: grid;
-    grid-template-columns: minmax(0, 1.95fr) minmax(20rem, 1fr);
-    gap: clamp(1.8rem, 4.3vw, 3.75rem);
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: clamp(1.75rem, 5.8vw, 5.5rem);
   }
   .home-articles:only-child { grid-column: 1 / -1; }
   .home-music { container-type: inline-size; }
-  .projects p { margin: 0; color: var(--color-muted); font-size: .92rem; line-height: 1.78; overflow-wrap: anywhere; }
   .home-search a { display: inline-flex; min-height: 2.75rem; align-items: center; text-decoration: none; }
   .home-search a:hover { text-decoration: underline; }
   .track-links { margin: .6rem 0 0; padding: 0; list-style: none; }
@@ -168,28 +184,48 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
   .track-links a:hover svg { background-color: var(--color-primary-soft); border-color: currentColor; }
   .track-links a:hover, .track-links a:hover svg { color: var(--color-primary); }
 
-  .projects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
+  .projects ul { margin: 0; padding: 0; list-style: none; }
+  .projects li + li { border-block-start: 1px solid var(--color-line); }
   .projects a {
-    --icon-size: 2.85rem;
-    box-shadow: var(--paper-shadow);
-    padding: clamp(1.1rem, 2.2vw, 1.65rem);
-    border: 1px solid var(--color-line);
-    border-radius: var(--card-radius);
-    background: var(--color-card);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+    padding-block: 1.47rem;
     text-decoration: none;
     overflow-wrap: anywhere;
-    transition: border-color var(--motion-feedback);
   }
-  .projects a:hover { border-color: var(--color-primary); }
-  .projects a > :global(.section-icon) { float: left; margin: .3rem 1rem 0 0; }
-  .projects a p { clear: both; padding-top: .55rem; }
-  @media (prefers-reduced-motion: no-preference) {
-    .projects :global(.section-icon) { transition: transform .25s var(--ease-settle); }
-    .projects a:hover :global(.section-icon) { transform: translateY(-2px) rotate(-7deg); }
+  .projects li:first-child a { padding-top: .65rem; }
+  .symbol {
+    --icon-size: 1.36rem;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--color-line);
+    background: var(--color-card);
+    width: 2.8rem;
+    aspect-ratio: 1;
+    border-radius: .58rem;
   }
-  .projects span { color: var(--color-muted); font-size: .8rem; }
-  .projects h3 { margin: .18rem 0 .38rem; font-size: 1.24rem; }
-  .projects i { color: var(--color-primary); font: 1rem var(--font-body); }
+  .projects li:nth-child(2) .symbol { --color-primary: #8763df; }
+  .projects li:nth-child(3) .symbol { --color-primary: #139985; }
+  .projects h3 { margin: 0; font: 600 1.14rem/1.35 var(--font-display); letter-spacing: -.015em; color: var(--color-heading); }
+  .projects p { margin: .28rem 0 .45rem; line-height: 1.65; font-size: .91rem; color: var(--color-muted); }
+  .projects svg { width: .94rem; height: .94rem; stroke: currentColor; stroke-width: 1.35; stroke-linejoin: round; stroke-linecap: round; fill: none; }
+  .external { display: inline-block; vertical-align: -.05rem; margin-left: .3rem; color: var(--color-control-border); transition: transform .2s ease; }
+  .projects a:hover :is(h3, .external) { color: var(--color-primary); }
+  .projects a:hover .external { transform: translate(2px, -2px); }
+  .details, .details span { display: flex; align-items: center; gap: .36rem; }
+  .details { color: var(--color-muted); gap: 1.25rem; font: .76rem/1.4 var(--font-utility); }
+  .details i { height: .48rem; width: .48rem; border-radius: 50%; background: #5783ba; }
+  .details [data-lang='JavaScript'] { background: #eab837; }
+  .details [data-lang='TypeScript'] { background: #337ac4; }
+  .details [data-lang='Python'] { background: #4a8b95; }
+  .home-music { margin-block-start: 2.4rem; }
+  .listening { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 2rem; }
+  .home-dashboard__index { display: flex; flex-wrap: wrap; gap: 1.5rem; font-size: .86rem; color: var(--color-muted); }
+  .home-dashboard__index a { color: inherit; gap: .55rem; }
+  .home-dashboard__index strong { color: var(--color-heading); font: 500 .86rem var(--font-utility); }
+  .home-dashboard__index a:hover { color: var(--color-primary); }
   .home-search, .home-search form, .home-search nav { display: flex; align-items: center; }
   .home-search {
     contain-intrinsic-size: auto 7rem;
@@ -203,15 +239,14 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
   .home-search form { flex: 1 1 19rem; min-width: 0; gap: .5rem; }
   .home-search input { min-width: 0; }
   .home-search button { flex: none; cursor: pointer; }
-  .home-search nav { gap: 0 1rem; flex-wrap: wrap; font-size: .84rem; }
+  .home-search nav:not(.home-dashboard__index) { gap: 0 1rem; flex-wrap: wrap; font-size: .84rem; }
   .home-search a { overflow-wrap: anywhere; }
   @media (max-width: 58rem) {
-    .home-lead, .projects { grid-template-columns: minmax(0, 1fr); }
-    .projects { gap: .8rem; }
+    .home-lead, .listening { grid-template-columns: minmax(0, 1fr); }
+    .listening { gap: .5rem; }
   }
   @media (min-width: 42rem) and (max-width: 58rem) {
-    .home-music { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.4rem; }
-    .home-music > :global(header) { grid-column: 1 / -1; }
+    .listening { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.4rem; }
     .track-links { margin: 0; }
   }
   @media (max-width: 38rem) {

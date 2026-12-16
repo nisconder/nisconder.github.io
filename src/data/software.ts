@@ -280,4 +280,16 @@ export const featuredSoftware =
 // The homepage links to a small selection with an introduction by the author.
 // The full project index also includes new repositories awaiting an introduction.
 const describedProjects = new Set(softwareCatalog.filter(project => project.summary.trim()).map(project => project.slug))
-export const homeProjects = sortedSoftwareProjects.filter(project => describedProjects.has(project.slug)).slice(0, 3)
+const spotlight = new Map([
+  ['npm-safe', '安装前检查 npm 包的可疑脚本与发布内容。'],
+  ['github-1449359414', '单步运行 8086 汇编，观察寄存器与内存变化。'],
+  ['github-1430976683', '排查 Windows、WSL 和 Docker 之间的端口问题。'],
+])
+const priority = [...spotlight.keys()]
+const order = (project: SoftwareProject) => spotlight.has(project.slug) ? priority.indexOf(project.slug) : priority.length
+
+export const homeProjects = sortedSoftwareProjects
+  .filter(project => describedProjects.has(project.slug))
+  .sort((a, b) => order(a) - order(b))
+  .slice(0, 3)
+  .map(project => ({ ...project, summary: spotlight.get(project.slug) ?? project.summary }))

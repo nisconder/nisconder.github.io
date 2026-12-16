@@ -1,0 +1,222 @@
+---
+import { forms } from '../lib/surfaces'
+---
+<surface-viewer>
+  <div class="plot">
+    <span class="marks" aria-hidden="true"></span>
+    <canvas width="600" height="350" role="img" aria-label="三叶结，三维曲面"></canvas>
+    <svg class="still" viewBox="-170 -134 340 268" aria-hidden="true" fill="none" stroke="currentColor" stroke-width=".65">
+      {Array.from({ length: 19 }, (_, i) => (
+        <path transform={`rotate(${i * 3 - 27}) scale(${.6 + i * .02})`} d="M-142 48C-142-27 142-24 142 48S24 100-22 12C-68-76-17-130 29-100S24 100-90 100Q-142 100-142 48Z" />
+      ))}
+    </svg>
+  </div>
+  <div class="console">
+    <span class="name" aria-live="polite" aria-atomic="true"><b>FIG. 01</b><span>{forms[0].label}</span></span>
+    <div class="switches" hidden>
+      <button type="button" data-prev aria-label="上一个曲面" title="上一个曲面">
+        <svg viewBox="0 0 18 18"><path d="m11 4-5 5 5 5"/></svg>
+      </button>
+      <button type="button" data-motion aria-label="自动旋转" title="自动旋转" aria-pressed="false">
+        <svg viewBox="0 0 18 18"><path class="start" d="m5.5 3.5 8.5 5.5-8.5 5.5Z"/><path class="stop" d="M6 4v10m6-10v10"/></svg>
+      </button>
+      <button type="button" data-next aria-label="下一个曲面" title="下一个曲面">
+        <svg viewBox="0 0 18 18"><path d="m7 4 5 5-5 5"/></svg>
+      </button>
+    </div>
+  </div>
+</surface-viewer>
+
+<script>
+  import { forms, projector } from '../lib/surfaces'
+
+  customElements.define('surface-viewer', class extends HTMLElement {
+    private events?: AbortController
+
+    connectedCallback() {
+      this.events = new AbortController()
+      const { signal } = this.events
+      const canvas = this.querySelector('canvas')!
+      const context = canvas.getContext('2d')
+      if (!context) return
+      const play = this.querySelector<HTMLButtonElement>('[data-motion]')!
+      const caption = this.querySelector('.name')!
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+      let active = !reduce.matches
+      let visible = false
+      let frame = 0
+      let last = 0
+      let index = 0
+      let project = projector(index)
+      let tilt = forms[0].tilt
+      let turn = forms[0].turn
+      let orbit = 0
+      let pointer: { id: number; x: number; y: number } | null = null
+      let width = 0, height = 0
+      let dark = false
+
+      function draw() {
+        if (width && height) project(context!, width, height, tilt, turn, dark, orbit)
+      }
+      function tick(now: number) {
+        frame = 0
+        if (!active || !visible || document.hidden || signal.aborted) return
+        if (!last) last = now
+        if (now - last >= 40) {
+          orbit += Math.min(80, now - last) * .000135
+          last = now
+          draw()
+        }
+        frame = requestAnimationFrame(tick)
+      }
+      const schedule = () => {
+        cancelAnimationFrame(frame)
+        last = 0
+        if (active && visible && !document.hidden) frame = requestAnimationFrame(tick)
+      }
+      const setMotion = (enabled: boolean) => {
+        active = enabled
+        play.setAttribute('aria-pressed', String(enabled))
+        play.title = enabled ? '暂停旋转' : '自动旋转'
+        schedule()
+      }
+      const show = (n: number) => {
+        index = (n + forms.length) % forms.length
+        const form = forms[index]
+        tilt = form.tilt
+        turn = form.turn
+        orbit = 0
+        project = projector(index)
+        caption.querySelector('b')!.textContent = 'FIG. 0' + (index + 1)
+        caption.querySelector('span')!.textContent = form.label
+        canvas.setAttribute('aria-label', form.name + '，拖动或用方向键旋转，Home 键复位')
+        draw()
+      }
+      const resize = () => {
+        const ratio = Math.max(1.5, Math.min(2.5, window.devicePixelRatio))
+        width = canvas.clientWidth
+        height = canvas.clientHeight
+        canvas.width = Math.round(width * ratio)
+        canvas.height = Math.round(height * ratio)
+        context.scale(ratio, ratio)
+        draw()
+      }
+      const syncTheme = () => {
+        dark = document.documentElement.dataset.theme === 'dark'
+        draw()
+      }
+      const rotate = (dx: number, dy: number) => {
+        turn += dx
+        tilt += dy
+        draw()
+      }
+      this.querySelector('[data-prev]')!.addEventListener('click', () => show(index - 1), { signal })
+      this.querySelector('[data-next]')!.addEventListener('click', () => show(index + 1), { signal })
+      play.addEventListener('click', () => setMotion(!active), { signal })
+      canvas.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || event.button !== 0) return
+        canvas.setPointerCapture(event.pointerId)
+        pointer = { id: event.pointerId, x: event.clientX, y: event.clientY }
+      }, { signal })
+      canvas.addEventListener('pointermove', event => {
+        if (event.pointerId !== pointer?.id) return
+        if (active) setMotion(false)
+        rotate((event.clientX - pointer.x) * .012, (pointer.y - event.clientY) * .012)
+        pointer.x = event.clientX
+        pointer.y = event.clientY
+      }, { signal })
+      canvas.addEventListener('lostpointercapture', () => { pointer = null }, { signal })
+      canvas.addEventListener('keydown', event => {
+        if (event.key === 'Home') {
+          event.preventDefault()
+          show(index)
+        } else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
+          event.preventDefault()
+          setMotion(false)
+          rotate(event.key === 'ArrowLeft' ? -.15 : event.key === 'ArrowRight' ? .15 : 0,
+            event.key === 'ArrowDown' ? -.15 : event.key === 'ArrowUp' ? .15 : 0)
+        }
+      }, { signal })
+      document.addEventListener('visibilitychange', schedule, { signal })
+      reduce.addEventListener('change', () => setMotion(!reduce.matches), { signal })
+      const theme = new MutationObserver(syncTheme)
+      const size = new ResizeObserver(resize)
+      const visibility = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting
+        schedule()
+      })
+      theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+      size.observe(canvas)
+      visibility.observe(canvas)
+      signal.addEventListener('abort', () => {
+        cancelAnimationFrame(frame)
+        theme.disconnect()
+        size.disconnect()
+        visibility.disconnect()
+      }, { once: true })
+      canvas.tabIndex = 0
+      canvas.title = '拖动旋转 · Home 复位'
+      this.querySelector<HTMLElement>('.switches')!.hidden = false
+      this.setAttribute('data-ready', '')
+      syncTheme()
+      show(0)
+      resize()
+      setMotion(active)
+    }
+    disconnectedCallback() { this.events?.abort() }
+  })
+</script>
+
+<style>
+  surface-viewer { display: block; color: var(--color-primary); min-width: 0; }
+  .plot { position: relative; height: clamp(15rem, 24vw, 19.5rem); }
+  .plot::before {
+    position: absolute;
+    inset: -5% 0;
+    background: radial-gradient(circle, color-mix(in srgb, currentColor 27%, transparent) .7px, transparent 1px) center / 16px 16px;
+    mask-image: radial-gradient(ellipse, black 42%, transparent 76%);
+    content: '';
+  }
+  canvas, .still { position: absolute; width: 100%; height: 100%; inset: 0; }
+  canvas { cursor: grab; touch-action: pan-y pinch-zoom; }
+  canvas:active { cursor: grabbing; }
+  canvas:focus-visible, button:focus-visible { outline-offset: -2px; }
+  .still { pointer-events: none; }
+  [data-ready] .still { display: none; }
+  .marks, .marks::after {
+    position: absolute;
+    inset: .9rem .5rem;
+    background:
+      linear-gradient(currentColor 0 0) left 0 top 5px / 11px 1px,
+      linear-gradient(currentColor 0 0) right 0 top 5px / 11px 1px,
+      linear-gradient(currentColor 0 0) left 5px top 0 / 1px 11px,
+      linear-gradient(currentColor 0 0) right 5px top 0 / 1px 11px;
+    background-repeat: no-repeat;
+  }
+  .marks { color: var(--color-control-border); opacity: .65; pointer-events: none; }
+  .marks::after { content: ''; inset: 0; transform: rotate(180deg); }
+  .console, .name, .switches:not([hidden]), button { display: flex; align-items: center; }
+  .console { justify-content: space-between; margin: .05rem 0 0 .5rem; min-height: 2.5rem; }
+  .name {
+    gap: .9rem;
+    font: 400 .73rem/1 var(--font-utility);
+    color: var(--color-muted);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .name b { color: var(--color-primary); font-weight: 500; }
+  .switches { gap: .1rem; }
+  button { width: 2.3rem; height: 2.35rem; padding: 0; justify-content: center; background: none; color: var(--color-text); border: 0; cursor: pointer; border-radius: .3rem; }
+  button:hover { background: var(--color-primary-soft); color: var(--color-primary); }
+  button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+  [aria-pressed=false] .stop, [aria-pressed=true] .start { display: none; }
+  @media (max-width: 48rem) {
+    .plot { height: clamp(11rem, 51vw, 15rem); }
+    .name { font-size: .68rem; gap: .54rem; letter-spacing: .04em; }
+    .console { margin-left: 0; }
+    .marks { inset-inline: 0; }
+  }
+  @media (max-width: 30rem) and (max-height: 46rem) {
+    .plot { height: clamp(8.6rem, 22svh, 10rem); }
+  }
+</style>

@@ -55,7 +55,7 @@ async function layouts(theme) {
         const problems = []
         const bounds = selector => document.querySelector(selector)?.getBoundingClientRect()
         const limit = document.documentElement.clientWidth
-        for (const node of document.querySelectorAll('.site-header__inner, .site-nav, .site-tools, .reading-frame, .post-title, .software-filter, .turntable__notes, .article-page__content, .section-masthead, .site-footer__inner')) {
+        for (const node of document.querySelectorAll('surface-viewer, .projects, .site-header__inner, .site-nav, .site-tools, .reading-frame, .post-title, .software-filter, .turntable__notes, .article-page__content, .section-masthead, .site-footer__inner')) {
           const rect = node.getBoundingClientRect()
           if (rect.width && (rect.right > limit + 1 || rect.left < -1 || node.scrollWidth > node.clientWidth + 2)) problems.push([node.className, limit, rect.left, rect.right, node.scrollWidth, node.clientWidth])
         }
@@ -65,8 +65,10 @@ async function layouts(theme) {
         const articles = bounds('.home-articles')
         const playlist = bounds('.home-music')
         if (articles && playlist) {
-          if (innerWidth > 928 ? playlist.left < articles.right : playlist.top < articles.bottom) problems.push('article and music order')
-          if (innerWidth <= 430 && bounds('.post-title').top >= 600) problems.push('article below first screen')
+          const projects = bounds('.projects')
+          if (!projects || (innerWidth > 928 ? projects.left < articles.right : projects.top < articles.bottom)) problems.push('article and project order')
+          if (playlist.top < Math.max(articles.bottom, projects?.bottom ?? 0)) problems.push('music before developer content')
+          if (innerWidth <= 430 && bounds('.post-title').top >= innerHeight - 40) problems.push('article below first screen')
           for (const cover of document.querySelectorAll('.post-cover')) {
             if (cover.clientWidth > articles.width * .36 || cover.clientWidth === 0) problems.push('cover sizing')
           }
@@ -82,7 +84,7 @@ async function layouts(theme) {
   await page.close()
 }
 
-async function checkTrain(page) {
+async function checkMarker(page) {
   for (const [position, low, high] of [['start', 0, 1], ['middle', 25, 75], ['end', 99, 100]]) {
     await page.evaluate(position => {
       const prose = document.querySelector('[data-reading-body]')
@@ -93,12 +95,45 @@ async function checkTrain(page) {
       const meter = document.querySelector('[data-reading-meter]')
       const percent = Number(meter.getAttribute('aria-valuenow'))
       const rail = meter.querySelector('.reading-meter__track').getBoundingClientRect()
-      const train = meter.querySelector('[data-route-train] svg').getBoundingClientRect()
-      const expected = rail.left + (rail.width - train.width) * percent / 100
-      return percent >= low && percent <= high && train.width > 0 && Math.abs(train.left - expected) < 1
+      const marker = meter.querySelector('[data-reading-marker] svg').getBoundingClientRect()
+      const expected = rail.left + (rail.width - marker.width) * percent / 100
+      return percent >= low && percent <= high && marker.width > 0 && Math.abs(marker.left - expected) < 1
     }, [low, high])
   }
-  console.log('Train position follows the reading meter at the start, middle and end')
+  console.log('Marker position follows the reading meter at the start, middle and end')
+}
+
+async function checkSurface(page) {
+  const viewer = page.locator('surface-viewer[data-ready]')
+  await viewer.waitFor()
+  const play = viewer.locator('[data-motion]')
+  const canvas = viewer.locator('canvas')
+  const snapshot = () => canvas.evaluate(el => el.toDataURL())
+  const initial = await snapshot()
+  assert.equal(await play.getAttribute('aria-pressed'), 'false', 'respect reduced motion')
+  for (const [step, name] of [['next', 'Möbius strip'], ['next', 'Sinc surface'], ['next', 'Trefoil knot'], ['prev', 'Sinc surface']]) {
+    const before = await snapshot()
+    await viewer.locator('[data-' + step + ']').click()
+    assert.equal(await viewer.locator('.name span').textContent(), name)
+    assert.ok(before !== await snapshot(), name + ' rendered')
+  }
+  await viewer.locator('[data-next]').click()
+  await canvas.press('ArrowRight')
+  assert.ok(initial !== await snapshot(), 'keyboard rotation')
+  await canvas.press('Home')
+  assert.ok(initial === await snapshot(), 'reset to initial view')
+  await play.click()
+  assert.equal(await play.getAttribute('aria-pressed'), 'true')
+  const { x, y, width, height } = await canvas.boundingBox()
+  await page.mouse.move(x + width / 2, y + height / 2)
+  await page.mouse.down()
+  await page.mouse.move(x + width * .7, y + height * .6, { steps: 4 })
+  await page.mouse.up()
+  assert.equal(await play.getAttribute('aria-pressed'), 'false', 'drag stops automatic rotation')
+  assert.ok(initial !== await snapshot(), 'dragged view')
+  await canvas.press('Home')
+  const repos = await page.locator('.projects li a').evaluateAll(links => links.map(a => a.href))
+  assert.ok(repos.length > 0 && repos.every(href => new URL(href).hostname === 'github.com'))
 }
 
 async function checkLakeClock(page) {
@@ -131,11 +166,14 @@ async function checkLakeClock(page) {
 async function interactions(width) {
   const page = await localPage(width, 'light')
   const click = selector => page.locator(selector).first().click()
-  await visit(page, '/')
+  await visit(page, '/about/')
+  await click('.experiment summary')
   await checkLakeClock(page)
   await click('[data-theme-toggle]')
   await page.locator('html[data-theme="dark"]').waitFor()
   assert.equal(await page.locator('lake-clock input').inputValue(), '1260')
+  await click('.site-brand')
+  await checkSurface(page)
   await click('chapter-folio [data-step="1"]')
   assert.match(await page.locator('chapter-folio output').innerText(), /^2 /)
   await click('chapter-folio [data-step="-1"]')
@@ -149,7 +187,7 @@ async function interactions(width) {
   await page.waitForFunction(() => location.hash && document.querySelector('[data-toc-link][aria-current]'))
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight * .5))
   await page.waitForFunction(() => Number(document.querySelector('[data-reading-meter]').getAttribute('aria-valuenow')) > 10)
-  if (width > 960) await checkTrain(page)
+  if (width > 960) await checkMarker(page)
   await click('.site-nav a[href="/articles/"]')
   await click('[data-archive-category="随笔"]')
   assert.equal(await page.locator('.post-row:visible:not([data-post-category="随笔"])').count(), 0)
@@ -212,7 +250,7 @@ try {
   for (const theme of ['light', 'dark']) await layouts(theme)
   for (const width of [375, 1440]) await interactions(width)
 } finally {
-  if (errors.length) console.error(errors.slice(0, 25))
+  if (errors.length) console.error(JSON.stringify(errors.slice(0, 8)))
   await browser.close()
 }
 assert.deepEqual(errors, [])

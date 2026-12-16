@@ -124,15 +124,9 @@ const interestPoints = await getInterestJourney('article', post, postSeries[0])
             </div>
             <span class="reading-meter__track" aria-hidden="true">
               <span data-reading-progress-bar></span>
-              <i data-route-train>
-                <svg viewBox="0 0 40 22" width="40" height="22" fill="#153949">
-                  <rect x="4" y="3" width="11" height="3" rx="1" />
-                  <path d="m22 5-4-3 4-2 4 2Z" fill="none" stroke="currentColor" />
-                  <path d="M0 19V7q0-3 4-3h27q4 0 5 3l3 7v5Z"/>
-                  <path fill="#ffe6ac" d="M1.5 16V7a2 2 0 0 1 2-2h28q3 0 4 3l2 6v2Z" />
-                  <path fill="#ec5d30" d="M1 12h36l1 3H1Z"/>
-                  <path d="M4 7h5v4H4zm7 0h5v4h-5zm7 0h5v4h-5zm7 0h3v9h-3zm5 0h5l1 4h-6Z"/>
-                  <circle cx="8" cy="19" r="2.7"/><circle cx="31" cy="19" r="2.7"/>
+              <i data-reading-marker>
+                <svg viewBox="0 0 12 12" width="12" height="12" fill="currentColor">
+                  <circle cx="6" cy="6" r="4.5" stroke="var(--color-bg)" stroke-width="2"/>
                 </svg>
               </i>
             </span>
@@ -404,20 +398,20 @@ const interestPoints = await getInterestJourney('article', post, postSeries[0])
     position: relative;
     display: block;
     height: 2px;
-    margin-block-start: 1.7rem;
+    margin-block-start: .68rem;
     border-radius: var(--card-radius);
     background: var(--color-line);
   }
 
-  [data-route-train] {
+  [data-reading-marker] {
     position: absolute;
-    inset: auto auto 100% 0;
-    width: calc(100% - 2.25rem);
-    color: var(--color-heading);
+    inset: -5px auto auto 0;
+    width: calc(100% - 12px);
+    color: var(--color-primary);
   }
-  [data-route-train] svg { width: 2.25rem; height: auto; }
+  [data-reading-marker] svg { width: 12px; height: auto; }
   @media print {
-    [data-route-train] { display: none; }
+    [data-reading-marker] { display: none; }
   }
 
   .reading-toc {
@@ -658,7 +652,7 @@ const interestPoints = await getInterestJourney('article', post, postSeries[0])
     }, { once: true })
 
     const progressBars = [...document.querySelectorAll('[data-reading-progress-bar]')]
-    const routeTrain = root.querySelector('[data-route-train]')
+    const readingMarker = root.querySelector('[data-reading-marker]')
     const outputs = [...root.querySelectorAll('[data-reading-output]')]
     const meters = [...root.querySelectorAll('[data-reading-meter]')]
     const tocLinks = [...root.querySelectorAll('[data-toc-link]')]
@@ -683,7 +677,7 @@ const interestPoints = await getInterestJourney('article', post, postSeries[0])
       progressBars.forEach((bar) => {
         if (bar instanceof HTMLElement) bar.style.transform = `scaleX(${scale})`
       })
-      if (routeTrain) routeTrain.style.transform = `translateX(${percent}%)`
+      if (readingMarker) readingMarker.style.transform = `translateX(${percent}%)`
       outputs.forEach((output) => { output.textContent = `${percent}%` })
       meters.forEach((meter) => meter.setAttribute('aria-valuenow', String(percent)))
     }

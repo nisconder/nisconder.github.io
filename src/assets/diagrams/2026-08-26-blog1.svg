@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" fill="none" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="ground" x2=".8" y2="1">
+      <stop stop-color="#f0f6ff"/><stop offset="1" stop-color="#dce6ff"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="28" patternUnits="userSpaceOnUse">
+      <path stroke="#a7befd" stroke-width=".8" d="m0 0 48 28M48 0 0 28"/>
+    </pattern>
+    <pattern id="hatch" width="5" height="4" patternUnits="userSpaceOnUse">
+      <path stroke="#3d63ea" stroke-width="1.6" d="M1 0v4"/>
+    </pattern>
+    <g id="layer" stroke="#234fdf" stroke-width="2">
+      <path d="M-88 0v20l88 51 88-51V0" fill="#98b2ff"/>
+      <path d="M0 51v20l88-51V0Z" fill="url(#hatch)"/>
+      <path d="m0-51 88 51L0 51-88 0Z" fill="#f6faff"/>
+    </g>
+  </defs>
+  <rect width="320" height="240" fill="url(#ground)"/>
+  <rect width="320" height="240" fill="url(#grid)" opacity=".7"/>
+  <g transform="translate(160 69)">
+    <path d="M0 84 104 144 0 201l-104-57Z" fill="#2251ed" opacity=".08"/>
+    <use href="#layer" y="89"/>
+    <use href="#layer" y="44.5"/>
+    <path d="M-88 0v89M88 0v89M0 51v89" stroke="#214fec" stroke-dasharray="4 4" stroke-width="1.6"/>
+    <use href="#layer"/>
+    <path fill="#2d56ed" d="m-30-6 30-10 30 10C27 6 15 14 0 21-15 14-27 6-30-6Z"/>
+    <path stroke="#fff" stroke-width="4" d="m-13 1 10 5L13-4"/>
+    <path d="m-88 0-42-24m218 24 42-24M0 160v16M-88 109l-38 22m214-22 38 22" stroke="#5178ee" stroke-width="1.5"/>
+    <g fill="#234fe3"><circle cx="-130" cy="-24" r="4"/><circle cx="130" cy="-24" r="4"/><circle cx="-126" cy="131" r="4"/><circle cx="126" cy="131" r="4"/></g>
+  </g>
+</svg>

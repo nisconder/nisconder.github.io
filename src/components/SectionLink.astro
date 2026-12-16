@@ -14,20 +14,18 @@ const { icon, id, title, href, label } = Astro.props
     <SectionIcon name={icon} />
     {title}
   </h2>
-  <span class="rule" aria-hidden="true"></span>
   <nav class:list={{ 'home-articles__archive': href === '/articles/' }} aria-label={label}>
     <a href={href}>{label}<span aria-hidden="true">→</span></a>
   </nav>
 </header>
 
 <style>
-  header, h2, a { display: flex; align-items: center; gap: .55rem; }
-  header { flex-wrap: wrap; gap: .25rem 1rem; justify-content: space-between; margin-bottom: 1.1rem; }
-  .rule { flex: 1; height: 1px; background: var(--color-line); }
-  h2 { margin: 0; font-size: clamp(1.25rem, 2vw, 1.48rem); font-weight: var(--weight-title); letter-spacing: .04em; }
+  header, h2, a { display: flex; align-items: center; gap: .6rem; }
+  header { flex-wrap: wrap; gap: .25rem 1rem; justify-content: space-between; margin-bottom: .65rem; }
+  h2 { margin: 0; font-size: clamp(1.18rem, 1.75vw, 1.36rem); color: var(--color-heading); font-weight: var(--weight-title); letter-spacing: -.015em; }
   a:hover { color: var(--color-primary); }
-  a { min-height: 2.75rem; color: var(--color-primary); font-size: .84rem; text-decoration: none; }
+  a { min-height: 2.75rem; color: var(--color-muted); font-size: .83rem; text-decoration: none; }
   a span { font: 1.1rem/1 var(--font-body); transition: transform var(--motion-feedback); }
   a:hover span { transform: translateX(.2rem); }
-  @media (max-width: 30rem) { header { --icon-size: 1.86rem; margin-bottom: .85rem; column-gap: .62rem; } a { gap: .3rem; font-size: .8rem; } h2 { gap: .38rem; } }
+  @media (max-width: 30rem) { header { --icon-size: 1.23rem; margin-bottom: .45rem; column-gap: .62rem; } a { gap: .3rem; font-size: .8rem; } h2 { gap: .38rem; } }
 </style>

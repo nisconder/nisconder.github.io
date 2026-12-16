@@ -6,10 +6,10 @@ import ThemeToggle from './ThemeToggle.astro'
 const pathname = Astro.url.pathname
 const navItems = [
   { href: '/', label: '首页' },
+  { href: '/software/', label: '项目' },
   { href: '/articles/', label: '文章' },
   { href: '/series/', label: '合集' },
   { href: '/music/', label: '音乐' },
-  { href: '/software/', label: '项目' },
   { href: '/about/', label: '关于' },
 ]
 
@@ -93,7 +93,7 @@ const isCurrent = (href: string) => {
   .site-header__inner {
     display: flex;
     width: min(100%, var(--header-width));
-    min-height: 4.65rem;
+    min-height: 4.5rem;
     align-items: center;
     justify-content: space-between;
     gap: clamp(.45rem, 1.4vw, 1.25rem);
@@ -107,9 +107,10 @@ const isCurrent = (href: string) => {
     text-decoration: none;
   }
   .site-brand {
-    gap: .65rem;
+    --avatar-size: 2.1rem;
+    gap: .68rem;
     min-height: 2.75rem;
-    font: 550 1.43rem/1 var(--font-display);
+    font: 650 1.26rem/1 var(--font-display);
     letter-spacing: -.02em;
     color: var(--color-heading);
   }
@@ -129,9 +130,8 @@ const isCurrent = (href: string) => {
   .site-nav [aria-current] { font-weight: var(--weight-label); }
   .site-nav [aria-current]::after {
     position: absolute;
-    inset: auto 15% 0;
+    inset: auto 20% 0;
     height: 1.5px;
-    border-radius: 50%;
     background: var(--accent);
     content: '';
   }
@@ -159,14 +159,14 @@ const isCurrent = (href: string) => {
   .site-tools :global([data-theme-label]), .site-rss-link .site-tool-label { display: none; }
   .site-tools > .site-search-link {
     min-width: clamp(7.4rem, 9.8vw, 8.4rem);
-    min-height: 2.45rem;
+    min-height: 2.22rem;
     margin-right: .45rem;
     padding-inline: .83rem .58rem;
     gap: .45rem;
     color: var(--color-muted);
     background: var(--color-card);
     border: 1px solid var(--color-line);
-    border-radius: 2rem;
+    border-radius: .42rem;
     font-weight: 500;
   }
   .site-search-link :global(svg) { width: 1.1rem; height: 1.1rem; }
@@ -221,8 +221,8 @@ const isCurrent = (href: string) => {
     .site-nav a { font-size: .875rem; padding-inline: .25rem; }
   }
   @media (max-width: 22rem) {
-    .site-brand { font-size: 1.1rem; --avatar-size: 1.9rem; gap: .24rem; }
-    .site-tools > :global(:is(a,button)) { min-width: 2.35rem; }
+    .site-brand { font-size: 1.05rem; --avatar-size: 1.85rem; gap: .36rem; }
+    .site-tools > :global(:is(a,button)) { min-width: 2.25rem; padding-inline: .16rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     :global(html[data-navigation-loading]) .site-header__signal::after { animation: none; }

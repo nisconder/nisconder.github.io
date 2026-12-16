@@ -42,12 +42,12 @@ const { title, description, id, anchor, variant = 'section' } = Astro.props
   .section-masthead__copy:has(.section-masthead__art) {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    column-gap: clamp(.9rem, 2vw, 1.55rem);
+    column-gap: 1rem;
     align-items: center;
   }
   .section-masthead__art {
-    grid-row: 1 / span 3;
-    --icon-size: clamp(3.5rem, 7vw, 5.5rem);
+    grid-row: 1;
+    --icon-size: clamp(2rem, 3vw, 2.55rem);
   }
   .section-masthead:not(.section-masthead--story) h1 { font-size: clamp(1.85rem, 3vw, 2.45rem); }
   h1 {
@@ -57,16 +57,8 @@ const { title, description, id, anchor, variant = 'section' } = Astro.props
     text-wrap: balance;
     overflow-wrap: anywhere;
   }
-  .section-masthead:not(.section-masthead--story) h1::after {
-    display: inline-block;
-    width: .135em;
-    height: .135em;
-    margin-inline-start: .17em;
-    border-radius: 50%;
-    background: var(--accent);
-    content: '';
-  }
   .section-masthead__copy > p {
+    grid-column: 1 / -1;
     max-width: 42rem;
     margin: .65rem 0 0;
     color: var(--color-muted);
@@ -85,7 +77,7 @@ const { title, description, id, anchor, variant = 'section' } = Astro.props
   @media (max-width: 45rem) {
     .section-masthead { grid-template-columns: minmax(0, 1fr); }
     .section-masthead__copy:has(.section-masthead__art) { display: flex; flex-wrap: wrap; gap: .4rem .65rem; }
-    .section-masthead__art { --icon-size: 2.5rem; }
+    .section-masthead__art { --icon-size: 1.95rem; }
     .section-masthead__art ~ h1 { flex: 1 1 min-content; min-width: 65%; }
     .section-masthead__art ~ p { flex: 1 0 100%; margin: 0; font-size: .9rem; }
     .section-masthead__copy[data-has-intro] .section-masthead__art { display: none; }

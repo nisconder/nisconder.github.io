@@ -1,53 +1,53 @@
 :root {
   view-transition-name: none;
   color-scheme: light;
-  --color-bg: #fcfaf5;
+  --color-bg: #fcfdff;
   --color-canvas: var(--color-bg);
-  --accent: #eb663b;
-  --sunlight: #ffbe55;
-  --paper-shadow: 0 2px 3px #37586a08, 0 8px 24px #37586a08;
-  --paper-texture: url('../assets/paper.svg');
-  --printed-edge: inset 0 0 0 1px #0b314012;
-  --color-surface: #fffefa;
-  --color-surface-soft: #f0eee6;
-  --color-card: #fffefa;
-  --color-field: #fffefa;
-  --color-heading: #142f43;
-  --color-text: #273f50;
-  --color-muted: #596b75;
-  --color-line: #dcded6;
-  --color-line-strong: #bfcac9;
-  --color-control-border: #84979a;
-  --color-primary: #086381;
-  --color-secondary: #b54720;
-  --color-primary-soft: #def0f1;
-  --color-secondary-soft: #feead9;
+  --accent: #2355ed;
+  --sunlight: #658bff;
+  --paper-shadow: none;
+  --paper-texture: none;
+  --printed-edge: inset 0 0 0 1px #10182a10;
+  --color-surface: #ffffff;
+  --color-surface-soft: #f3f5f9;
+  --color-card: #ffffff;
+  --color-field: #ffffff;
+  --color-heading: #10131c;
+  --color-text: #242a37;
+  --color-muted: #586174;
+  --color-line: #dfe3eb;
+  --color-line-strong: #cdd3de;
+  --color-control-border: #858f9f;
+  --color-primary: #2452e2;
+  --color-secondary: #3f5788;
+  --color-primary-soft: #edf2ff;
+  --color-secondary-soft: #eef2fa;
   --color-on-primary: #fff;
   --color-on-secondary: #fff;
   --color-reading: var(--color-primary);
   --color-reading-soft: var(--color-primary-soft);
   --color-on-reading: var(--color-on-primary);
-  --color-reading-panel: #105471;
+  --color-reading-panel: #243f85;
   --color-on-reading-panel: #fff;
   --color-media: var(--color-secondary);
   --color-media-soft: var(--color-secondary-soft);
   --color-on-media: var(--color-on-secondary);
-  --color-media-panel: #9d4329;
+  --color-media-panel: #38496c;
   --color-on-media-panel: #fff;
-  --card-radius: 1.125rem;
-  --control-radius: .68rem;
+  --card-radius: .7rem;
+  --control-radius: .45rem;
   --section-gap: clamp(1.1rem, 2vw, 1.625rem);
   --feature-surface: color-mix(in srgb, var(--color-primary-soft) 45%, var(--color-card));
   --masthead-surface: var(--color-surface-soft);
   --masthead-line: var(--color-line);
-  --deck-finish: linear-gradient(158deg, #32627a, #11384f 75%);
-  --deck-edge: #274c60;
-  --deck-key: #ffbb78;
-  --deck-key-ink: #302020;
+  --deck-finish: linear-gradient(139deg, #222a38, #101521 86%);
+  --deck-edge: #353e50;
+  --deck-key: #b6ceff;
+  --deck-key-ink: #121729;
   --site-gutter: clamp(1rem, 4vw, 3rem);
   --content-width: 44rem;
   --discussion-width: var(--frame-width);
-  --frame-width: 72rem;
+  --frame-width: 70rem;
   --header-width: calc(var(--frame-width) + 2 * var(--site-gutter));
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
@@ -58,7 +58,7 @@
   --title-page: clamp(2rem, 4vw, 2.8rem);
   --motion-feedback: 160ms;
   --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --weight-title: 500;
+  --weight-title: 600;
   --weight-label: 500;
   --font-display: Inter, "Segoe UI Variable Display", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
   --font-body: Inter, "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
@@ -103,30 +103,30 @@ html[data-theme-transition]::view-transition-new(root) {
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --color-bg: #0e1c2a;
-  --accent: #ff9963;
-  --sunlight: #ffcf7a;
-  --paper-shadow: 0 2px 12px #07122429;
+  --color-bg: #0c0e14;
+  --accent: #7194ff;
+  --sunlight: #b0beff;
+  --paper-shadow: none;
   --printed-edge: inset 0 0 0 1px #ffffff12;
-  --color-surface: #132535;
-  --color-surface-soft: #1c3040;
-  --color-card: #152a3c;
-  --color-field: #0f1f2e;
-  --color-heading: #f7f2e5;
-  --color-text: #d9e5eb;
-  --color-muted: #a7becb;
-  --color-line: #2d4353;
-  --color-line-strong: #435e6e;
-  --color-control-border: #688596;
-  --color-primary: #86d8e6;
-  --color-secondary: #ffae7c;
-  --color-primary-soft: #1a4151;
-  --color-secondary-soft: #49302a;
+  --color-surface: #10141c;
+  --color-surface-soft: #151a24;
+  --color-card: #12161e;
+  --color-field: #0f131a;
+  --color-heading: #f5f7fc;
+  --color-text: #dee3ef;
+  --color-muted: #a0acc0;
+  --color-line: #272e3c;
+  --color-line-strong: #353f51;
+  --color-control-border: #626d81;
+  --color-primary: #8caaff;
+  --color-secondary: #abc0e8;
+  --color-primary-soft: #19294c;
+  --color-secondary-soft: #1c2436;
   --color-on-primary: #0e1b31;
-  --color-on-secondary: #251810;
-  --color-reading-panel: #235975;
-  --color-media-panel: #653c28;
-  --deck-finish: linear-gradient(155deg, #253f5e, #132d42 76%);
+  --color-on-secondary: #101523;
+  --color-reading-panel: #263964;
+  --color-media-panel: #263248;
+  --deck-finish: linear-gradient(135deg, #202635, #111621);
 }
 
 *,
@@ -707,11 +707,11 @@ a:hover {
 
 @media (prefers-contrast: more) {
   :root {
-    --color-line: #9aabab;
+    --color-line: #272e3c;
   }
 
   :root[data-theme='dark'] {
-    --color-line: #73828a;
+    --color-line: #272e3c;
   }
 
   .button,

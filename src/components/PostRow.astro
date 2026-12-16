@@ -22,12 +22,7 @@ const id = feature ? `home-${feature.kind}-title` : `post-${post.id}`
 <article class:list={['post-row', feature && ['article-panel', `article-panel--${feature.kind}`]]}
   aria-labelledby={id} data-post-category={category ?? ''}>
   <header class="meta">
-    {feature && <strong>
-      <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
-        <path d={feature.kind === 'pinned' ? 'm5 4 5-3 5 5-3 5 1 3-5-2-5 4-1-1 4-5-3-6Z' : 'M6.8 1c1 4 2 5 5.6 6.4C8.8 8.6 7.8 10 6.8 14c-1-4-2.2-5.4-5.8-6.6C4.6 6 5.8 5 6.8 1ZM13 0l.7 2.3L16 3l-2.3.7L13 6l-.7-2.3L10 3l2.3-.7Z'} />
-      </svg>
-      {feature.label}
-    </strong>}
+    {feature && <strong>{feature.label}</strong>}
     <time datetime={getPostDateTime(date)}>{formatPostDate(date)}</time>
     <span>约 {getPostReadingMinutes(post)} 分钟</span>
     {!feature && category && <a href={`/search/?category=${encodeURIComponent(category)}`}>{category}</a>}
@@ -54,7 +49,6 @@ const id = feature ? `home-${feature.kind}-title` : `post-${post.id}`
     align-items: center;
     column-gap: clamp(1rem, 2vw, 1.65rem);
     --label: var(--color-primary);
-    --tint: var(--color-primary-soft);
   }
   .post-row[hidden] { display: none; }
   .post-row:has(> .post-cover) { grid-template-columns: min(31%, 14rem) minmax(0, 1fr); }
@@ -64,7 +58,7 @@ const id = feature ? `home-${feature.kind}-title` : `post-${post.id}`
     padding-top: 1.5rem;
     border-top: 1px solid var(--color-line);
   }
-  .article-panel--pinned { --label: var(--color-secondary); --tint: var(--color-secondary-soft); }
+  .article-panel--pinned { --label: var(--color-secondary); }
   .meta, .actions {
     display: flex;
     flex-wrap: wrap;
@@ -78,11 +72,9 @@ const id = feature ? `home-${feature.kind}-title` : `post-${post.id}`
     display: inline-flex;
     align-items: center;
     gap: .22rem;
-    padding: .12rem .52rem .12rem .36rem;
-    background: var(--tint);
+    letter-spacing: .02em;
     color: var(--label);
-    border-radius: 1rem;
-    font-size: .75rem;
+    font-size: .78rem;
     font-weight: var(--weight-label);
   }
   time { font-family: var(--font-utility); }
@@ -92,14 +84,25 @@ const id = feature ? `home-${feature.kind}-title` : `post-${post.id}`
     font-size: clamp(1.14rem, 1.71vw, 1.38rem);
     line-height: 1.48;
     letter-spacing: .01em;
-    text-wrap: balance;
+    text-wrap: pretty;
     overflow-wrap: anywhere;
     font-weight: var(--weight-title);
   }
   a { color: inherit; text-decoration: none; }
   a:hover { color: var(--color-primary); }
   p { margin: 0; color: var(--color-muted); font-size: .925rem; line-height: 1.78; overflow-wrap: anywhere; }
-  .article-panel .actions { justify-content: space-between; }
+  .article-panel .actions { justify-content: flex-start; gap: 1.5rem; }
+  .article-panel .post-title { font-size: clamp(1.08rem, 1.47vw, 1.25rem); letter-spacing: -.01em; margin: .48rem 0; }
+  .article-panel .meta { gap: .85rem; }
+  .article-panel p { font-size: .895rem; line-height: 1.68; }
+  .article-panel .primary-link, .article-panel .actions a { font-size: .81rem; }
+  .article-panel .actions a:not(.primary-link) { color: var(--color-muted); }
+  .article-panel:first-of-type { padding-block-start: .7rem; }
+  .article-panel:not([hidden]) ~ .article-panel { margin-top: .64rem; padding-top: 1.18rem; }
+  @media (min-width: 38.01rem) {
+    .article-panel.post-row:has(> .post-cover) { grid-template-columns: minmax(0, 1fr) min(25%, 8.25rem); column-gap: 1.25rem; }
+    .article-panel.post-row > :global(.post-cover) { grid-area: 1 / 2 / 5 / 3; align-self: start; margin-top: .2rem; }
+  }
   .actions a, .meta a {
     display: inline-flex;
     min-height: 2.75rem;

@@ -1,4 +1,5 @@
 ---
+import LakesideDemo from '../../components/LakesideDemo.astro'
 import Avatar from '../../components/Avatar.astro'
 import BaseLayout from "../../layouts/BaseLayout.astro"
 import SectionMasthead from '../../components/SectionMasthead.astro'
@@ -15,7 +16,7 @@ const interestPoints = await getInterestJourney('about')
   commentsDescription="可以介绍自己、提出问题，或留下对本站的反馈。"
   interestPoints={interestPoints}
 >
-  <SectionMasthead title="关于 Nisconder" description="我在这里记录代码、阅读、音乐与生活观察，也公开自己持续维护的项目。">
+  <SectionMasthead title="关于 Nisconder" description="我做开源工具，写技术笔记，也分享阅读和音乐。">
     <nav class="about-compass" aria-label="关于页章节">
       <a href="#writing">正在写什么</a>
       <a href="#site">这个站如何运作</a>
@@ -70,9 +71,18 @@ const interestPoints = await getInterestJourney('about')
       </ul>
     </section>
   </div>
+  <details class="experiment">
+    <summary>交互实验 · 湖畔时钟</summary>
+    <p>一幅由 SVG 绘制的湖景。拖动时间轴查看一天中的光影变化，或切换到工程蓝图查看图形结构。</p>
+    <LakesideDemo />
+  </details>
 </BaseLayout>
 
 <style>
+  .experiment { margin-block: 1.8rem; border-block: 1px solid var(--color-line); padding-block: .65rem; }
+  .experiment summary { font-weight: var(--weight-label); color: var(--color-heading); padding-block: .6rem; cursor: pointer; }
+  .experiment summary:hover { color: var(--color-primary); }
+  .experiment p { font-size: .9rem; color: var(--color-muted); }
   #writing h2 { --avatar-size: 3.1rem; display: flex; align-items: center; gap: .85rem; }
   .about-list {
     margin: 1.5rem 0 0;

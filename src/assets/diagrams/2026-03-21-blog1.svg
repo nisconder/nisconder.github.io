@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" fill="none">
+  <defs>
+    <radialGradient id="ink" cx=".25" cy=".92" r=".9">
+      <stop stop-color="#414985"/><stop offset="1" stop-color="#131b34"/>
+    </radialGradient>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1" fill="#8b9cd9" opacity=".48"/>
+    </pattern>
+    <g id="orbit" stroke="#b4d3ff" stroke-width="1.1" opacity=".82">
+      <ellipse cy="0" rx="145" ry="53" transform="rotate(0)"/>
+      <ellipse cy="-2" rx="145" ry="53" transform="rotate(6)"/>
+      <ellipse cy="-4" rx="145" ry="53" transform="rotate(12)"/>
+      <ellipse cy="-6" rx="145" ry="53" transform="rotate(18)"/>
+      <ellipse cy="-8" rx="145" ry="53" transform="rotate(24)"/>
+      <ellipse cy="-10" rx="145" ry="53" transform="rotate(30)"/>
+      <ellipse cy="-12" rx="145" ry="53" transform="rotate(36)"/>
+      <ellipse cy="-14" rx="145" ry="53" transform="rotate(42)"/>
+      <ellipse cy="-16" rx="145" ry="53" transform="rotate(48)"/>
+      <ellipse cy="-18" rx="145" ry="53" transform="rotate(54)"/>
+      <ellipse cy="-20" rx="145" ry="53" transform="rotate(60)"/>
+      <ellipse cy="-22" rx="145" ry="53" transform="rotate(66)"/>
+      <ellipse cy="-24" rx="145" ry="53" transform="rotate(72)"/>
+      <ellipse cy="-26" rx="145" ry="53" transform="rotate(78)"/>
+      <ellipse cy="-28" rx="145" ry="53" transform="rotate(84)"/>
+    </g>
+  </defs>
+  <rect width="320" height="240" fill="url(#ink)"/>
+  <rect width="320" height="240" fill="url(#dots)"/>
+  <use href="#orbit" transform="translate(50 204)"/>
+  <g transform="translate(239 60)">
+    <circle r="44" stroke="#b6affc" stroke-width="1.5" stroke-dasharray="2 6"/>
+    <circle r="29" stroke="#bcb4ff" opacity=".7"/>
+    <circle r="14" fill="#d7dbff"/>
+  </g>
+  <g fill="#fff"><circle cx="182" cy="173" r="5"/><circle cx="141" cy="106" r="5"/><circle cx="85" cy="62" r="5"/></g>
+</svg>

@@ -8,6 +8,9 @@ const byKind = {
   tool: 'folder', integration: 'code', game: 'game',
   site: 'web', service: 'web', data: 'series',
 } as const
-const name = project.slug === 'npm-safe' ? 'parcel' : project.slug === 'paste-xray' ? 'search' : byKind[project.kind]
+const specific: Record<string, 'parcel' | 'search' | 'cpu' | 'terminal'> = {
+  'npm-safe': 'parcel', 'paste-xray': 'search', 'github-1449359414': 'cpu', 'github-1430976683': 'terminal',
+}
+const name = specific[project.slug] ?? byKind[project.kind]
 ---
 <SectionIcon name={name} />

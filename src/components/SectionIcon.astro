@@ -1,85 +1,28 @@
 ---
 interface Props {
-  name: 'writing' | 'music' | 'series' | 'code' | 'about' | 'search' | 'mail' | 'game' | 'parcel' | 'folder' | 'web'
+  name: 'writing' | 'music' | 'series' | 'code' | 'about' | 'search' | 'mail' | 'game' | 'parcel' | 'folder' | 'web' | 'cpu' | 'terminal'
 }
 const { name } = Astro.props
+const icons = {
+  writing: 'M14 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0V9h6M8 13h8m-8 4h6',
+  music: 'M9 16.5V5l11-2v11.5M9 9l11-2M9 17.5a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0Zm11-2a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0Z',
+  series: 'M3.5 4v16M8 4v16M12.5 6v14m3-15 5 14',
+  code: 'm7 7-5 5 5 5m10 0 5-5-5-5M14.5 3l-5 18',
+  about: 'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2',
+  search: 'M17.5 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM16 16l5.5 5.5',
+  mail: 'M4 4.5h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM3 6l9 7 9-7',
+  game: 'M7 6h10q3 0 4 5l1 6q0 4-4 1l-3-3H9l-3 3q-4 3-4-1l1-6q1-5 4-5Zm0 3v4m-2-2h4m6 1h.2m2.3-2h.2',
+  parcel: 'm12 2 9 5v10l-9 5-9-5V7Zm0 20V12l9-5m-9 5L3 7m4.5-2.5 9 5V13',
+  folder: 'M2.5 7q0-2 2-2H10l2 3h7.5q2 0 2 2v8q0 2-2 2h-15q-2 0-2-2Z',
+  web: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM3 12h18M12 3q-7 9 0 18 7-9 0-18Z',
+  cpu: 'M5 5h14v14H5ZM9 9h6v6H9ZM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+  terminal: 'M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM7 8l4 4-4 4m6 0h4',
+}
 ---
-<svg class="section-icon" viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="#22465a" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  {name === 'writing' && <g transform="rotate(-9 24 24)">
-    <rect x="7" y="6" width="29" height="36" rx="3.5" fill="#66bcbe" />
-    <rect x="7" y="4" width="29" height="34" rx="3.5" fill="#fff3d6" />
-    <path d="M14 5v32M5 11h5m-5 8h5m-5 8h5m-5 7h5M19 12h11m-11 5h7" />
-    <path d="m23 34 2-8L40 9q3-2 6 4L30 31Z" fill="#ffb746" />
-    <path d="m40 9 6 4-4 5-6-5Zm-15 17 5 5-7 3Z" fill="#ff7851"/>
-  </g>}
-  {name === 'music' && <g transform="rotate(-12 24 24)">
-    <circle cx="23" cy="25" r="18.5" fill="#1d4155"/>
-    <path d="M9 24a14 14 0 0 1 9-12m-5 12a10 10 0 0 1 5-8m19 11q-1 8-10 11" stroke="#87cbd0" stroke-width="1.7" />
-    <circle cx="23" cy="25" r="8" fill="#fa7145"/>
-    <circle cx="23" cy="25" r="2.5" fill="#ffebbe" stroke="none"/>
-    <path d="M35 4c1 5 3 7 8 8-5 1-7 3-8 8-1-5-3-7-8-8 5-1 7-3 8-8Z" fill="#ffcb53"/>
-  </g>}
-  {name === 'series' && <g transform="rotate(-6 24 24)">
-    <path d="M42 30H11a5 5 0 0 0 0 10h31a8 8 0 0 1 0-10Z" fill="#89d3cf"/>
-    <path d="M39 30H10V20h29a5 5 0 0 1 0 10Z" fill="#f77b4b"/>
-    <path d="M40 19H9a5 5 0 0 1 0-10h31a8 8 0 0 0 0 10Z" fill="#ffcd65"/>
-    <path d="M39 13H12m17 11H11m16 11h13" stroke="#fff6da" stroke-width="1.7" />
-    <path d="M16 25v11l4-3 4 3V25Z" fill="#fff7df"/>
-  </g>}
-  {name === 'code' && <g transform="rotate(-6 24 24)">
-    <path d="M18 13V8h12v5" stroke-width="2.3" />
-    <rect x="5" y="13" width="38" height="27" rx="4" fill="#ef865a"/>
-    <rect x="4" y="12" width="40" height="13" rx="3.5" fill="#ffbc70"/>
-    <path d="M4 22h40" stroke="#ffe3a1" stroke-width="2"/>
-    <path d="M12 22h6v7h-6zm18 0h6v7h-6Z" fill="#fff1cd"/>
-    <path d="M18 35h12"/>
-  </g>}
-  {name === 'search' && <g>
-    <path d="M28 29 42 43" stroke-width="8" />
-    <path d="M29 30 42 43" stroke="#ff9155" stroke-width="2.3" />
-    <circle cx="20" cy="20" r="15.5" fill="#ffce69" />
-    <circle cx="20" cy="20" r="11.5" fill="#84d0d6" />
-    <path d="M13 20q1-6 8-7" stroke="#fff5de" stroke-width="1.7"/>
-  </g>}
-  {name === 'about' && <g transform="rotate(6 24 24)">
-    <rect x="4" y="13" width="40" height="26" rx="4" fill="#45859a"/>
-    <path d="M4 21v-5q0-3 4-3h9l2-5h10l2 5h9q4 0 4 4v4Z" fill="#ffecbf"/>
-    <circle cx="24" cy="25" r="11" fill="#fff4db"/>
-    <circle cx="24" cy="25" r="7.5" fill="#19394e"/>
-    <path d="M20 25q0-3 4-4" stroke="#9ed7df" />
-    <circle cx="38" cy="17" r="1.7" stroke="none" fill="#ef5a2e" />
-  </g>}
-  {name === 'mail' && <g transform="rotate(-9 24 24)">
-    <rect x="4" y="11" width="40" height="28" rx="3" fill="#ffeecb"/>
-    <path d="m5 37 15-14h8l15 14M6 12l18 16 18-16Z" fill="#ffb553"/>
-    <circle cx="24" cy="26" r="4.5" fill="#f28a58"/>
-  </g>}
-  {name === 'game' && <g transform="rotate(-10 24 24)">
-    <path d="M23 15q-8-7-13 0C6 20 0 39 9 39c5 0 7-9 11-9h8c4 0 8 9 12 9 8 0 2-20-2-24q-6-7-12 0Z" fill="#9edcd4" />
-    <path d="M14 18v9m-4-4h8" stroke-width="2.25"/>
-    <circle cx="35" cy="21" r="2.8" fill="#f28a58"/><circle cx="29" cy="26" r="2.5" fill="#ffca5e"/>
-  </g>}
-  {name === 'parcel' && <g>
-    <path d="M5 13 24 4l19 9-19 10Z" fill="#ffdb8e"/>
-    <path d="m5 13 19 10v21L5 34Z" fill="#ffac48"/>
-    <path d="M24 23 43 13v21L24 44Z" fill="#f47840"/>
-    <path d="m12 10 6-3 19 9v9l-6 3v-9Z" fill="#fff6d7" stroke-width="1.3"/>
-    <path d="m10 29 7 4" />
-  </g>}
-  {name === 'folder' && <g transform="rotate(-6 24 24)">
-    <path d="M5 37V12q0-3 3-3h12l4 5h14q3 0 3 3v20Z" fill="#f47b4d"/>
-    <path d="M11 33V15h23v18Z" fill="#fff3ce"/>
-    <path d="m5 36 4-14h36l-4 15q0 2-3 2H8q-3 0-3-3Z" fill="#ffcb62"/>
-    <path d="M14 27h9"/>
-  </g>}
-  {name === 'web' && <g transform="rotate(7 24 24)">
-    <rect x="4" y="8" width="40" height="32" rx="4" fill="#ffefce"/>
-    <path d="M4 18h40M10 13h.5m5 0h.5m5 0h.5"/>
-    <path d="m18 24-6 5 6 5m12-10 6 5-6 5m-5-10-2 10" stroke="#1a788c" stroke-width="1.7"/>
-  </g>}
+<svg class="section-icon" viewBox="0 0 24 24" fill="none" width="24" height="24" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d={icons[name]} />
 </svg>
 
 <style>
-  .section-icon { flex: none; width: var(--icon-size, 2rem); height: auto; }
-  :global([data-theme='dark']) .section-icon { filter: drop-shadow(0 0 .55px #f8f5df96); }
+  .section-icon { flex: none; width: var(--icon-size, 1.35rem); height: auto; color: var(--color-primary); }
 </style>

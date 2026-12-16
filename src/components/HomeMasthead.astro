@@ -1,135 +1,95 @@
 ---
-import Postmark from './Postmark.astro'
-import Signature from './Signature.astro'
-import Lakeside from './Lakeside.astro'
-import LakeClock from './LakeClock.astro'
-import { lakeDefaults } from '../lib/lakeside'
-
-const linkIcons: Record<string, string> = {
-  '/articles/': 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6v6h6M8 13h8m-8 4h5',
-  '/music/': 'M9 17V5l12-2v12M9 8l12-2M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0Zm12-2a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0Z',
-  '/software/': 'M3 8v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8L9 3H5a2 2 0 0 0-2 2v3h18',
-}
-
-interface Props {
-  links: { href: string; label: string; count: number }[]
-}
-const { links } = Astro.props
+import SurfaceViewer from './SurfaceViewer.astro'
 ---
 
-<style is:inline set:html={lakeDefaults()}></style>
-<header class="home-dashboard" aria-labelledby="home-title">
-  <div class="landscape"><Lakeside /></div>
-  <Postmark />
-  <div class="home-intro">
-    <h1 id="home-title"><span>Nisconder</span><Signature /></h1>
-    <p>写代码，读书，听歌，偶尔写点随笔。</p>
-    <nav class="home-dashboard__index" aria-label="按内容浏览">
-      {links.map(({ href, label, count }) => (
-        <a href={href}>
-          <span>{label}</span><strong>{count}</strong>
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d={linkIcons[href]} />
-          </svg>
-        </a>
-      ))}
+<header class="developer" aria-labelledby="home-title">
+  <div class="identity">
+    <p class="role" lang="en">Software Developer</p>
+    <h1 id="home-title">Nisconder<span aria-hidden="true"></span></h1>
+    <p class="bio">我写开源工具，关注供应链安全与计算机系统。<br class="wide" />这里记录我的项目实践、技术笔记和随笔。</p>
+    <nav aria-label="个人链接">
+      <a class="github" href="https://github.com/nisconder" rel="me noopener" target="_blank">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .8A11.43 11.43 0 0 0 8.4 23c.58.1.79-.25.79-.56v-2.12c-3.22.7-3.91-1.37-3.91-1.37-.53-1.35-1.3-1.7-1.3-1.7-1.06-.73.08-.72.08-.72 1.17.08 1.78 1.19 1.78 1.19 1.04 1.79 2.73 1.27 3.4.97.1-.75.4-1.26.74-1.55-2.57-.3-5.28-1.3-5.28-5.73 0-1.27.45-2.3 1.19-3.11-.12-.3-.52-1.48.11-3.07 0 0 .97-.31 3.2 1.19a11.2 11.2 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.59.23 2.77.11 3.07.74.81 1.19 1.84 1.19 3.11 0 4.44-2.72 5.43-5.31 5.72.42.37.79 1.08.79 2.17v3.14c0 .31.21.67.8.56A11.43 11.43 0 0 0 12 .8Z"/></svg>
+        GitHub
+        <svg class="external" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8"/></svg>
+      </a>
+      <a href="mailto:72447244.wnm@gmail.com">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
+        联系我
+      </a>
     </nav>
   </div>
-  <LakeClock />
+  <SurfaceViewer />
 </header>
 
 <style>
-  .home-dashboard {
-    position: relative;
-    isolation: isolate;
+  .developer {
     display: grid;
     align-items: center;
-    min-height: 0;
-    aspect-ratio: 10 / 3;
-    padding: 0 5.5% 6.5%;
-    overflow: hidden;
-    border-radius: 1.4rem;
-    box-shadow: var(--paper-shadow);
-    background: var(--mist);
-    color: var(--shore-type);
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: clamp(1.75rem, 5.8vw, 5.5rem);
+    padding: clamp(.25rem, 1.2vw, 1rem) 0 clamp(1.4rem, 2.8vw, 2.7rem);
+    border-bottom: 1px solid var(--color-line);
   }
-  .home-dashboard[data-plan] {
-    background: #092e4e;
-    color: #f1f9ff;
-    --accent: #ffbd71;
-  }
-  .home-dashboard[data-plan] :global(.postmark) { color: #a9dfed; }
-  .home-dashboard[data-plan] .landscape::after { background: linear-gradient(#092e4e, transparent); }
-  .landscape { position: absolute; inset: auto 0 0; z-index: -1; pointer-events: none; }
-  .home-dashboard::after {
-    position: absolute;
-    inset: 0;
-    background: var(--paper-texture);
-    box-shadow: var(--printed-edge);
-    border-radius: inherit;
-    content: '';
-    pointer-events: none;
-  }
-  .home-intro { width: fit-content; }
-  .home-intro h1 { width: min(35vw, 27rem); margin: 0 0 0 -.35rem; color: inherit; }
-  .home-intro h1 span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .home-intro p { margin: .68rem 0 .32rem; font-size: clamp(.93rem, 1.4vw, 1.125rem); font-weight: 400; letter-spacing: .05em; }
-  .home-dashboard__index {
-    --link-gap: clamp(1.25rem, 2.7vw, 2.25rem);
+  .identity { padding-bottom: 1rem; }
+  .role {
     display: flex;
     align-items: center;
-    gap: var(--link-gap);
+    gap: .75rem;
+    margin: 0 0 1.25rem;
+    font: 500 .79rem/1.35 var(--font-utility);
+    color: var(--color-primary);
+    text-transform: uppercase;
+    letter-spacing: .12em;
   }
-  .home-dashboard__index a {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: .42rem;
-    padding-block: .56rem;
-    color: inherit;
-    font-size: .9rem;
+  .role::before { width: 1.8rem; height: 2px; background: currentColor; content: ''; }
+  h1 {
+    margin: 0 0 1.38rem -.045em;
+    font: 700 clamp(3rem, 6.7vw, 5.9rem)/1 var(--font-display);
+    color: var(--color-heading);
+    letter-spacing: -.039em;
+  }
+  h1 span { display: inline-block; width: .12em; height: .12em; margin-inline-start: .075em; background: var(--accent); }
+  .bio { color: var(--color-muted); margin: 0; font-size: clamp(.95rem, 1.32vw, 1.1rem); line-height: 1.82; }
+  nav, a { display: flex; align-items: center; }
+  nav { gap: .85rem; margin-top: 1.8rem; }
+  a {
+    min-height: 2.75rem;
+    justify-content: center;
+    gap: .62rem;
+    padding-inline: 1.15rem;
+    color: var(--color-heading);
+    border: 1px solid var(--color-line-strong);
+    border-radius: .46rem;
+    font: 500 .92rem/1 var(--font-body);
     text-decoration: none;
+    transition: color .18s, background .18s, border-color .18s;
   }
-  .home-dashboard__index a + a::before {
-    position: absolute;
-    inset: 36% auto 36% calc(var(--link-gap) / -2);
-    width: 1px;
-    background: currentColor;
-    opacity: .25;
-    content: '';
+  a:hover { color: var(--color-primary); border-color: currentColor; }
+  .github { color: var(--color-bg); background: var(--color-heading); border-color: transparent; font-weight: 600; }
+  .github:hover { color: var(--color-on-primary); background: var(--color-primary); border-color: transparent; }
+  svg { width: 1.12rem; height: 1.12rem; }
+  .external { width: .92rem; opacity: .75; }
+  @media (max-width: 57rem) {
+    .role { margin-bottom: .92rem; }
+    h1 { margin-bottom: 1rem; }
+    .identity { padding-bottom: 0; }
+    nav { margin-top: 1.25rem; }
   }
-  .home-dashboard__index svg { order: -1; }
-  .home-dashboard__index strong { font-size: 1.04rem; font-weight: 500; font-variant-numeric: tabular-nums; }
-  .home-dashboard__index a:hover span { text-decoration: underline; text-underline-offset: .35em; }
-  @media (max-width: 54rem) {
-    .home-dashboard { padding-left: 5%; }
-    .home-intro h1 { width: 33vw; }
-    .home-intro p { margin-block: .45rem .1rem; font-size: .875rem; letter-spacing: 0; }
+  @media (max-width: 48rem) {
+    .developer { grid-template-columns: minmax(0, 1fr); gap: 1.3rem; padding: .65rem 0 1.1rem; }
+    .role { font-size: .725rem; }
+    h1 { font-size: clamp(2.8rem, 14.2vw, 4.4rem); }
+    .wide { display: none; }
+    .bio { font-size: .93rem; max-width: 31rem; text-wrap: balance; }
+    nav { margin-top: 1.05rem; }
+    a { padding-inline: .95rem; }
   }
-  @media (min-width: 44.01rem) and (max-width: 66rem) {
-    .home-dashboard__index { --link-gap: 1.35rem; }
-    .home-dashboard__index a { gap: .3rem; font-size: .8rem; }
-    .home-dashboard__index strong { font-size: .91rem; }
-    .home-dashboard__index svg { width: .9rem; }
-  }
-  @media (min-width: 44.01rem) and (max-width: 52rem) {
-    .home-dashboard__index svg { display: none; }
-    .home-intro p { margin-top: .34rem; margin-bottom: -.12rem; font-size: .805rem; }
-  }
-  @media (max-width: 44rem) {
-    .home-dashboard { aspect-ratio: auto; align-items: start; padding: 1.25rem 6% clamp(8.5rem, 37vw, 14rem); border-radius: 1rem; }
-    .landscape { left: -44%; width: 148%; bottom: 1.55rem; }
-    .home-dashboard { background: linear-gradient(var(--mist) 64%, var(--iron) 84%); }
-    .home-dashboard[data-plan] { background: #092e4e; }
-    .landscape::after { position: absolute; inset: -1px 0 56%; background: linear-gradient(var(--mist), transparent); content: ''; }
-    .home-intro h1 { width: min(55vw, 19rem); margin-left: -.16rem; }
-    .home-intro p { margin-top: .35rem; font-size: clamp(.78rem, 3.6vw, .95rem); }
-    .home-dashboard__index { --link-gap: clamp(1.25rem, 5.8vw, 2rem); }
-    .home-dashboard__index svg { width: 1rem; }
-    .home-dashboard__index a { gap: .35rem; font-size: .81rem; }
-    .home-dashboard__index strong { font-size: .95rem; }
-  }
-  @media (max-width: 22.5rem) {
-    .home-dashboard__index svg { display: none; }
+  @media (max-width: 30rem) and (max-height: 46rem) {
+    .developer { gap: .65rem; padding: .25rem 0 .5rem; }
+    .role, h1 { margin-bottom: .6rem; }
+    h1 { font-size: 2.85rem; }
+    .bio { line-height: 1.65; }
+    nav { margin-top: .8rem; }
   }
 </style>

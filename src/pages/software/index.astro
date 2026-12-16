@@ -44,7 +44,7 @@ const reviews = new Map((await getPublishedPosts()).map(post => [post.id, getPos
   commentsDescription="使用问题、功能建议、合作想法，或者你希望我继续做什么，都可以直接留在这里。"
   interestPoints={interestPoints}
 >
-  <SectionMasthead title="项目与小实验" description={`${softwareProjects.length} 个公开项目，可按名称、用途或技术栈查找。`}>
+  <SectionMasthead title="开源项目" description={`${softwareProjects.length} 个公开项目，可按名称、用途或技术栈查找。`}>
     <p class="software-sync-note" data-project-sync={softwareSyncInfo.status}>
       {softwareSyncInfo.syncedAt
         ? <>更新于 <time datetime={softwareSyncInfo.syncedAt}>{dataUpdated}</time></>
@@ -302,7 +302,7 @@ const reviews = new Map((await getPublishedPosts()).map(post => [post.id, getPos
   }
 
   .software-card__head {
-    --icon-size: 2.65rem;
+    --icon-size: 1.65rem;
     display: grid;
     grid-template-columns: 2.75rem minmax(0, 1fr);
     align-items: center;

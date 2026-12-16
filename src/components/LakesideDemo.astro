@@ -1,0 +1,59 @@
+---
+import Postmark from './Postmark.astro'
+import Signature from './Signature.astro'
+import Lakeside from './Lakeside.astro'
+import LakeClock from './LakeClock.astro'
+import { lakeDefaults } from '../lib/lakeside'
+
+---
+
+<style is:inline set:html={lakeDefaults()}></style>
+<header class="home-dashboard" aria-label="湖畔时钟">
+  <div class="landscape"><Lakeside /></div>
+  <Postmark />
+  <div class="home-intro" aria-hidden="true"><Signature /></div>
+  <LakeClock />
+</header>
+
+<style>
+  .home-dashboard {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    min-height: 0;
+    aspect-ratio: 10 / 3;
+    padding: 0 5.5% 6.5%;
+    overflow: hidden;
+    border-radius: var(--card-radius);
+    box-shadow: var(--paper-shadow);
+    background: var(--mist);
+    color: var(--shore-type);
+  }
+  .home-dashboard[data-plan] {
+    background: #092e4e;
+    color: #f1f9ff;
+    --accent: #ffbd71;
+  }
+  .home-dashboard[data-plan] :global(.postmark) { color: #a9dfed; }
+  .home-dashboard[data-plan] .landscape::after { background: linear-gradient(#092e4e, transparent); }
+  .landscape { position: absolute; inset: auto 0 0; z-index: -1; pointer-events: none; }
+  .home-dashboard::after {
+    position: absolute;
+    inset: 0;
+    background: var(--paper-texture);
+    box-shadow: var(--printed-edge);
+    border-radius: inherit;
+    content: '';
+    pointer-events: none;
+  }
+  .home-intro { width: 38%; }
+  @media (max-width: 44rem) {
+    .home-dashboard { aspect-ratio: auto; padding: 1.25rem 6% clamp(9rem, 36vw, 16rem); border-radius: .5rem; }
+    .landscape { left: -44%; width: 148%; bottom: 1.55rem; }
+    .landscape::after { position: absolute; inset: -1px 0 56%; background: linear-gradient(var(--mist), transparent); content: ''; }
+    .home-dashboard { background: linear-gradient(var(--mist) 64%, var(--iron) 84%); }
+    .home-dashboard[data-plan] { background: #092e4e; }
+    .home-intro { width: 65%; }
+  }
+</style>
