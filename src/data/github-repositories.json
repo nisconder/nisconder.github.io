@@ -1,7 +1,7 @@
 {
   "version": 1,
   "owner": "nisconder",
-  "syncedAt": "2026-12-18T11:39:05.901Z",
+  "syncedAt": "2026-12-18T16:56:56.115Z",
   "repositories": [
     {
       "id": 1449359414,
@@ -82,13 +82,37 @@
       "topics": []
     },
     {
+      "id": 1502088586,
+      "name": "kvba-adapters",
+      "description": "KVBA 外部 Agent 接入，包括 Claude Code、Codex notify、opencode 和 Trae 兼容钩子。",
+      "sourceUrl": "https://github.com/nisconder/kvba-adapters",
+      "projectUrl": null,
+      "language": "JavaScript",
+      "stars": 1,
+      "createdAt": "2026-12-18T13:45:02Z",
+      "pushedAt": "2026-12-18T14:03:43Z",
+      "topics": []
+    },
+    {
+      "id": 1502087943,
+      "name": "kvba-android",
+      "description": "KVBA 安卓简报阅读器，支持手机本地解密、离线阅读、提醒和本机 RSS。",
+      "sourceUrl": "https://github.com/nisconder/kvba-android",
+      "projectUrl": null,
+      "language": "Kotlin",
+      "stars": 1,
+      "createdAt": "2026-12-18T13:44:29Z",
+      "pushedAt": "2026-12-18T14:03:27Z",
+      "topics": []
+    },
+    {
       "id": 1501514564,
       "name": "kvba-pages-lab",
       "description": "KVBA encrypted feed demo with fictional data",
       "sourceUrl": "https://github.com/nisconder/kvba-pages-lab",
       "projectUrl": null,
       "language": "HTML",
-      "stars": 0,
+      "stars": 1,
       "createdAt": "2026-12-18T03:48:37Z",
       "pushedAt": "2026-12-18T06:54:11Z",
       "topics": []
@@ -130,7 +154,7 @@
       "language": "TypeScript",
       "stars": 10,
       "createdAt": "2026-07-29T10:29:10Z",
-      "pushedAt": "2026-12-17T07:54:38Z",
+      "pushedAt": "2026-12-18T14:38:04Z",
       "topics": [
         "ai-agents",
         "cli",
@@ -151,6 +175,18 @@
         "supply-chain",
         "typescript"
       ]
+    },
+    {
+      "id": 1502112947,
+      "name": "npm-safe-desktop",
+      "description": "Check npm packages and public GitHub repositories before installing. Review evidence, compare risks and copy a pinned command in the npm-safe desktop app.",
+      "sourceUrl": "https://github.com/nisconder/npm-safe-desktop",
+      "projectUrl": null,
+      "language": "JavaScript",
+      "stars": 1,
+      "createdAt": "2026-12-18T14:06:02Z",
+      "pushedAt": "2026-12-18T14:38:49Z",
+      "topics": []
     },
     {
       "id": 1339554434,
