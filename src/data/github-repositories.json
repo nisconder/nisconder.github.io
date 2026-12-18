@@ -1,7 +1,7 @@
 {
   "version": 1,
   "owner": "nisconder",
-  "syncedAt": "2026-12-17T08:55:55.018Z",
+  "syncedAt": "2026-12-18T05:35:40.121Z",
   "repositories": [
     {
       "id": 1449359414,
@@ -79,6 +79,18 @@
       "stars": 3,
       "createdAt": "2026-03-23T03:47:40Z",
       "pushedAt": "2026-12-03T14:48:51Z",
+      "topics": []
+    },
+    {
+      "id": 1501514564,
+      "name": "kvba-pages-lab",
+      "description": "KVBA encrypted feed demo with fictional data",
+      "sourceUrl": "https://github.com/nisconder/kvba-pages-lab",
+      "projectUrl": null,
+      "language": "HTML",
+      "stars": 0,
+      "createdAt": "2026-12-18T03:48:37Z",
+      "pushedAt": "2026-12-18T05:15:00Z",
       "topics": []
     },
     {
