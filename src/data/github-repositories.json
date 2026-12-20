@@ -1,7 +1,7 @@
 {
   "version": 1,
   "owner": "nisconder",
-  "syncedAt": "2026-12-19T15:56:39.019Z",
+  "syncedAt": "2026-12-20T08:21:24.429Z",
   "repositories": [
     {
       "id": 1449359414,
@@ -87,10 +87,10 @@
       "description": "KVBA 外部 Agent 接入，包括 Claude Code、Codex notify、opencode 和 Trae 兼容钩子。",
       "sourceUrl": "https://github.com/nisconder/kvba-adapters",
       "projectUrl": null,
-      "language": "JavaScript",
+      "language": "Rust",
       "stars": 1,
       "createdAt": "2026-12-18T13:45:02Z",
-      "pushedAt": "2026-12-18T14:03:43Z",
+      "pushedAt": "2026-12-20T05:07:11Z",
       "topics": []
     },
     {
@@ -102,7 +102,7 @@
       "language": "Kotlin",
       "stars": 1,
       "createdAt": "2026-12-18T13:44:29Z",
-      "pushedAt": "2026-12-18T14:03:27Z",
+      "pushedAt": "2026-12-20T05:07:41Z",
       "topics": []
     },
     {
