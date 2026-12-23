@@ -1,7 +1,7 @@
 {
   "version": 1,
   "owner": "nisconder",
-  "syncedAt": "2026-12-20T08:21:24.429Z",
+  "syncedAt": "2026-12-23T16:43:02.370Z",
   "repositories": [
     {
       "id": 1449359414,
@@ -100,7 +100,7 @@
       "sourceUrl": "https://github.com/nisconder/kvba-android",
       "projectUrl": null,
       "language": "Kotlin",
-      "stars": 1,
+      "stars": 2,
       "createdAt": "2026-12-18T13:44:29Z",
       "pushedAt": "2026-12-20T05:07:41Z",
       "topics": []
@@ -140,7 +140,7 @@
       "sourceUrl": "https://github.com/nisconder/nisconder.github.io",
       "projectUrl": null,
       "language": "JavaScript",
-      "stars": 3,
+      "stars": 4,
       "createdAt": "2025-11-15T02:08:55Z",
       "pushedAt": "2026-12-12T13:22:49Z",
       "topics": []
