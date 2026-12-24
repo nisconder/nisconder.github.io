@@ -5,6 +5,7 @@ import BaseLayout from '../../../../layouts/BaseLayout.astro'
 import SectionMasthead from '../../../../components/SectionMasthead.astro'
 import PostCover from '../../../../components/PostCover.astro'
 import PostFigure from '../../../../components/PostFigure.astro'
+import UnicodeArticle from '../../../../components/UnicodeArticle.astro'
 import ArticleProse from '../../../../components/ArticleProse.astro'
 import SeriesNavigation from '../../../../components/SeriesNavigation.astro'
 import { getPublishedSeries, getSeriesForPost, getStandalonePosts } from '../../../../lib/series'
@@ -192,7 +193,9 @@ const interestPoints = await getInterestJourney('article', post, postSeries[0])
 
         <PostFigure post={post} />
         <ArticleProse>
-          <Content />
+          {post.id === '2026-12-24-blog160431' && post.rendered
+            ? <UnicodeArticle html={post.rendered.html} />
+            : <Content />}
         </ArticleProse>
 
         <div class="article-footer">

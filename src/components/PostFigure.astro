@@ -1,7 +1,6 @@
 ---
 import type { PostEntry } from '../lib/posts'
 import CacheFigure from './CacheFigure.astro'
-import FileNameFigure from './FileNameFigure.astro'
 import SearchFigure from './SearchFigure.astro'
 
 interface Props { post: PostEntry; preview?: boolean }
@@ -10,7 +9,6 @@ const { post, preview = false } = Astro.props
 ---
 {post.id === '2026-12-24-blog160600' && <CacheFigure />}
 {!preview && post.id === '2026-12-24-blog160500' && <SearchFigure />}
-{!preview && post.id === '2026-12-24-blog160431' && <FileNameFigure />}
 
 <style is:global>
   :is(cache-figure, search-figure, filename-figure) {

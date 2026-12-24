@@ -1,0 +1,15 @@
+---
+import UnicodeOffsets from './UnicodeOffsets.astro'
+import UnicodeInspector from './UnicodeInspector.astro'
+import FileNameFigure from './FileNameFigure.astro'
+
+interface Props { html: string }
+// Only split rendered Markdown at explicit block boundaries. The same prose is complete in RSS.
+const figures = { offsets: UnicodeOffsets, inspector: UnicodeInspector, budget: FileNameFigure }
+const parts = Astro.props.html.split(/<!-- unicode:(offsets|inspector|budget) -->/g)
+---
+{parts.map((part, i) => {
+  if (i % 2 === 0) return <Fragment set:html={part} />
+  const Figure = figures[part as keyof typeof figures]
+  return <Figure />
+})}

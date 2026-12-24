@@ -5,7 +5,6 @@ import { getPublishedPosts } from '../lib/posts'
 export const getStaticPaths = (async () => {
   const examples = new Map([
     ['2026-12-24-blog160600', 'cache-tile'],
-    ['2026-12-24-blog160431', 'unicode-bytes'],
   ])
   return (await getPublishedPosts()).flatMap(post => {
     const example = examples.get(post.id)

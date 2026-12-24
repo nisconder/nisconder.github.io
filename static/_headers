@@ -4,9 +4,9 @@
 /search-index.json
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
 
-/unicode-bytes.c
+/unicode-offsets.py
   Content-Type: text/plain; charset=utf-8
-  Content-Disposition: attachment; filename="unicode-bytes.c"
+  Content-Disposition: attachment; filename="unicode-offsets.py"
 
 /cache-tile.c
   Content-Type: text/plain; charset=utf-8

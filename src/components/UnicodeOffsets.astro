@@ -1,0 +1,108 @@
+---
+// Count only the prefix. The highlighted character itself is not part of its offset.
+const prefix = '报告e\u0301👩‍💻'
+const sample = prefix + '\u200B数据.csv'
+const glyphs = Array.from(new Intl.Segmenter('zh', { granularity: 'grapheme' }).segment(prefix), item => item.segment)
+const encoder = new TextEncoder()
+const measures = [
+  { name: '码点', values: glyphs.map(s => Array.from(s).length) },
+  { name: 'UTF-16 码元', values: glyphs.map(s => s.length) },
+  { name: 'UTF-8 字节', values: glyphs.map(s => encoder.encode(s).length) },
+  { name: '字素簇', values: glyphs.map(() => 1) },
+]
+---
+<unicode-offsets aria-label="零宽空格在文件名中的位置" role="group">
+  <div class="sample">
+    <span class="filename" role="img" aria-label="报告、带重音的 e、程序员表情、零宽空格、数据.csv">
+      <span class="prefix">{prefix}</span><span class="marker">U+200B</span><span>数据.csv</span>
+    </span>
+    <button type="button" data-copy={sample} aria-live="polite">复制原文</button>
+  </div>
+  <table aria-label="把零宽空格左侧四个字素的长度相加，得到对应的偏移">
+    <thead><tr>
+      <th scope="col">计数单位</th>
+      {glyphs.map(glyph => <th scope="col">{glyph}</th>)}
+      <th scope="col">偏移</th>
+    </tr></thead>
+    <tbody>
+      {measures.map(({ name, values }) => <tr>
+        <th scope="row">{name}</th>
+        {values.map(count => <td>{count}</td>)}
+        <td>{values.reduce((a,b) => a+b, 0)}</td>
+      </tr>)}
+    </tbody>
+  </table>
+  <div class="caption">红色标记代表零宽空格。只数它左边的内容，每行相加就是偏移。</div>
+</unicode-offsets>
+
+<script>
+  class UnicodeOffsets extends HTMLElement {
+    private timer?: number
+    connectedCallback() { this.addEventListener('click', this.copy) }
+    disconnectedCallback() {
+      this.removeEventListener('click', this.copy)
+      window.clearTimeout(this.timer)
+    }
+    private copy = async (event: MouseEvent) => {
+      const button = event.target
+      if (!(button instanceof HTMLButtonElement) || !button.dataset.copy) return
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy)
+        button.textContent = '已复制'
+      } catch {
+        const raw = document.createElement('input')
+        raw.readOnly = true
+        raw.value = button.dataset.copy
+        raw.setAttribute('aria-label', '请手动复制原文')
+        button.replaceWith(raw)
+        raw.select()
+        return
+      }
+      window.clearTimeout(this.timer)
+      this.timer = window.setTimeout(() => { button.textContent = '复制原文' }, 1800)
+    }
+  }
+  customElements.define('unicode-offsets', UnicodeOffsets)
+</script>
+
+<style>
+  unicode-offsets {
+    display: block;
+    margin: 1.55rem 0;
+    color: var(--color-text);
+    font: .87rem/1.55 var(--font-body);
+  }
+  .sample, .filename { display: flex; align-items: center; gap: .4rem; }
+  .sample { justify-content: space-between; flex-wrap: wrap; padding: .65rem 1rem; background: var(--color-surface-soft); }
+  .filename { font-size: 1rem; font-weight: 500; color: var(--color-heading); }
+  .prefix { border-bottom: 1px solid var(--color-primary); }
+  .marker { color: var(--vermillion); font: 600 .83rem/1.6 var(--font-utility); border-inline: 1px solid; padding-inline: .32rem; }
+  button { border: none; background: transparent; color: var(--color-primary); font-size: .8rem; padding: .55rem 0; cursor: pointer; }
+  button:is(:hover,:focus-visible) { text-decoration: underline; }
+  unicode-offsets:not(:defined) button { display: none; }
+  unicode-offsets table { display: table; width: 100%; table-layout: fixed; font-size: inherit; margin: .42rem 0; }
+  unicode-offsets :is(th,td) {
+    text-align: center;
+    border: none;
+    border-bottom: 1px solid var(--color-line);
+    padding: .48rem 0;
+    vertical-align: middle;
+    font-weight: 400;
+  }
+  unicode-offsets th:first-child { width: 27%; text-align: left; color: var(--color-muted); }
+  unicode-offsets thead { color: var(--color-heading); font-size: .95rem; }
+  unicode-offsets thead th:is(:first-child,:last-child) { font-size: .8rem; }
+  unicode-offsets td { position: relative; font-family: var(--font-utility); }
+  unicode-offsets td + td::before { position: absolute; left: 0; transform: translateX(-50%); color: var(--color-muted); }
+  unicode-offsets td + td:not(:last-child)::before { content: '+'; }
+  unicode-offsets td:last-child { color: var(--color-primary); font-weight: 700; }
+  unicode-offsets td:last-child::before { content: '='; font-weight: 400; }
+  .caption { margin-top: .58rem; color: var(--color-muted); font-size: .8rem; }
+  @media (max-width: 32rem) {
+    .sample { padding: .42rem .58rem; }
+    .filename { font-size: .89rem; gap: .25rem; }
+    .marker, button, unicode-offsets th:first-child { font-size: .75rem; }
+    unicode-offsets th:first-child { width: 29%; }
+    unicode-offsets td { font-size: .78rem; }
+  }
+</style>
