@@ -98,9 +98,12 @@ async function layouts(theme) {
           if (innerWidth <= 430 && bounds('.article-panel p').top > 460) problems.push('opening below first screen')
           const projects = bounds('.projects')
           if (!projects || (innerWidth > 928 ? projects.left < articles.right : projects.top < articles.bottom)) problems.push('article and project order')
-          if (projects && playlist.top < projects.bottom - 1) problems.push('record player overlaps projects')
-          if (innerWidth > 928 && playlist.left < articles.right) problems.push('record player outside right column')
-          if (innerWidth <= 928 && playlist.top < articles.bottom) problems.push('record player above articles')
+          const deck = bounds('.home-music record-turntable')
+          if (!deck?.height || deck.top < 0 || deck.bottom > innerHeight) problems.push('record player outside first screen')
+          if (innerWidth > 928) {
+            if (playlist.left < articles.right || Math.abs(playlist.top - articles.top) > 1) problems.push('record player not at top right')
+            if (playlist.bottom > bounds('aside[aria-label="站点侧栏"]').top + 1) problems.push('player overlaps sidebar')
+          } else if (playlist.bottom > articles.top || playlist.height > 90) problems.push('compact player layout')
           if (innerWidth <= 430 && bounds('.post-title').top >= innerHeight - 40) problems.push('article below first screen')
           for (const cover of document.querySelectorAll('.post-cover')) {
             if (cover.clientWidth > articles.width * .36 || cover.clientWidth === 0) problems.push('cover sizing')

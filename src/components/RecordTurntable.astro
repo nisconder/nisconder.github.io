@@ -438,6 +438,36 @@ const playable = isPlayableTrack(track)
     .turntable__label { inset: 24%; }
     .turntable__actions { gap: .25rem; }
   }
+  @media (max-width: 58rem) {
+    .turntable[data-mode='preview'] {
+      grid-template-columns: 3.85rem minmax(0, 1fr);
+      gap: .6rem;
+      padding: .42rem .65rem;
+      border-radius: .55rem;
+    }
+    .turntable[data-mode='preview'] .turntable__notes {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: .45rem;
+    }
+    .turntable[data-mode='preview'] .turntable__notes p {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .turntable[data-mode='preview'] .turntable__track { font-size: .85rem; margin: 0 0 .18rem; }
+    .turntable[data-mode='preview'] :is(.turntable__track, [data-disc-artist]) {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .turntable__actions { margin: 0; gap: .5rem; flex-wrap: nowrap; }
+    .turntable__control:not([hidden]) { padding: 0 .6rem; min-width: 2.75rem; }
+    .turntable__listen { min-width: 2.75rem; }
+  }
   @media (max-width: 43rem) {
     .turntable--studio { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); grid-template-areas: 'disc notes' 'controls controls'; gap: 1rem; }
     .turntable--studio .turntable__notes { flex-direction: column; align-items: flex-start; gap: .7rem; }

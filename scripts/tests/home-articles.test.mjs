@@ -68,13 +68,14 @@ test('the same uncropped title style is used for all homepage entries', () => {
   assert.doesNotMatch(rows, /\.article-panel--pinned\s+[^{}]*\.post-title/)
 })
 
-test('the homepage places a single record player in the sidebar after the projects', () => {
+test('one record player leads the homepage before the articles and sidebar', () => {
   const html = readFileSync(new URL('../../dist/index.html', import.meta.url), 'utf8')
   const list = html.indexOf('class="home-articles"')
-  const sidebar = html.match(/<aside\b[^>]*aria-label="站点侧栏"[^>]*>([\s\S]*?)<\/aside>/)?.[1]
-  assert.ok(sidebar && list > 0 && list < html.indexOf(sidebar))
+  const player = html.indexOf('<record-turntable')
+  const sidebar = html.indexOf('aria-label="站点侧栏"')
+  assert.ok(player > 0 && player < list && list < sidebar)
   assert.equal(html.match(/<record-turntable\b/g)?.length, 1)
-  assert.match(sidebar, /class="projects"[\s\S]*class="home-music"[\s\S]*<record-turntable\b[\s\S]*class="track-links"/)
+  assert.match(html.slice(0, list), /class="home-music"[\s\S]*<record-turntable\b[\s\S]*class="track-links"/)
   assert.match(source, /\.home-lead\s*\{[^}]*grid-template-columns:\s*minmax\([^)]+\) minmax\([^)]+\)/)
   assert.match(source, /@media \(max-width: 58rem\)\s*\{\s*\.home-lead\s*\{\s*grid-template-columns:\s*minmax\(0, 1fr\)/)
 })
