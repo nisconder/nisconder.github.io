@@ -68,12 +68,15 @@ test('the same uncropped title style is used for all homepage entries', () => {
   assert.doesNotMatch(rows, /\.article-panel--pinned\s+[^{}]*\.post-title/)
 })
 
-test('the reading list precedes the player and stacks above it on narrow screens', () => {
+test('the homepage places a single record player in the sidebar after the projects', () => {
   const html = readFileSync(new URL('../../dist/index.html', import.meta.url), 'utf8')
   const list = html.indexOf('class="home-articles"')
-  assert.ok(list > 0 && list < html.indexOf('<record-turntable'))
+  const sidebar = html.match(/<aside\b[^>]*aria-label="站点侧栏"[^>]*>([\s\S]*?)<\/aside>/)?.[1]
+  assert.ok(sidebar && list > 0 && list < html.indexOf(sidebar))
+  assert.equal(html.match(/<record-turntable\b/g)?.length, 1)
+  assert.match(sidebar, /class="projects"[\s\S]*class="home-music"[\s\S]*<record-turntable\b[\s\S]*class="track-links"/)
   assert.match(source, /\.home-lead\s*\{[^}]*grid-template-columns:\s*minmax\([^)]+\) minmax\([^)]+\)/)
-  assert.match(source, /@media \(max-width: 58rem\)\s*\{\s*\.home-lead,[^{]*\{\s*grid-template-columns:\s*minmax\(0, 1fr\)/)
+  assert.match(source, /@media \(max-width: 58rem\)\s*\{\s*\.home-lead\s*\{\s*grid-template-columns:\s*minmax\(0, 1fr\)/)
 })
 
 test('homepage and archive use the same cover for each illustrated article and link to its permalink', () => {

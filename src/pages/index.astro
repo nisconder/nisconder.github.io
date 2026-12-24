@@ -51,44 +51,23 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
   commentsDescription="站点建议、想讨论的话题，或简单打个招呼，都可以写在这里。"
 >
   <div class="home-lead">
-    <div class="journal">
-      <section class="home-articles" aria-label="文章">
-        {recent.map(post => <JournalEntry post={post} pinned={post.id === pinned?.id} />)}
-        {earlier.length > 0 && (
-          <nav class="earlier" aria-label="此前的文章">
-            {earlier.map(post => (
-              <a href={getPostUrl(post)} data-astro-prefetch>
-                <time datetime={getPostDateTime(post.data.date)}>{formatPostDate(post.data.date)}</time>
-                <span>{post.id === pinned?.id && <small>置顶</small>}{post.data.title}</span>
-              </a>
-            ))}
-          </nav>
-        )}
-        {!recent.length && <p>独立文章正在整理，先去<a href="/articles/">文章目录</a>看看。</p>}
-        <nav class="home-articles__archive" aria-label="文章归档">
-          <a href="/articles/" data-astro-prefetch>全部 {publishedPosts.length} 篇文章 <span aria-hidden="true">→</span></a>
+    <section class="home-articles" aria-label="文章">
+      {recent.map(post => <JournalEntry post={post} pinned={post.id === pinned?.id} />)}
+      {earlier.length > 0 && (
+        <nav class="earlier" aria-label="此前的文章">
+          {earlier.map(post => (
+            <a href={getPostUrl(post)} data-astro-prefetch>
+              <time datetime={getPostDateTime(post.data.date)}>{formatPostDate(post.data.date)}</time>
+              <span>{post.id === pinned?.id && <small>置顶</small>}{post.data.title}</span>
+            </a>
+          ))}
         </nav>
-      </section>
-      {record && (
-        <section class="home-music" aria-labelledby="listening-title">
-          <SectionLink id="listening-title" title="唱片架" href="/music/" label="完整歌单" />
-          <div class="listening">
-            <RecordTurntable track={record} />
-            <ol class="track-links" aria-label="更多歌单选曲" start="2">
-              {moreTracks.slice(0, 3).map((track, index) => (
-                <li>
-                  <a href={getTrackListeningUrl(track)}>
-                    <span>{String(index + 2).padStart(2, '0')}</span>
-                    <strong>{track.title}</strong>
-                    <small>{track.author}</small>
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
       )}
-    </div>
+      {!recent.length && <p>独立文章正在整理，先去<a href="/articles/">文章目录</a>看看。</p>}
+      <nav class="home-articles__archive" aria-label="文章归档">
+        <a href="/articles/" data-astro-prefetch>全部 {publishedPosts.length} 篇文章 <span aria-hidden="true">→</span></a>
+      </nav>
+    </section>
 
     <aside aria-label="站点侧栏">
       {series.length > 0 && (
@@ -114,6 +93,26 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {record && (
+        <section class="home-music" aria-labelledby="listening-title">
+          <SectionLink id="listening-title" title="唱片架" href="/music/" label="完整歌单" />
+          <div class="listening">
+            <RecordTurntable track={record} />
+            <ol class="track-links" aria-label="更多歌单选曲" start="2">
+              {moreTracks.slice(0, 3).map((track, index) => (
+                <li>
+                  <a href={getTrackListeningUrl(track)}>
+                    <span>{String(index + 2).padStart(2, '0')}</span>
+                    <strong>{track.title}</strong>
+                    <small>{track.author}</small>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
         </section>
       )}
 
@@ -144,7 +143,7 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
     gap: clamp(2.7rem, 6.2vw, 5.9rem);
     padding-top: .95rem;
   }
-  .journal, aside { min-width: 0; }
+  .home-articles, aside { min-width: 0; }
   .earlier { border-top: 1px solid var(--color-line); margin-top: 1.65rem; padding-top: .9rem; }
   .earlier a { display: flex; gap: 1.3rem; align-items: baseline; padding-block: .64rem; color: var(--color-heading); line-height: 1.7; }
   .earlier a:hover { text-decoration: none; color: var(--color-primary); }
@@ -165,16 +164,18 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
   .collection { margin-top: 0; }
   aside { padding-block: 0 1.4rem; }
   aside > * + * { margin-top: 2.2rem; }
-  .home-music { margin-top: 1.7rem; }
-  .listening { display: grid; grid-template-columns: minmax(0,1.18fr) minmax(0,1fr); gap: 1.5rem; margin-top: 1rem; }
+  .home-music { container-type: inline-size; }
+  .listening { display: grid; grid-template-columns: minmax(0, 1fr); gap: .45rem; margin-top: 1rem; }
+  @container (min-width: 33rem) {
+    .listening { grid-template-columns: minmax(0,1.18fr) minmax(0,1fr); gap: 1.5rem; }
+  }
   .home-search button { background: none; border: 0; cursor: pointer; min-height: 2.7rem; }
   .track-links, .projects ul { margin: 0; padding: 0; list-style: none; }
   .track-links { align-self: center; }
-  .track-links small { grid-column: 2; }
-  .track-links a { display: grid; grid-template-columns: 1.3rem 1fr; align-items: baseline; gap: .1rem .55rem; color: var(--color-muted); font-size: .78rem; padding-block: .7rem; }
+  .track-links a { display: grid; grid-template-columns: 1.3rem minmax(0, 1fr) auto; align-items: baseline; gap: .1rem .55rem; color: var(--color-muted); font-size: .8rem; line-height: 1.55; padding-block: .72rem; }
   .track-links strong, .track-links small { overflow-wrap: anywhere; }
   .track-links strong { color: var(--color-heading); font-weight: 500; }
-  .track-links small { font-size: .74rem; }
+  .track-links small { font-size: .74rem; text-align: right; }
   .track-links li + li { border-top: 1px solid var(--color-line); }
   .projects li + li { border-top: 1px dotted var(--color-line-strong); }
   .projects a { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .25rem .74rem; padding-block: 1.1rem; color: var(--color-heading); overflow-wrap: anywhere; }
@@ -193,13 +194,9 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
   .home-dashboard__index a { color: var(--color-muted); }
   .home-dashboard__index strong { color: var(--color-heading); font: 500 .85rem var(--font-utility); }
   @media (max-width: 58rem) {
-    .home-lead, .listening { grid-template-columns: minmax(0, 1fr); }
-    .journal { display: contents; }
-    .home-music { order: 1; margin: 0; }
-    aside { grid-row: 2; }
-    .home-lead { max-width: 43rem; margin-inline: auto; gap: 2rem; }
+    .home-lead { grid-template-columns: minmax(0, 1fr); max-width: 43rem; margin-inline: auto; gap: 2rem; }
     aside { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 2rem; border-top: 1px solid var(--color-line); padding-top: 2rem; }
-    .home-search { grid-column: 1 / -1; }
+    .home-music, .home-search { grid-column: 1 / -1; }
     aside > * + * { margin-top: 0; }
   }
   @media (max-width: 42rem) {
@@ -207,6 +204,5 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
     .earlier { margin-top: 1rem; }
     .earlier a { flex-direction: column; gap: .35rem; font-size: .93rem; }
     aside { grid-template-columns: minmax(0, 1fr); }
-    .listening { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
   }
 </style>

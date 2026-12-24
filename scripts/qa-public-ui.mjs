@@ -83,7 +83,7 @@ async function layouts(theme) {
         const problems = []
         const bounds = selector => document.querySelector(selector)?.getBoundingClientRect()
         const limit = document.documentElement.clientWidth
-        for (const node of document.querySelectorAll('surface-viewer, .projects, .site-header__inner, .site-nav, .site-tools, .reading-frame, .post-title, .software-filter, .turntable__notes, .article-page__content, .section-masthead, .site-footer__inner')) {
+        for (const node of document.querySelectorAll('surface-viewer, .projects, .home-music, .track-links, .site-header__inner, .site-nav, .site-tools, .reading-frame, .post-title, .software-filter, .turntable__notes, .article-page__content, .section-masthead, .site-footer__inner')) {
           const rect = node.getBoundingClientRect()
           if (rect.width && (rect.right > limit + 1 || rect.left < -1 || node.scrollWidth > node.clientWidth + 2)) problems.push([node.className, limit, rect.left, rect.right, node.scrollWidth, node.clientWidth])
         }
@@ -98,7 +98,9 @@ async function layouts(theme) {
           if (innerWidth <= 430 && bounds('.article-panel p').top > 460) problems.push('opening below first screen')
           const projects = bounds('.projects')
           if (!projects || (innerWidth > 928 ? projects.left < articles.right : projects.top < articles.bottom)) problems.push('article and project order')
-          if (innerWidth <= 928 && playlist.top < projects.bottom) problems.push('sidebar before articles')
+          if (projects && playlist.top < projects.bottom - 1) problems.push('record player overlaps projects')
+          if (innerWidth > 928 && playlist.left < articles.right) problems.push('record player outside right column')
+          if (innerWidth <= 928 && playlist.top < articles.bottom) problems.push('record player above articles')
           if (innerWidth <= 430 && bounds('.post-title').top >= innerHeight - 40) problems.push('article below first screen')
           for (const cover of document.querySelectorAll('.post-cover')) {
             if (cover.clientWidth > articles.width * .36 || cover.clientWidth === 0) problems.push('cover sizing')
