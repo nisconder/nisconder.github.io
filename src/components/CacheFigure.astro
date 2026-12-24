@@ -1,9 +1,15 @@
 ---
-import { simulateTile } from '../lib/cache-model.mjs'
+import output from '../data/cache-tile.txt?raw'
 
-const samples = [4096, 4100, 4160].map(stride => ({
-  stride, ...simulateTile(stride, 16, true),
-}))
+// Each line of the C program records one traversal and the misses per scan.
+type Trace = { misses: number[]; total: number }
+const traces: Record<string, Record<string, Trace>> = {}
+for (const line of output.trim().split(/\r?\n/)) {
+  const [scan, total] = line.split('|')
+  const [stride, rows, order, ...misses] = scan.trim().split(/\s+/)
+  const runs = traces[stride] ??= {}
+  runs[order + rows] = { misses: misses.map(Number), total: Number(total) }
+}
 ---
 <cache-figure role="group" aria-label="矩阵读取模拟，32 KiB 缓存，8 路组相联，LRU 替换">
   <div class="controls">
@@ -20,28 +26,27 @@ const samples = [4096, 4100, 4160].map(stride => ({
     <span>行距</span>
     <span data-axis>每列未命中次数</span>
     <span>合计</span>
-    {samples.map(({ stride, misses, total }) => (
-      <div class="sample" data-stride={stride}>
+    {Object.entries(traces).map(([stride, runs]) => (
+      <div class="sample" data-stride={stride} data-runs={JSON.stringify(runs)}>
         <span class="stride">{stride} B</span>
-        <div class="bars" role="img" aria-label={misses.join('、')}>
-          {misses.map((count, i) => (
+        <div class="bars" role="img" aria-label={runs.col16.misses.join('、')}>
+          {runs.col16.misses.map((count, i) => (
             <i title={`第 ${i + 1} 列 · ${count} 次未命中`} style={`--fraction: ${count / 16}`}></i>
           ))}
         </div>
-        <span class="total">{total}</span>
+        <span class="total">{runs.col16.total}</span>
       </div>
     ))}
   </div>
   <div class="note">
     <span>32 KiB · 8 路 · LRU</span>
-    <span data-reads>16 × 16 · 共读取 256 次</span>
+    <span data-reads>共读取 256 次</span>
+    <a href="/cache-tile.c" download="cache-tile.c" aria-label="下载缓存模拟器 C 源码">C 源码 ↓</a>
   </div>
   <span class="announcement" role="status"></span>
 </cache-figure>
 
 <script>
-  import { simulateTile } from '../lib/cache-model.mjs'
-
   class CacheFigure extends HTMLElement {
     connectedCallback() {
       this.addEventListener('click', this.select)
@@ -61,11 +66,12 @@ const samples = [4096, 4100, 4160].map(stride => ({
       const rows = Number(this.querySelector<HTMLElement>('[data-height][aria-pressed="true"]')!.dataset.height)
       const unit = byColumn ? '列' : '行'
       this.querySelector('[data-axis]')!.textContent = '每' + unit + '未命中次数'
-      this.querySelector('[data-reads]')!.textContent = rows + ' × 16 · 共读取 ' + rows * 16 + ' 次'
+      this.querySelector('[data-reads]')!.textContent = '共读取 ' + rows * 16 + ' 次'
       const report = []
       for (const sample of this.querySelectorAll<HTMLElement>('[data-stride]')) {
         const stride = Number(sample.dataset.stride)
-        const { misses, total } = simulateTile(stride, rows, byColumn)
+        const runs = JSON.parse(sample.dataset.runs!)
+        const { misses, total } = runs[(byColumn ? 'col' : 'row') + rows]
         sample.querySelector('.total')!.textContent = String(total)
         sample.querySelector('.bars')!.setAttribute('aria-label', misses.join('、'))
         sample.querySelectorAll('i').forEach((bar, i) => {
@@ -108,6 +114,8 @@ const samples = [4096, 4100, 4160].map(stride => ({
     transition: transform .32s ease-out;
   }
   .note { display: flex; gap: .25rem; flex-wrap: wrap; align-items: center; justify-content: space-between; font-size: .75rem; }
+  .note a { padding: .3rem .1rem; text-decoration: none; }
+  .note a:is(:hover,:focus-visible) { text-decoration: underline; }
   .announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   @media (max-width: 34rem) {
     .plot { column-gap: .68rem; }

@@ -215,6 +215,12 @@ async function articleFigures(width) {
     await visit(page, article('160600'))
   }
   assert.deepEqual(await totals(), ['256', '200', '16'])
+  const [source] = await Promise.all([
+    page.waitForEvent('download'),
+    chart.locator('a[download="cache-tile.c"]').click(),
+  ])
+  assert.equal(source.suggestedFilename(), 'cache-tile.c')
+  assert.equal(await source.failure(), null)
   await chart.locator('[data-order="row"]').click()
   assert.deepEqual(await totals(), ['16', '31', '16'])
   await checkWidth()

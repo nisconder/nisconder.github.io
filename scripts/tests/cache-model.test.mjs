@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { readFileSync } from 'node:fs'
 import { simulateTile } from '../../src/lib/cache-model.mjs'
 
 test('a ninth competing row evicts the next line to be reused', () => {
@@ -25,5 +26,27 @@ test('the graph reproduces the article totals, including shorter tiles', () => {
     const samples = [4096, 4100, 4160].map(stride => simulateTile(stride, rows, byColumn))
     assert.deepEqual(samples.map(s => s.total), expected)
     for (const sample of samples) assert.equal(sample.misses.length, byColumn ? 16 : rows)
+  }
+})
+
+const read = path => readFileSync(new URL('../../' + path, import.meta.url), 'utf8').replaceAll('\r\n', '\n')
+
+test('the download is the complete C program printed in the article and linked in RSS', () => {
+  const program = read('dist/cache-tile.c')
+  assert.match(program, /^#include <stdint.h>/)
+  assert.ok(program.includes('int main(void)'))
+  assert.ok(read('source/_posts/2026-12-24-blog160600.md').includes('```c\n' + program + '```'))
+  assert.ok(read('dist/rss.xml').includes('href="https://nisconder.pages.dev/cache-tile.c"'))
+})
+
+test('all C traces in the interactive chart match the independent LRU model scan by scan', () => {
+  const samples = [...read('dist/index.html').matchAll(/data-stride="(\d+)" data-runs="([^"]+)"/g)]
+  assert.deepEqual(samples.map(match => Number(match[1])), [4096, 4100, 4160])
+  for (const [, stride, json] of samples) {
+    const traces = JSON.parse(json.replaceAll('&quot;', '"'))
+    for (const height of [8, 9, 16]) {
+      assert.deepEqual(traces['col' + height], simulateTile(Number(stride), height, true))
+      assert.deepEqual(traces['row' + height], simulateTile(Number(stride), height, false))
+    }
   }
 })

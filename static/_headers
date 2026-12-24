@@ -4,6 +4,10 @@
 /search-index.json
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
 
+/cache-tile.c
+  Content-Type: text/plain; charset=utf-8
+  Content-Disposition: attachment; filename="cache-tile.c"
+
 /rss.xml
   Content-Type: application/rss+xml; charset=utf-8
   Cache-Control: public, max-age=0, must-revalidate
