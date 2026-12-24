@@ -14,6 +14,9 @@ import { forms } from '../lib/surfaces'
   <div class="console">
     <span class="name" aria-live="polite" aria-atomic="true"><b>FIG. 01</b><span>{forms[0].label}</span></span>
     <div class="switches" hidden>
+      <button type="button" data-expand hidden aria-label="全屏查看" title="全屏查看">
+        <svg viewBox="0 0 18 18"><path d="M2 7V2h5m4 0h5v5M2 11v5h5m4 0h5v-5"/></svg>
+      </button>
       <button type="button" data-prev aria-label="上一个曲面" title="上一个曲面">
         <svg viewBox="0 0 18 18"><path d="m11 4-5 5 5 5"/></svg>
       </button>
@@ -40,6 +43,16 @@ import { forms } from '../lib/surfaces'
       const context = canvas.getContext('2d')
       if (!context) return
       const play = this.querySelector<HTMLButtonElement>('[data-motion]')!
+      const expand = this.querySelector<HTMLButtonElement>('[data-expand]')!
+      expand.hidden = !document.fullscreenEnabled
+      expand.addEventListener('click', async () => {
+        if (document.fullscreenElement === this) await document.exitFullscreen()
+        else await this.requestFullscreen().catch(() => { expand.hidden = true })
+      }, { signal })
+      document.addEventListener('fullscreenchange', () => {
+        expand.title = document.fullscreenElement === this ? '退出全屏' : '全屏查看'
+        expand.setAttribute('aria-label', expand.title)
+      }, { signal })
       const caption = this.querySelector('.name')!
       const reduce = matchMedia('(prefers-reduced-motion: reduce)')
       let active = !reduce.matches
@@ -169,8 +182,9 @@ import { forms } from '../lib/surfaces'
 
 <style>
   surface-viewer { display: block; color: var(--color-primary); min-width: 0; }
-  .plot { position: relative; height: clamp(10rem, 15vw, 12rem); }
-  :global(#math-plate:fullscreen) .plot { height: 74vh; }
+  .plot { position: relative; height: clamp(12rem, 26vw, 20rem); }
+  :global(surface-viewer:fullscreen) .plot { height: 75vh; }
+  surface-viewer:fullscreen { padding: 6vh 5vw; background: var(--color-bg); }
   .name b { display: none; }
   .plot::before {
     position: absolute;
@@ -210,6 +224,7 @@ import { forms } from '../lib/surfaces'
   canvas, .still { filter: saturate(.43) hue-rotate(-28deg); }
   .switches { gap: .1rem; }
   button { width: 2.3rem; height: 2.35rem; padding: 0; justify-content: center; background: none; color: var(--color-text); border: 0; cursor: pointer; border-radius: .3rem; }
+  button[hidden] { display: none; }
   button:hover { background: var(--color-primary-soft); color: var(--color-primary); }
   button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
   [aria-pressed=false] .stop, [aria-pressed=true] .start { display: none; }

@@ -1,4 +1,5 @@
 ---
+import SurfaceViewer from '../../components/SurfaceViewer.astro'
 import LakesideDemo from '../../components/LakesideDemo.astro'
 import Avatar from '../../components/Avatar.astro'
 import BaseLayout from "../../layouts/BaseLayout.astro"
@@ -21,6 +22,7 @@ const interestPoints = await getInterestJourney('about')
       <a href="#writing">正在写什么</a>
       <a href="#site">这个站如何运作</a>
       <a href="#contact">联系方式</a>
+      <a href="#making">本站动效</a>
     </nav>
   </SectionMasthead>
 
@@ -71,15 +73,27 @@ const interestPoints = await getInterestJourney('about')
       </ul>
     </section>
   </div>
-  <details class="experiment">
-    <summary>交互实验 · 湖畔时钟</summary>
-    <p>一幅由 SVG 绘制的湖景。拖动时间轴查看一天中的光影变化，或切换到工程蓝图查看图形结构。</p>
-    <LakesideDemo />
-  </details>
+  <section class="making" id="making" aria-labelledby="making-title">
+    <h2 id="making-title">这个站的动效是怎么做的</h2>
+    <details class="experiment">
+      <summary>用 SVG 画出湖畔的一天</summary>
+      <p>一幅由 SVG 绘制的湖景。拖动时间轴查看一天中的光影变化，或切换到工程蓝图查看图形结构。</p>
+      <LakesideDemo />
+    </details>
+    <details class="experiment" id="surfaces">
+      <summary>用 Canvas 画三维曲面</summary>
+      <p>三叶结可以看成一根首尾相接、打了结的管子。我沿着曲线取一系列圆环，用四边形连接相邻的圆环，再按远近顺序画到画布上。</p>
+      <p>拖动图形或按方向键旋转，按 Home 复位。用下方的箭头切换三叶结、莫比乌斯带和径向波。</p>
+      <SurfaceViewer />
+    </details>
+  </section>
 </BaseLayout>
 
 <style>
-  .experiment { margin-block: 1.8rem; border-block: 1px solid var(--color-line); padding-block: .65rem; }
+  .making { margin: 2.2rem 0; border-bottom: 1px solid var(--color-line); }
+  .making h2 { font: 650 1.4rem/1.5 var(--font-editorial); }
+  .making :global(surface-viewer) { max-width: 34rem; margin: 1rem auto; }
+  .experiment { border-top: 1px solid var(--color-line); padding-block: .65rem; }
   .experiment summary { font-weight: var(--weight-label); color: var(--color-heading); padding-block: .6rem; cursor: pointer; }
   .experiment summary:hover { color: var(--color-primary); }
   .experiment p { font-size: .9rem; color: var(--color-muted); }

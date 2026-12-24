@@ -70,7 +70,7 @@ async function layouts(theme) {
           if (innerWidth <= 430 && bounds('.article-panel p').top > 460) problems.push('opening below first screen')
           const projects = bounds('.projects')
           if (!projects || (innerWidth > 928 ? projects.left < articles.right : projects.top < articles.bottom)) problems.push('article and project order')
-          if (innerWidth <= 928 && bounds('journal-switch').top < articles.bottom) problems.push('sidebar before articles')
+          if (innerWidth <= 928 && playlist.top < projects.bottom) problems.push('sidebar before articles')
           if (innerWidth <= 430 && bounds('.post-title').top >= innerHeight - 40) problems.push('article below first screen')
           for (const cover of document.querySelectorAll('.post-cover')) {
             if (cover.clientWidth > articles.width * .36 || cover.clientWidth === 0) problems.push('cover sizing')
@@ -135,8 +135,6 @@ async function checkSurface(page) {
   assert.equal(await play.getAttribute('aria-pressed'), 'false', 'drag stops automatic rotation')
   assert.ok(initial !== await snapshot(), 'dragged view')
   await canvas.press('Home')
-  const repos = await page.locator('.projects li a').evaluateAll(links => links.map(a => a.href))
-  assert.ok(repos.length > 0 && repos.every(href => new URL(href).hostname === 'github.com'))
 }
 
 async function checkLakeClock(page) {
@@ -175,8 +173,13 @@ async function interactions(width) {
   await click('[data-theme-toggle]')
   await page.locator('html[data-theme="dark"]').waitFor()
   assert.equal(await page.locator('lake-clock input').inputValue(), '1260')
-  await click('.site-brand')
+  await click('#surfaces summary')
   await checkSurface(page)
+  await click('.site-brand')
+  await page.locator('.projects li a').first().waitFor()
+  assert.equal(await page.locator('surface-viewer').count(), 0)
+  const repos = await page.locator('.projects li a').evaluateAll(links => links.map(a => a.href))
+  assert.ok(repos.length > 0 && repos.every(href => new URL(href).hostname === 'github.com'))
   await click('chapter-folio [data-step="1"]')
   assert.match(await page.locator('chapter-folio output').innerText(), /^2 /)
   await click('chapter-folio [data-step="-1"]')
@@ -206,7 +209,6 @@ async function interactions(width) {
   await click('[data-software-clear]')
   assert.equal(await input.inputValue(), '')
   await click('.site-brand')
-  await click('[aria-controls="album"]')
   await page.locator('[data-preview-toggle]').waitFor()
   const id = await page.locator('record-turntable').getAttribute('data-track-id')
   const labelPosition = () => page.locator('[data-record-label]').evaluate(el => getComputedStyle(el).backgroundPositionY)
