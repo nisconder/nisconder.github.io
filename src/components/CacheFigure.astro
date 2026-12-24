@@ -1,0 +1,116 @@
+---
+import { simulateTile } from '../lib/cache-model.mjs'
+
+const samples = [4096, 4100, 4160].map(stride => ({
+  stride, ...simulateTile(stride, 16, true),
+}))
+---
+<cache-figure role="group" aria-label="矩阵读取模拟，32 KiB 缓存，8 路组相联，LRU 替换">
+  <div class="controls">
+    <div role="group" aria-label="读取顺序">
+      <button type="button" data-order="column" aria-pressed="true">按列读</button>
+      <button type="button" data-order="row" aria-pressed="false">按行读</button>
+    </div>
+    <div role="group" aria-label="读取行数">
+      {[8, 9, 16].map(n => <button type="button" data-height={n} aria-pressed={n === 16 ? 'true' : 'false'}>{n} 行</button>)}
+    </div>
+  </div>
+  <div class="fallback">按列读取 16 行 × 16 列</div>
+  <div class="plot">
+    <span>行距</span>
+    <span data-axis>每列未命中次数</span>
+    <span>合计</span>
+    {samples.map(({ stride, misses, total }) => (
+      <div class="sample" data-stride={stride}>
+        <span class="stride">{stride} B</span>
+        <div class="bars" role="img" aria-label={misses.join('、')}>
+          {misses.map((count, i) => (
+            <i title={`第 ${i + 1} 列 · ${count} 次未命中`} style={`--fraction: ${count / 16}`}></i>
+          ))}
+        </div>
+        <span class="total">{total}</span>
+      </div>
+    ))}
+  </div>
+  <div class="note">
+    <span>32 KiB · 8 路 · LRU</span>
+    <span data-reads>16 × 16 · 共读取 256 次</span>
+  </div>
+  <span class="announcement" role="status"></span>
+</cache-figure>
+
+<script>
+  import { simulateTile } from '../lib/cache-model.mjs'
+
+  class CacheFigure extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('click', this.select)
+    }
+    disconnectedCallback() {
+      this.removeEventListener('click', this.select)
+    }
+    private select = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) return
+      const button = event.target.closest('button')
+      if (!button || button.getAttribute('aria-pressed') === 'true') return
+      for (const option of button.parentElement!.querySelectorAll('button')) {
+        option.setAttribute('aria-pressed', String(option === button))
+      }
+
+      const byColumn = !!this.querySelector('[data-order="column"][aria-pressed="true"]')
+      const rows = Number(this.querySelector<HTMLElement>('[data-height][aria-pressed="true"]')!.dataset.height)
+      const unit = byColumn ? '列' : '行'
+      this.querySelector('[data-axis]')!.textContent = '每' + unit + '未命中次数'
+      this.querySelector('[data-reads]')!.textContent = rows + ' × 16 · 共读取 ' + rows * 16 + ' 次'
+      const report = []
+      for (const sample of this.querySelectorAll<HTMLElement>('[data-stride]')) {
+        const stride = Number(sample.dataset.stride)
+        const { misses, total } = simulateTile(stride, rows, byColumn)
+        sample.querySelector('.total')!.textContent = String(total)
+        sample.querySelector('.bars')!.setAttribute('aria-label', misses.join('、'))
+        sample.querySelectorAll('i').forEach((bar, i) => {
+          bar.hidden = i >= misses.length
+          if (bar.hidden) return
+          bar.style.setProperty('--fraction', String(misses[i] / (byColumn ? rows : 16)))
+          bar.title = '第 ' + (i + 1) + ' ' + unit + ' · ' + misses[i] + ' 次未命中'
+        })
+        report.push(stride + ' 字节未命中 ' + total + ' 次')
+      }
+      this.querySelector('[role="status"]')!.textContent = '按' + unit + '读 ' + rows + ' 行，' + report.join('，')
+    }
+  }
+  customElements.define('cache-figure', CacheFigure)
+</script>
+
+<style>
+  cache-figure:not(:defined) .controls, cache-figure:defined .fallback { display: none; }
+  .plot {
+    display: grid;
+    grid-template-columns: max-content 1fr max-content;
+    align-items: center;
+    gap: .48rem 1.2rem;
+    margin: .8rem 0;
+    font-size: .77rem;
+  }
+  .plot > span:last-of-type, .total { text-align: right; }
+  .sample { display: contents; }
+  .stride, .total { font: .84rem/1.4 var(--font-utility); color: var(--color-heading); }
+  .total { font-size: .95rem; font-weight: 600; min-width: 3.2ch; }
+  .bars { display: flex; gap: clamp(2px, .33vw, 5px); height: 1.55rem; }
+  .bars i { position: relative; flex: 1; background: color-mix(in srgb, var(--color-control-border) 14%, transparent); }
+  .bars i::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--color-primary);
+    transform: scaleY(var(--fraction));
+    transform-origin: bottom;
+    transition: transform .32s ease-out;
+  }
+  .note { display: flex; gap: .25rem; flex-wrap: wrap; align-items: center; justify-content: space-between; font-size: .75rem; }
+  .announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 34rem) {
+    .plot { column-gap: .68rem; }
+    .stride { font-size: .76rem; }
+  }
+</style>

@@ -28,7 +28,7 @@
 - 音乐页提供完整歌单、曲目切换与移动端触控操作。
 - 首页、文章、项目、音乐和关于页面均可留言；移动端留言区按需展开并延迟加载。
 - `/admin/` 是统一管理门户，可进入文章管理与 Waline 留言管理。
-- 首页页头的海景使用 SVG 和 CSS，可在右下角暂停，并跟随系统减少动态效果的设置。`src/pages/index.astro` 的“最近动态”手动记录最近三则站点近况。合集独立成组。宽屏侧栏列出系列目录和开源项目，窄屏先展示文章与合集。唱片架独立展示，三维曲面和湖畔时钟放在关于页的动效说明中。
+- 首页页头的海景使用 SVG 和 CSS，可在右下角暂停，并跟随系统减少动态效果的设置。合集独立成组。宽屏侧栏列出系列目录和开源项目，窄屏先展示文章与合集。唱片架独立展示，三维曲面和湖畔时钟放在关于页的动效说明中。
 - 搜索页内嵌小型标题、摘要和标签索引，输入即可匹配；正文索引按需加载并复用。歌单与留言等第三方资源继续按需加载。
 
 ## 页面切换与动效
@@ -53,6 +53,7 @@
 - 关于页的交互实验 `LakesideDemo.astro` 保留湖畔时钟、蓝图、手写站名和邮戳。栏目标题与正文标题复用 `SectionMasthead.astro`。
 - 页头、页脚与关于页通过 `Avatar.astro` 共用原头像。更换头像时更新 `source/img/nisconder-avatar.png`。栏目和项目图标分别在 `SectionIcon.astro` 和 `ProjectIcon.astro` 内，标题与标签的字重统一由 `src/styles/global.css` 控制。
 - 首页由 `JournalEntry.astro` 显示正文首段，缺少可用段落时采用摘要。首页只显示作者指定的封面。归档由 `PostRow.astro` 展示文章摘要，归档与详情页的封面由 `PostCover.astro` 依次读取 `cover`、`image`、`src/assets/diagrams/<文章 ID>.svg` 和 `src/assets/covers/<文章 ID>.svg`。没有封面时文本自动占满整行。桌面阅读页将封面放在目录上方，细线上的游标指示阅读进度。
+- `PostFigure.astro` 以稳定的文章 ID 关联交互图，缓存图同时出现在首页和对应正文，搜索回调与 UTF-8 文件名示例只出现在各自正文。缓存示例由 `src/lib/cache-model.mjs` 计算，初始图表随页面生成，禁用 JavaScript 仍可阅读。正文包含独立的推导与复现代码，RSS 无需脚本。
 - 首页项目区最多展示三个有手写介绍的项目。`src/data/software.ts` 中的 `spotlight` 指定优先顺序和简短说明，其余项目按项目页原有顺序补位。语言和星标数来自仓库同步数据。
 
 构建后运行 `node --test scripts/tests/*.test.mjs`。本地生产预览启动后，可以用已有的 Playwright 和 Chrome 检查日夜两种主题、窄屏布局、曲面交互、湖畔时钟、搜索、筛选、唱机入口和文章目录。将下方的依赖路径换成安装了 Playwright 的 node_modules 目录。

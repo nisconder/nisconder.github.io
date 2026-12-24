@@ -192,6 +192,68 @@ async function checkLakeClock(page) {
   assert.equal(await page.locator('lake-clock[data-playing]').count(), 0)
 }
 
+async function articleFigures(width) {
+  const page = await localPage(width, width < 600 ? 'dark' : 'light')
+  const checkWidth = async () => assert.ok(await page.evaluate(() =>
+    document.documentElement.scrollWidth <= innerWidth), 'an article figure must fit on the page')
+  const chart = page.locator('cache-figure')
+  const totals = () => chart.locator('.total').allTextContents()
+  const article = slug => '/2026/12/24/2026-12-24-blog' + slug + '/'
+  await visit(page, '/')
+  if (await chart.count()) {
+    await chart.locator('[data-height="8"]').click()
+    assert.deepEqual(await totals(), ['8', '15', '8'])
+    await chart.locator('[data-height="9"]').press('Enter')
+    assert.deepEqual(await totals(), ['144', '88', '9'])
+    await chart.locator('[data-order="row"]').click()
+    assert.deepEqual(await totals(), ['9', '17', '9'])
+    assert.equal(await chart.locator('i:visible').count(), 27)
+    await checkWidth()
+    await page.locator('.post-title a[href="' + article('160600') + '"]').click()
+    await page.locator('[data-reading-root]').waitFor()
+  } else {
+    await visit(page, article('160600'))
+  }
+  assert.deepEqual(await totals(), ['256', '200', '16'])
+  await chart.locator('[data-order="row"]').click()
+  assert.deepEqual(await totals(), ['16', '31', '16'])
+  await checkWidth()
+
+  await visit(page, article('160500'))
+  const search = page.locator('search-figure')
+  for (const mode of ['again', 'clear']) {
+    await search.locator('[data-mode="' + mode + '"]').click()
+    for (const action of ['success', 'failure']) {
+      await search.locator('[data-action="' + action + '"]').click()
+      const stale = await search.locator('[data-guard]').evaluateAll(logs => logs.map(log => log.querySelectorAll('s').length))
+      assert.deepEqual(stale, mode === 'again' ? [1, 1, 0] : [1, 0, 0])
+      const end = await search.locator('[data-guard="revision"] > :last-child').textContent()
+      assert.equal(end, mode === 'clear' ? '默认' : action === 'success' ? '项目全文' : '项目失败')
+      await checkWidth()
+    }
+  }
+
+  await visit(page, article('160431'))
+  const names = page.locator('filename-figure')
+  const budget = names.locator('[type=range]')
+  const result = () => names.locator('[data-result]').textContent()
+  assert.equal(await result(), '报告e\u0301….csv')
+  await budget.press('ArrowRight')
+  assert.equal(await result(), '报告e\u0301👩‍💻….csv')
+  await budget.fill('6')
+  assert.equal(await result(), 'null')
+  await budget.fill('7')
+  assert.equal(await result(), '….csv')
+  await names.locator('[type=text]').fill('.env')
+  assert.equal(await result(), '.env')
+  await budget.fill('64')
+  await names.locator('[type=text]').fill('x'.repeat(300) + '.csv')
+  assert.equal(await result(), 'x'.repeat(57) + '….csv')
+  await checkWidth()
+  await page.close()
+  console.log(width, 'article figures passed')
+}
+
 async function interactions(width) {
   const page = await localPage(width, 'light')
   const click = selector => page.locator(selector).first().click()
@@ -283,6 +345,7 @@ async function interactions(width) {
 try {
   for (const width of [390, 1440]) await mastheadMotion(width)
   for (const theme of ['light', 'dark']) await layouts(theme)
+  for (const width of [320, 1280]) await articleFigures(width)
   for (const width of [375, 1440]) await interactions(width)
 } finally {
   if (errors.length) console.error(JSON.stringify(errors.slice(0, 8)))

@@ -1,0 +1,100 @@
+<filename-figure role="group" aria-label="按 UTF-8 字节数截断文件名">
+  <label>文件名
+    <input type="text" spellcheck="false" autocomplete="off" value={'报告e\u0301👩‍💻数据.csv'} />
+  </label>
+  <label>字节上限
+    <input type="range" min="0" max="64" step="1" value="26" />
+    <span data-limit></span>
+  </label>
+  <div role="status" aria-atomic="true">
+    <div class="result"><bdi data-result></bdi><span data-used></span></div>
+    <div data-hint></div>
+  </div>
+</filename-figure>
+
+<script>
+  const encoder = new TextEncoder()
+  const bytes = (s: string) => encoder.encode(s).length
+  const split = typeof Intl.Segmenter === 'function'
+    ? new Intl.Segmenter('zh', { granularity: 'grapheme' }) : null
+
+  function fit(name: string, limit: number) {
+    if (!name) return { out: '', hint: '输入文件名试试' }
+    if (/[\uD800-\uDFFF]/u.test(name)) return { out: null, hint: '文件名含孤立代理项' }
+    const total = bytes(name)
+    if (total <= limit) return { out: name, hint: '原名可以完整保留' }
+
+    // 从末尾找独立的句点，避免给长文件名中的每个字素分配数组项。
+    const parts = split!.segment(name)
+    let dot = name.lastIndexOf('.')
+    while (dot > 0 && parts.containing(dot)?.segment !== '.') {
+      dot = name.lastIndexOf('.', dot - 1)
+    }
+    const ext = dot > 0 && dot < name.length - 1 ? name.slice(dot) : ''
+    const tail = '…' + ext
+    let used = bytes(tail)
+    if (used > limit) {
+      const minimum = Math.min(total, used)
+      return { out: null, hint: '上限至少为 ' + minimum + ' 字节才能保留原名或完整的截断后缀' }
+    }
+    let prefix = ''
+    for (const { segment } of parts) {
+      const cost = bytes(segment)
+      if (used + cost > limit) {
+        const missing = Math.min(total, used + cost) - limit
+        const next = segment.length > 24 ? '下一个字素' : '「' + segment + '」'
+        return {
+          out: prefix + tail,
+          hint: '还差 ' + missing + ' 字节就能保留' + next,
+        }
+      }
+      prefix += segment
+      used += cost
+    }
+    return { out: name, hint: '原名可以完整保留' }
+  }
+
+  class FileNameFigure extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener('input', this.render)
+      this.render()
+    }
+    disconnectedCallback() {
+      this.removeEventListener('input', this.render)
+    }
+    private render = () => {
+      const name = this.querySelector<HTMLInputElement>('input[type=text]')!.value
+      const limit = this.querySelector<HTMLInputElement>('input[type=range]')!.valueAsNumber
+      const { out, hint } = fit(name, limit)
+      this.querySelector('[data-limit]')!.textContent = String(limit)
+      this.querySelector('[data-result]')!.textContent = out ?? 'null'
+      this.querySelector('[data-used]')!.textContent = out === null ? '—' : '已用 ' + bytes(out) + ' 字节'
+      this.querySelector('[data-hint]')!.textContent = hint
+    }
+  }
+  if (split && !customElements.get('filename-figure')) customElements.define('filename-figure', FileNameFigure)
+</script>
+
+<style>
+  filename-figure:not(:defined) { display: none; }
+  filename-figure { display: grid; gap: .62rem; }
+  label, .result { display: flex; align-items: center; gap: .72rem; }
+  label { white-space: nowrap; }
+  input { flex: 1; min-width: 0; margin: 0; accent-color: var(--color-primary); }
+  input[type=text] {
+    color: var(--color-heading);
+    font: 1rem/1.5 var(--font-body);
+    background: var(--color-card);
+    border: 0;
+    border-radius: .25rem;
+    padding: .34rem .58rem;
+    box-shadow: var(--printed-edge);
+  }
+  input[type=range] { height: 2rem; padding: 0; border: 0; background: transparent; cursor: pointer; }
+  [data-limit] { min-width: 2ch; text-align: right; font-family: var(--font-utility); }
+  .result { justify-content: space-between; margin-bottom: .22rem; }
+  bdi { font: .95rem/1.5 var(--font-utility); color: var(--color-heading); white-space: pre-wrap; }
+  bdi:empty::before { content: '（空）'; }
+  [data-used] { white-space: nowrap; }
+  [data-hint], bdi { overflow-wrap: anywhere; }
+</style>

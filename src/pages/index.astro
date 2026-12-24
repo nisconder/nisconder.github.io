@@ -45,7 +45,7 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
 
 <BaseLayout
   title="Nisconder"
-  description="Nisconder 的个人博客，写开源工具的开发过程、计算机系统笔记和生活随笔。"
+  description="Nisconder 的个人博客，用可复现的代码和交互图解讨论计算机系统与软件开发。"
   comments
   commentsTitle="在首页留言"
   commentsDescription="站点建议、想讨论的话题，或简单打个招呼，都可以写在这里。"
@@ -117,15 +117,6 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
         </section>
       )}
 
-      <section class="dispatches" aria-labelledby="dispatches-title">
-        <SectionLink id="dispatches-title" title="最近动态" href="/about/#site" label="关于本站" />
-        <ul>
-          <li><time datetime="2026-12-24">12.24</time><span>给<a href="#site-top">页头的小船</a>添了倒影。换到深色模式，天上还能看见星星。</span></li>
-          <li><time datetime="2026-12-16">12.16</time><span>把<a href="/about/#making">湖边的一天</a>放进了时间轴，拖一拖就能从清晨走到夜里。</span></li>
-          <li><time datetime="2026-12-12">12.12</time><span>给<a href="/music/">唱片架</a>画了六张湖景封套。点开封面，可以看大图。</span></li>
-        </ul>
-      </section>
-
       <section class="home-search" aria-label="站内搜索">
         <form action="/search/" method="get" role="search">
           <input id="home-search-input" aria-label="搜索本站" name="q" type="search" autocomplete="off" placeholder="搜索文章、合集和项目" />
@@ -193,10 +184,6 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
   .projects h3 span { font-size: .85rem; font-weight: 400; margin-left: .13rem; color: var(--color-control-border); }
   .stars { font: .8rem/1.5 var(--font-utility); color: var(--color-muted); }
   .projects p { text-wrap: balance; grid-column: 2 / -1; margin: 0; font-size: .855rem; line-height: 1.74; color: var(--color-muted); }
-  .dispatches ul { list-style: none; margin: .85rem 0 0; padding: 0; }
-  .dispatches li { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 1rem; color: var(--color-muted); font-size: .86rem; line-height: 1.82; }
-  .dispatches li + li { margin-top: .75rem; }
-  .dispatches time { font: .78rem var(--font-utility); color: var(--color-secondary); }
   .home-search form { position: relative; display: flex; align-items: center; }
   .home-search input { padding: .55rem 2.7rem .55rem .82rem; border: 1px solid var(--color-line-strong); border-radius: .34rem; font-size: .855rem; background: transparent; min-width: 0; width: 100%; }
   .home-search button { --icon-size: 1.15rem; display: grid; place-content: center; position: absolute; right: 0; width: 2.75rem; }
@@ -212,7 +199,7 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
     aside { grid-row: 2; }
     .home-lead { max-width: 43rem; margin-inline: auto; gap: 2rem; }
     aside { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 2rem; border-top: 1px solid var(--color-line); padding-top: 2rem; }
-    .home-search { align-self: center; }
+    .home-search { grid-column: 1 / -1; }
     aside > * + * { margin-top: 0; }
   }
   @media (max-width: 42rem) {

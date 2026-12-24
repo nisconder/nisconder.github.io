@@ -1,6 +1,7 @@
 ---
 import { getPostCategory, getPostDateTime, getPostReadingMinutes, getPostTags, getPostUrl, formatPostDate, getPostOpening, type PostEntry } from '../lib/posts'
 import PostCover from './PostCover.astro'
+import PostFigure from './PostFigure.astro'
 
 interface Props {
   post: PostEntry
@@ -26,6 +27,7 @@ const id = `home-${post.id}-title`
   <h2 class="post-title" id={id}><a data-astro-prefetch href={href}>{title}</a></h2>
   {(post.data.cover || post.data.image) && <PostCover post={post} linked />}
   <p>{getPostOpening(post)}</p>
+  <PostFigure post={post} preview />
   <footer>
     <a data-astro-prefetch class="primary-link" href={href} aria-label={`阅读全文《${title}》`}>阅读全文 <span aria-hidden="true">→</span></a>
     {tags.length > 0 && (

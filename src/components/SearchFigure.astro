@@ -1,0 +1,104 @@
+<search-figure role="group" aria-label="对比三种搜索结果写入策略">
+  <div class="controls">
+    <div role="group" aria-label="输入路径">
+      <button type="button" data-mode="clear" aria-pressed="false">清空后停手</button>
+      <button type="button" data-mode="again" aria-pressed="true">换到项目重搜</button>
+    </div>
+    <div role="group" aria-label="放行共享的索引请求">
+      <button type="button" data-action="success">返回索引</button>
+      <button type="button" data-action="failure">模拟失败</button>
+    </div>
+  </div>
+  <div class="logs">
+    {Object.entries({ none: '不检查', word: '比较关键词', revision: '比较版本号' }).map(([guard, label]) => (
+      <div class="row">
+        <span>{label}</span>
+        <div class="log" data-guard={guard}></div>
+      </div>
+    ))}
+  </div>
+  <div class="note" role="status"></div>
+</search-figure>
+
+<script>
+  class SearchFigure extends HTMLElement {
+    private release?: (fail: boolean) => void
+    connectedCallback() {
+      this.addEventListener('click', this.select)
+      this.prepare()
+    }
+    disconnectedCallback() {
+      this.removeEventListener('click', this.select)
+      this.release = undefined
+    }
+    private select = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) return
+      const button = event.target.closest('button')
+      if (!button) return
+      if (button.dataset.mode) {
+        for (const option of this.querySelectorAll('[data-mode]')) {
+          option.setAttribute('aria-pressed', String(option === button))
+        }
+        this.prepare()
+      } else {
+        if (!this.release) this.prepare()
+        this.release!(button.dataset.action === 'failure')
+        this.release = undefined
+      }
+    }
+    private prepare() {
+      const again = this.querySelector('[data-mode="again"]')!.getAttribute('aria-pressed') === 'true'
+      const note = this.querySelector('[role="status"]')!
+      note.textContent = '关键词为 npm，索引还在加载。点击「返回索引」或「模拟失败」查看结果。'
+      const pending = new Promise<void>((resolve, reject) => {
+        this.release = fail => {
+          if (fail) reject(new Error('离线'))
+          else resolve()
+          note.textContent = (fail ? '索引加载失败' : '索引已返回') + ' · 划线表示过期写入，点击按钮可重放。'
+        }
+      })
+      for (const log of this.querySelectorAll<HTMLElement>('[data-guard]')) {
+        log.replaceChildren()
+        let current = '', revision = 0
+        const write = (label: string, stale = false) => {
+          const item = document.createElement(stale ? 's' : 'span')
+          item.textContent = label
+          if (stale) item.setAttribute('aria-label', label + '，过期写入')
+          log.append(item)
+        }
+        const input = (word: string, scope = '') => {
+          const mine = ++revision
+          current = word
+          if (!word) return write('默认')
+          write(scope + '摘要')
+          const finish = (result: string) => {
+            if (log.dataset.guard === 'word' && word !== current) return
+            if (log.dataset.guard === 'revision' && mine !== revision) return
+            write(scope + result, mine !== revision)
+          }
+          pending.then(() => finish('全文'), () => finish('失败'))
+        }
+        input('npm', '文章')
+        input('')
+        if (again) input('npm', '项目')
+      }
+    }
+  }
+  customElements.define('search-figure', SearchFigure)
+</script>
+
+<style>
+  search-figure:not(:defined) { display: none; }
+  button[data-action] { color: var(--color-primary); }
+  button[data-action]:hover { background: var(--color-primary-soft); }
+  .logs { display: grid; grid-template-columns: max-content 1fr; gap: .55rem 1rem; margin: .85rem 0; }
+  .row { display: contents; }
+  .log { display: flex; flex-wrap: wrap; align-items: center; gap: .12rem; color: var(--color-heading); }
+  .log > :global(*) { white-space: nowrap; }
+  .log > :global(* + *::before) { content: '→'; margin: 0 .3rem; color: var(--color-muted); display: inline-block; }
+  .log > :global(s) { color: var(--color-primary); background: var(--color-primary-soft); font-weight: 600; }
+  .note { font-size: .75rem; }
+  @media (max-width: 34rem) {
+    .logs { column-gap: .68rem; }
+  }
+</style>

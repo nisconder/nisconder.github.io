@@ -1,0 +1,51 @@
+---
+import type { PostEntry } from '../lib/posts'
+import CacheFigure from './CacheFigure.astro'
+import FileNameFigure from './FileNameFigure.astro'
+import SearchFigure from './SearchFigure.astro'
+
+interface Props { post: PostEntry; preview?: boolean }
+const { post, preview = false } = Astro.props
+// Match by stable ID, like PostCover. Only the cache comparison also runs in the feed.
+---
+{post.id === '2026-12-24-blog160600' && <CacheFigure />}
+{!preview && post.id === '2026-12-24-blog160500' && <SearchFigure />}
+{!preview && post.id === '2026-12-24-blog160431' && <FileNameFigure />}
+
+<style is:global>
+  :is(cache-figure, search-figure, filename-figure) {
+    display: block;
+    margin: 1.15rem 0 .85rem;
+    color: var(--color-muted);
+    font: .81rem/1.5 var(--font-body);
+    padding: .72rem 1.05rem .8rem;
+    background: color-mix(in srgb, var(--color-surface-soft) 65%, transparent);
+    border-radius: .32rem;
+  }
+  :is(cache-figure, search-figure) .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .12rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+  :is(cache-figure, search-figure) .controls > div { display: flex; gap: .12rem; }
+  :is(cache-figure, search-figure) button {
+    min-height: 2.25rem;
+    padding: 0 .72rem;
+    color: var(--color-muted);
+    border: 0;
+    cursor: pointer;
+    background: none;
+    border-radius: .25rem;
+  }
+  :is(cache-figure, search-figure) button[aria-pressed="true"] { color: var(--color-heading); background: var(--color-card); box-shadow: var(--printed-edge); font-weight: 600; }
+  :is(cache-figure, search-figure) button:is(:hover,:focus-visible) { color: var(--color-primary); }
+  @media (max-width: 34rem) {
+    :is(cache-figure, search-figure, filename-figure) { padding: .56rem .7rem; font-size: .76rem; }
+    :is(cache-figure, search-figure) button { padding: 0 .48rem; min-height: 2.4rem; }
+  }
+  @media (max-width: 22rem) {
+    :is(cache-figure, search-figure) button { padding: 0 .33rem; }
+  }
+</style>
