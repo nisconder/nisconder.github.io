@@ -4,7 +4,6 @@ import Coastline from './Coastline.astro'
 ---
 
 <div class="masthead">
-  <Coastline />
   <div class="author">
     <a class="site-brand" href="/" aria-label="Nisconder 首页">
       <Avatar />
@@ -12,6 +11,7 @@ import Coastline from './Coastline.astro'
     </a>
     <p>我写开源工具，也在这里写技术笔记和随笔。</p>
   </div>
+  <Coastline />
 </div>
 
 <style>
@@ -67,8 +67,8 @@ import Coastline from './Coastline.astro'
     p { font-size: .84rem; }
   }
   @media (max-width: 42rem) {
-    .masthead { min-height: 7.5rem; }
-    .author { --size: 2.62rem; --gap: .82rem; padding-block: 1.45rem 1rem; }
+    .masthead { --coast-height: clamp(4rem, 21vw, 5.7rem); min-height: 0; padding-bottom: var(--coast-height); }
+    .author { --size: 2.62rem; --gap: .82rem; padding-block: 1.45rem .12rem; }
     .site-brand { position: relative; min-height: var(--size); display: flex; align-items: center; }
     h1 { font-size: clamp(1.6rem, 7.65vw, 2.15rem); gap: .6rem; }
     h1 span { font-size: .43em; }

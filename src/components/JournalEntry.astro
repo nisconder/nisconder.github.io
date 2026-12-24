@@ -4,22 +4,22 @@ import PostCover from './PostCover.astro'
 
 interface Props {
   post: PostEntry
-  feature: { kind: string; label: string }
+  pinned: boolean
 }
-const { post, feature } = Astro.props
+const { post, pinned } = Astro.props
 const { title, date } = post.data
 const category = getPostCategory(post)
 const tags = getPostTags(post).filter(tag => tag !== category)
 const href = getPostUrl(post)
-const id = `home-${feature.kind}-title`
+const id = `home-${post.id}-title`
 ---
 
-<article class:list={['article-panel', `article-panel--${feature.kind}`]} aria-labelledby={id}>
+<article class="article-panel" aria-labelledby={id}>
   <header>
     <time datetime={getPostDateTime(date)}>{formatPostDate(date).replaceAll('-', ' / ')}</time>
     {category && <a href={`/articles/?category=${encodeURIComponent(category)}`}>{category}</a>}
     <span>约 {getPostReadingMinutes(post)} 分钟</span>
-    {feature.label.includes('置顶') && <span class="pinned">
+    {pinned && <span class="pinned">
       <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"><path d="M4 2h8m-7 0v5l-2 3h10l-2-3V2m-3 8v5"/></svg>置顶
     </span>}
   </header>
@@ -55,13 +55,21 @@ const id = `home-${feature.kind}-title`
   }
   a { text-decoration: none; }
   a:hover { text-decoration: underline; }
-  h2 a { color: inherit; transition: color .18s; }
-  h2 a:hover { color: var(--color-primary); text-decoration: none; }
+  h2 a { color: inherit; }
+  h2 a:is(:hover,:focus-visible) { color: var(--color-primary); text-decoration: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    h2 a {
+      background: linear-gradient(currentColor, currentColor) no-repeat left bottom / 0 1px;
+      transition: background-size .36s ease-out, color .18s;
+    }
+    h2 a:is(:hover,:focus-visible) { background-size: 100% 1px; }
+    .primary-link span { transition: transform .25s ease; }
+    .primary-link:is(:hover,:focus-visible) span { transform: translateX(.26rem); }
+  }
   p { color: var(--color-text); font-size: 1.02rem; line-height: 1.97; letter-spacing: .023em; margin: 0; text-wrap: pretty; text-align: justify; overflow-wrap: anywhere; }
   footer { clear: both; justify-content: space-between; gap: 0 1rem; margin-top: .7rem; font-size: .88rem; }
   .primary-link { min-height: 2.75rem; gap: .6rem; font-weight: var(--weight-label); }
-  .primary-link span { font-size: 1.1rem; transition: transform .25s ease; }
-  .primary-link:hover span { transform: translateX(.22rem); }
+  .primary-link span { font-size: 1.1rem; }
   nav { gap: .1rem 1rem; font-size: .8rem; }
   nav a { padding-block: .5rem; color: var(--color-muted); overflow-wrap: anywhere; }
   nav a:hover { color: var(--color-primary); }

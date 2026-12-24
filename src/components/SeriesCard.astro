@@ -93,6 +93,10 @@ const pages = Math.ceil(series.posts.length / 3)
   .series-card__paper li[hidden] { display: none; }
   .series-card__paper li > span { color: var(--color-secondary); font: 0.75rem/1.6 var(--font-utility); }
   .series-card__paper li a { display: flex; align-items: center; min-height: 2.75rem; padding-block: 0.45rem; color: var(--color-text); font-size: 0.85rem; line-height: 1.55; text-decoration: none; overflow-wrap: anywhere; }
+  @media (prefers-reduced-motion: no-preference) {
+    .series-card__paper li a { transition: transform .2s ease-out, color .2s; }
+    .series-card__paper li a:is(:hover,:focus-visible) { transform: translateX(3px); }
+  }
   .series-card__paper li a:hover { color: var(--color-primary); text-decoration: underline; text-underline-offset: 0.2em; }
   .series-card__footer, .series-card__pager:not([hidden]) { display: flex; align-items: center; }
   .series-card__footer { flex-wrap: wrap; justify-content: space-between; gap: 0.15rem 0.7rem; padding-block-start: 0.45rem; }

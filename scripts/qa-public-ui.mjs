@@ -36,6 +36,34 @@ async function visit(page, path) {
   await page.locator('h1').first().waitFor()
 }
 
+async function mastheadMotion(width) {
+  const page = await localPage(width, 'light')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await visit(page, '/')
+  const scene = page.locator('.masthead svg')
+  assert.ok(await scene.isVisible(), `Missing masthead at ${width}px`)
+  for (const selector of ['.crossing', '.flock']) {
+    const moving = await scene.locator(selector).evaluate(group => group.getAnimations().some(animation => {
+      const transforms = animation.effect.getKeyframes().map(frame => frame.transform).filter(Boolean)
+      return animation.playState === 'running' && animation.playbackRate !== 0 && new Set(transforms).size > 1
+    }))
+    assert.ok(moving, `Static ${selector} at ${width}px`)
+  }
+  const pause = page.getByRole('checkbox', { name: '暂停海景动画' })
+  await pause.check()
+  const states = () => scene.evaluate(svg => svg.getAnimations({ subtree: true }).map(animation => animation.playState))
+  assert.ok((await states()).every(state => state === 'paused'), 'the coast can be paused')
+  await pause.press('Space')
+  assert.ok((await states()).includes('running'), 'the coast resumes by keyboard')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  assert.equal(await pause.count(), 0, 'no control for a static illustration')
+  assert.ok(await scene.isVisible(), `Missing reduced-motion masthead at ${width}px`)
+  const running = await scene.evaluate(svg => svg.getAnimations({ subtree: true })
+    .filter(animation => animation.playState === 'running').map(animation => animation.animationName))
+  assert.deepEqual(running, [], `Masthead still moving with reduced motion at ${width}px`)
+  await page.close()
+}
+
 async function layouts(theme) {
   const page = await localPage(1440, theme)
   const widths = [320, 375, 430, 640, 704, 721, 768, 844, 929, 1025, 1200, 1440]
@@ -253,6 +281,7 @@ async function interactions(width) {
 }
 
 try {
+  for (const width of [390, 1440]) await mastheadMotion(width)
   for (const theme of ['light', 'dark']) await layouts(theme)
   for (const width of [375, 1440]) await interactions(width)
 } finally {

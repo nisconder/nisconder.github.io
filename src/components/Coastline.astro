@@ -1,3 +1,4 @@
+<input class="coast-pause" type="checkbox" aria-label="暂停海景动画" title="暂停或继续海景动画" />
 <svg aria-hidden="true" viewBox="0 0 740 170" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="coast-fade"><stop stop-color="white" stop-opacity="0" /><stop offset=".32" stop-color="white"/><stop offset=".95" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
@@ -10,6 +11,12 @@
     </pattern>
   </defs>
   <g mask="url(#coast-edges)"><g mask="url(#coast-base)">
+    <g class="stars" fill="currentColor">
+      <path d="M192 24v9m-4.5-4.5h9M514 15v7m-3.5-3.5h7M608 49v6m-3-3h6M353 36v6m-3-3h6" stroke="currentColor" stroke-width="1"/>
+      <circle cx="148" cy="49" r="1.1"/><circle cx="217" cy="52" r="1.5"/><circle cx="309" cy="15" r="1.25"/>
+      <circle cx="390" cy="25" r="1"/><circle cx="467" cy="30" r="1.6"/><circle cx="548" cy="52" r="1.3"/>
+      <circle cx="585" cy="21" r="1"/><circle cx="671" cy="28" r="1.5"/>
+    </g>
     <circle cx="441" cy="68" r="24" class="orb"/>
     <g stroke="currentColor" opacity=".34" stroke-width=".65">
       <path d="M230 59h117m-66-4h81m-52 8h83m128-27h129m-63-4h25m-101 8h44M351 77h57"/>
@@ -20,25 +27,108 @@
     <g stroke="currentColor" fill="none" stroke-width=".78">
       {Array.from({length: 21}, (_,i) => <path opacity={.65-i*.018} d={`M0 ${78+i*1.91}Q${77+i*2} ${46+i*3.26} ${146+i*2} ${78+i*1.85}T${253+i} ${94+i}T373 114 M402 115Q${482+i*2} ${115+i*.05} ${551+i*1.2} ${86+i*1.42}T${650+i*2.3} ${51+i*2.45}T760 ${30+i*3.5}`}/>)}
     </g>
-    <rect y="114" width="740" height="56" fill="url(#coast-sea)" opacity=".56"/>
+    <rect class="swell" x="-191" y="114" width="931" height="56" fill="url(#coast-sea)" opacity=".56"/>
     <path d="M0 114h740" stroke="currentColor" stroke-width=".8"/>
     <path d="M539 119L575 111 592 101 611 98 649 81 665 78 709 64 740 65V124Z" fill="currentColor" opacity=".21"/>
     <path d="M539 119L575 111 592 101 611 98 649 81 665 78 709 64 740 65V124Z" fill="url(#coast-etch)"/>
     <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M322 126h54l-7 5h-39Z" fill="currentColor" stroke-width="1"/>
-      <path d="M349 124V78m0 3-21 42 21-2m3-36 20 37-20-2Z" stroke-width="1.05" fill="var(--color-bg)"/>
-      <path d="M352 88q5 19 0 31l18 2Zm-5 8-12 24 12-1Z" fill="url(#coast-etch)" stroke="none"/>
-      <path d="M310 133h72m-55 3h32m-18 4h36m-51 4h26M438 116h23m-41 3h28m-18 4h33m-36 5h21m-15 6h28" opacity=".66" stroke-width=".83"/>
-      <path d="M243 50q6-1 10 4 2-6 10-8m8-12q4 0 7 3 2-5 7-6m-6 22q4-1 7 2 2-4 6-5" stroke-width="1.18"/>
+      <g stroke-width=".83" opacity=".68">
+        <path class="glint" d="M438 116h23m-31 7h33m-30 11h28"/>
+        <path class="glint echo" d="M420 119h28m-21 9h21m-11 12h17"/>
+      </g>
+      <g class="crossing">
+        <g class="boat">
+          <path d="M322 126h54l-7 5h-39Z" fill="currentColor" stroke-width="1"/>
+          <path d="M349 124V78m0 3-21 42 21-2m3-36 20 37-20-2Z" stroke-width="1.05" fill="var(--color-bg)"/>
+          <path d="M352 88q5 19 0 31l18 2Zm-5 8-12 24 12-1Z" fill="url(#coast-etch)" stroke="none"/>
+        </g>
+        <g class="reflection" fill="currentColor" stroke="none" opacity=".28">
+          <path d="M327 133h44l-3 2h-38Zm5 5 17-1h17l-3 2h-33Zm8 4h19l-2 2h-22Zm-1 5h14l1 1h-15Zm6 4h8v1h-8Z"/>
+        </g>
+        <g stroke-width=".85" opacity=".72">
+          <path class="wake" d="M310 133h72m-55 3h32m-18 4h36"/>
+          <path class="wake echo" d="M320 134h41m-50 5h27m-12 5h26"/>
+        </g>
+      </g>
+      <g class="flock" stroke-width="1.18">
+        <path class="gull" d="M243 50q6-1 10 4 2-6 10-8"/>
+        <path class="gull" d="M271 34q4 0 7 3 2-5 7-6"/>
+        <path class="gull" d="M279 53q4-1 7 2 2-4 6-5"/>
+      </g>
     </g>
   </g></g>
 </svg>
 <style>
   svg { width: min(64%, 100% - 24rem); height: 100%; position: absolute; z-index: -1; inset: auto 0 0 auto; color: #36576a; }
+  .coast-pause, .stars { display: none; }
+  :global([data-theme="dark"]) .stars { display: block; color: #e9dbc0; }
   .orb { fill: #da7450; }
   :global([data-theme="dark"]) svg { color: #94b8ca; }
   :global([data-theme="dark"]) .orb { fill: #e9dbc0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .coast-pause {
+      appearance: none;
+      position: absolute;
+      inset: auto 0 0 auto;
+      margin: 0;
+      width: 2.25rem;
+      height: 2.25rem;
+      display: grid;
+      place-items: center;
+      background: transparent;
+      border: none;
+      color: var(--color-muted);
+      cursor: pointer;
+      transition: opacity .25s;
+    }
+    .coast-pause::before { content: ''; width: 6px; height: 11px; border-inline: 1.5px solid currentColor; }
+    .coast-pause:checked::before { width: 0; height: 0; border: solid transparent; border-width: 6px 0 6px 9px; border-left-color: currentColor; }
+    .coast-pause:checked + svg * { animation-play-state: paused; }
+    :global([data-theme="dark"]) .stars path { animation: shimmer 4s ease-in-out infinite alternate; }
+    .swell { animation: current 52s linear infinite; }
+    .crossing { animation: sail 30s cubic-bezier(.38,0,.62,1) -13.4s infinite alternate; }
+    .boat { transform-origin: 349px 130px; animation: rock 5.6s ease-in-out infinite; }
+    .reflection { transform-origin: 349px 133px; animation: reflect 2.8s ease-in-out infinite alternate; }
+    .wake, .glint { transform-box: fill-box; transform-origin: center; animation: ripple 4s ease-out infinite; }
+    .glint { animation-duration: 5s; }
+    .echo { animation-delay: -2.1s; }
+    .flock { animation: glide 56s linear -16s infinite; }
+    .gull { transform-box: fill-box; transform-origin: center bottom; animation: wings 4.5s ease-in-out infinite; }
+    .gull:nth-child(2) { animation-delay: -1.4s; animation-duration: 5.3s; }
+    .gull:nth-child(3) { animation-delay: -2.3s; }
+  }
+  @media (hover: hover) {
+    .coast-pause:not(:checked,:focus-visible):not(:hover) { opacity: 0; }
+    :global(.masthead:hover) .coast-pause:not(:checked,:focus-visible):not(:hover) { opacity: .8; }
+  }
+  @keyframes shimmer { from { opacity: .28; } to { opacity: .95; } }
+  @keyframes current { to { transform: translateX(191px); } }
+  @keyframes sail { from { transform: translateX(-94px); } to { transform: translateX(133px); } }
+  @keyframes rock {
+    0%, 100% { transform: rotate(-1deg); }
+    24% { transform: translateY(-1.55px) rotate(1.35deg); }
+    51% { transform: translateY(.85px) rotate(.4deg); }
+    76% { transform: translateY(-.45px) rotate(-1.7deg); }
+  }
+  @keyframes reflect { to { transform: translateX(-3px) scale(.84, .84); opacity: .11; } }
+  @keyframes ripple {
+    from { opacity: 0; transform: scaleX(.52); }
+    35% { opacity: .98; }
+    to { opacity: 0; transform: translate(-7px, 3px) scaleX(1.35); }
+  }
+  @keyframes glide {
+    0% { transform: translate(-171px, -9px); opacity: 0; }
+    18% { transform: translate(-65px, 4px); opacity: 1; }
+    48% { transform: translate(112px, -16px); }
+    72% { transform: translate(254px, -4px); opacity: 1; }
+    100% { transform: translate(419px, -22px); opacity: 0; }
+  }
+  @keyframes wings {
+    0%, 24%, 46%, 100% { transform: scaleY(1); }
+    11%, 35% { transform: scaleY(.4); }
+    72% { transform: translateY(-2.5px) rotate(-6deg); }
+  }
   @media(max-width: 58rem) { svg { width: min(58%, 100% - 21rem); } }
   @media(max-width: 45rem) { svg { width: 55%; height: 58%; } }
-  @media(max-width: 42rem) { svg { display: none; } }
+  @media(max-width: 42rem) { svg { width: 100%; height: var(--coast-height); } }
 </style>

@@ -9,7 +9,8 @@ import SectionLink from '../components/SectionLink.astro'
 import SeriesCard from '../components/SeriesCard.astro'
 import { getPublishedSeries, getStandalonePosts } from '../lib/series'
 import { getPlaylistTracks, getTrackListeningUrl, isPlayableTrack } from '../lib/playlist'
-import { getPinnedPost, getPostTags, getPublishedPosts } from '../lib/posts'
+import { selectHomeArticles } from '../lib/home-articles.mjs'
+import { formatPostDate, getPostDateTime, getPostUrl, getPinnedPost, getPostTags, getPublishedPosts } from '../lib/posts'
 
 const [publishedPosts, series, playlist] = await Promise.all([
   getPublishedPosts(), getPublishedSeries(), getPlaylistTracks(),
@@ -24,16 +25,8 @@ const contentLinks = [
   { href: '/music/', label: '歌曲', count: playlist.length },
 ]
 
-const latestPost = posts[0]
-const featuredPost = await getPinnedPost(posts)
-const pinnedPost = featuredPost?.id !== latestPost?.id ? featuredPost : undefined
-const latestIsPinned = Boolean(latestPost && featuredPost?.id === latestPost.id)
-// Recency and editorial selection are separate entry points, never nested.
-// When one article fills both roles, show it once with both labels.
-const homeArticles = [
-  ...(latestPost ? [{ post: latestPost, kind: 'latest', label: latestIsPinned ? '最新文章 · 置顶' : '最新文章' }] : []),
-  ...(pinnedPost ? [{ post: pinnedPost, kind: 'pinned', label: '置顶推荐' }] : []),
-]
+const pinned = await getPinnedPost(posts)
+const { recent, earlier } = selectHomeArticles(posts, pinned)
 
 const topicCounts = new Map<string, number>()
 for (const post of publishedPosts) {
@@ -60,8 +53,18 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
   <div class="home-lead">
     <div class="journal">
       <section class="home-articles" aria-label="文章">
-        {homeArticles.map(({ post, kind, label }) => <JournalEntry post={post} feature={{ kind, label }} />)}
-        {!homeArticles.length && <p>独立文章正在整理，先去<a href="/articles/">文章目录</a>看看。</p>}
+        {recent.map(post => <JournalEntry post={post} pinned={post.id === pinned?.id} />)}
+        {earlier.length > 0 && (
+          <nav class="earlier" aria-label="此前的文章">
+            {earlier.map(post => (
+              <a href={getPostUrl(post)} data-astro-prefetch>
+                <time datetime={getPostDateTime(post.data.date)}>{formatPostDate(post.data.date)}</time>
+                <span>{post.id === pinned?.id && <small>置顶</small>}{post.data.title}</span>
+              </a>
+            ))}
+          </nav>
+        )}
+        {!recent.length && <p>独立文章正在整理，先去<a href="/articles/">文章目录</a>看看。</p>}
         <nav class="home-articles__archive" aria-label="文章归档">
           <a href="/articles/" data-astro-prefetch>全部 {publishedPosts.length} 篇文章 <span aria-hidden="true">→</span></a>
         </nav>
@@ -114,6 +117,15 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
         </section>
       )}
 
+      <section class="dispatches" aria-labelledby="dispatches-title">
+        <SectionLink id="dispatches-title" title="最近动态" href="/about/#site" label="关于本站" />
+        <ul>
+          <li><time datetime="2026-12-24">12.24</time><span>给<a href="#site-top">页头的小船</a>添了倒影。换到深色模式，天上还能看见星星。</span></li>
+          <li><time datetime="2026-12-16">12.16</time><span>把<a href="/about/#making">湖边的一天</a>放进了时间轴，拖一拖就能从清晨走到夜里。</span></li>
+          <li><time datetime="2026-12-12">12.12</time><span>给<a href="/music/">唱片架</a>画了六张湖景封套。点开封面，可以看大图。</span></li>
+        </ul>
+      </section>
+
       <section class="home-search" aria-label="站内搜索">
         <form action="/search/" method="get" role="search">
           <input id="home-search-input" aria-label="搜索本站" name="q" type="search" autocomplete="off" placeholder="搜索文章、合集和项目" />
@@ -142,6 +154,12 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
     padding-top: .95rem;
   }
   .journal, aside { min-width: 0; }
+  .earlier { border-top: 1px solid var(--color-line); margin-top: 1.65rem; padding-top: .9rem; }
+  .earlier a { display: flex; gap: 1.3rem; align-items: baseline; padding-block: .64rem; color: var(--color-heading); line-height: 1.7; }
+  .earlier a:hover { text-decoration: none; color: var(--color-primary); }
+  .earlier time { font: .78rem var(--font-utility); color: var(--color-muted); white-space: nowrap; }
+  .earlier span { overflow-wrap: anywhere; }
+  .earlier small { color: var(--vermillion); margin-right: .6rem; font-size: .8rem; }
   .home-articles__archive {
     display: flex;
     align-items: center;
@@ -175,6 +193,10 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
   .projects h3 span { font-size: .85rem; font-weight: 400; margin-left: .13rem; color: var(--color-control-border); }
   .stars { font: .8rem/1.5 var(--font-utility); color: var(--color-muted); }
   .projects p { text-wrap: balance; grid-column: 2 / -1; margin: 0; font-size: .855rem; line-height: 1.74; color: var(--color-muted); }
+  .dispatches ul { list-style: none; margin: .85rem 0 0; padding: 0; }
+  .dispatches li { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 1rem; color: var(--color-muted); font-size: .86rem; line-height: 1.82; }
+  .dispatches li + li { margin-top: .75rem; }
+  .dispatches time { font: .78rem var(--font-utility); color: var(--color-secondary); }
   .home-search form { position: relative; display: flex; align-items: center; }
   .home-search input { padding: .55rem 2.7rem .55rem .82rem; border: 1px solid var(--color-line-strong); border-radius: .34rem; font-size: .855rem; background: transparent; min-width: 0; width: 100%; }
   .home-search button { --icon-size: 1.15rem; display: grid; place-content: center; position: absolute; right: 0; width: 2.75rem; }
@@ -190,11 +212,13 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
     aside { grid-row: 2; }
     .home-lead { max-width: 43rem; margin-inline: auto; gap: 2rem; }
     aside { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 2rem; border-top: 1px solid var(--color-line); padding-top: 2rem; }
-    .home-search { grid-column: 1 / -1; }
+    .home-search { align-self: center; }
     aside > * + * { margin-top: 0; }
   }
   @media (max-width: 42rem) {
     .home-lead { padding-top: .6rem; }
+    .earlier { margin-top: 1rem; }
+    .earlier a { flex-direction: column; gap: .35rem; font-size: .93rem; }
     aside { grid-template-columns: minmax(0, 1fr); }
     .listening { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
   }

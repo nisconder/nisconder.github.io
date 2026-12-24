@@ -131,13 +131,17 @@ const isCurrent = (href: string) => {
   }
   .site-nav a:is(:hover, :focus-visible, [aria-current]) { color: var(--color-primary); }
   .site-nav [aria-current] { font-weight: var(--weight-label); }
-  .site-nav [aria-current]::after {
+  .site-nav a::after {
     position: absolute;
     inset: auto 20% 0;
-    height: 1.5px;
-    background: var(--accent);
+    height: 1px;
+    background: currentColor;
     content: '';
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .22s ease-out;
   }
+  .site-nav a:is([aria-current],:hover,:focus-visible)::after { transform: scaleX(1); }
   .site-tools {
     gap: .125rem;
   }
@@ -236,8 +240,8 @@ const isCurrent = (href: string) => {
   }
   [data-home] .site-nav { gap: clamp(.8rem, 2.65vw, 2.2rem); }
   [data-home] .site-nav a { min-height: 3.4rem; padding-inline: 0; min-width: 2rem; letter-spacing: .06em; }
-  .site-nav [aria-current]::after { background: var(--vermillion); }
-  [data-home] .site-nav [aria-current]::after { inset: auto 0 -1px; }
+  .site-nav [aria-current]::after { height: 1.5px; background: var(--vermillion); }
+  [data-home] .site-nav a::after { inset: auto 0 -1px; }
   [data-home] .site-header__signal { background: transparent; }
   .site-tools > .site-search-link { background: none; border: none; padding-inline: .5rem; }
   .search-shortcut { margin-left: 0; background: none; }
