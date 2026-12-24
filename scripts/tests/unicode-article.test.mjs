@@ -8,13 +8,16 @@ const html = read('dist/2026/12/24/2026-12-24-blog160431/index.html')
 test('each Unicode example follows the paragraph introducing its own task', () => {
   let position = html.indexOf('data-reading-body')
   assert.ok(position > 0)
-  for (const marker of ['三个位置都从零开始', '<unicode-offsets ', '先让 Paste X-Ray 找两处不同的零宽字符',
-    '原文件名从头到尾到底有多长', '<unicode-inspector ', '给文件名留 26 字节，能放下多少字',
-    '同时保留扩展名', '<filename-figure ']) {
+  for (const marker of ['<p>', '零宽', '<unicode-offsets ', '</unicode-offsets>', '<h2 ',
+    'href="/unicode-offsets.py"', 'data-language="python"', '<unicode-inspector ',
+    '</unicode-inspector>', '26 字节', '<filename-figure ', '</filename-figure>']) {
     const next = html.indexOf(marker, position + 1)
     assert.ok(next > position, marker)
     position = next
   }
+  const introduction = html.slice(html.indexOf('data-reading-body'), html.indexOf('<unicode-offsets '))
+  assert.match(introduction, /href="https:\/\/nisconder\.github\.io\/paste-xray\/"/)
+  assert.match(introduction, /复制原文/)
   assert.doesNotMatch(html, /unicode-bytes\.c|试试零宽空格/)
 })
 
