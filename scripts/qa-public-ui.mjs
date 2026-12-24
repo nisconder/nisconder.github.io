@@ -33,7 +33,7 @@ async function localPage(width, colorScheme) {
 async function visit(page, path) {
   const response = await page.goto(new URL(path, base).href)
   assert.equal(response?.status(), 200, path)
-  await page.locator('main h1').waitFor()
+  await page.locator('h1').first().waitFor()
 }
 
 async function layouts(theme) {
@@ -65,9 +65,12 @@ async function layouts(theme) {
         const articles = bounds('.home-articles')
         const playlist = bounds('.home-music')
         if (articles && playlist) {
+          const tools = bounds('.site-tools')
+          if (innerWidth <= 720 && bounds('.site-brand').right > tools.left) problems.push('brand overlaps controls')
+          if (innerWidth <= 430 && bounds('.article-panel p').top > 460) problems.push('opening below first screen')
           const projects = bounds('.projects')
           if (!projects || (innerWidth > 928 ? projects.left < articles.right : projects.top < articles.bottom)) problems.push('article and project order')
-          if (playlist.top < Math.max(articles.bottom, projects?.bottom ?? 0)) problems.push('music before developer content')
+          if (innerWidth <= 928 && bounds('journal-switch').top < articles.bottom) problems.push('sidebar before articles')
           if (innerWidth <= 430 && bounds('.post-title').top >= innerHeight - 40) problems.push('article below first screen')
           for (const cover of document.querySelectorAll('.post-cover')) {
             if (cover.clientWidth > articles.width * .36 || cover.clientWidth === 0) problems.push('cover sizing')
@@ -203,6 +206,7 @@ async function interactions(width) {
   await click('[data-software-clear]')
   assert.equal(await input.inputValue(), '')
   await click('.site-brand')
+  await click('[aria-controls="album"]')
   await page.locator('[data-preview-toggle]').waitFor()
   const id = await page.locator('record-turntable').getAttribute('data-track-id')
   const labelPosition = () => page.locator('[data-record-label]').evaluate(el => getComputedStyle(el).backgroundPositionY)

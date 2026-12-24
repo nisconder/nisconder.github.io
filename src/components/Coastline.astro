@@ -1,0 +1,44 @@
+<svg aria-hidden="true" viewBox="0 0 740 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="coast-fade"><stop stop-color="white" stop-opacity="0" /><stop offset=".32" stop-color="white"/><stop offset=".95" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+    <mask id="coast-edges"><rect width="740" height="170" fill="url(#coast-fade)"/></mask>
+    <linearGradient id="coast-bottom" x2="0" y2="1"><stop stop-color="white"/><stop offset=".73" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+    <mask id="coast-base"><rect width="740" height="170" fill="url(#coast-bottom)"/></mask>
+    <pattern id="coast-etch" width="2.7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(42)"><path d="M0 0v7" stroke="currentColor" stroke-width=".78"/></pattern>
+    <pattern id="coast-sea" width="191" height="27" patternUnits="userSpaceOnUse">
+      <path d="M0 0H51m12 0h44m23 0h61M8 5h76m5 0h21m34 1h28M0 9h25m11 0h32m8 0h91m7 0h17M54 13h34m9 0h30M6 15h39m77 1h58M26 20h70m14 0h15m19 0h32M76 23h21m39 1h46" stroke="currentColor" stroke-width=".65"/>
+    </pattern>
+  </defs>
+  <g mask="url(#coast-edges)"><g mask="url(#coast-base)">
+    <circle cx="441" cy="68" r="24" class="orb"/>
+    <g stroke="currentColor" opacity=".34" stroke-width=".65">
+      <path d="M230 59h117m-66-4h81m-52 8h83m128-27h129m-63-4h25m-101 8h44M351 77h57"/>
+    </g>
+    <path d="M0 109Q89 95 140 99T242 91Q270 83 289 86T341 87Q365 80 420 98L473 108Q492 104 515 89T557 76Q598 67 612 78L680 43L745 52V115H0Z" fill="currentColor" opacity=".12"/>
+    <path id="headland" d="M0 79Q80 42 144 78T253 94T373 113Q342 108 281 114L0 117ZM402 115Q487 113 545 88T644 54T748 28V117Z" fill="currentColor" opacity=".14"/>
+    <use href="#headland" fill="url(#coast-etch)"/>
+    <g stroke="currentColor" fill="none" stroke-width=".78">
+      {Array.from({length: 21}, (_,i) => <path opacity={.65-i*.018} d={`M0 ${78+i*1.91}Q${77+i*2} ${46+i*3.26} ${146+i*2} ${78+i*1.85}T${253+i} ${94+i}T373 114 M402 115Q${482+i*2} ${115+i*.05} ${551+i*1.2} ${86+i*1.42}T${650+i*2.3} ${51+i*2.45}T760 ${30+i*3.5}`}/>)}
+    </g>
+    <rect y="114" width="740" height="56" fill="url(#coast-sea)" opacity=".56"/>
+    <path d="M0 114h740" stroke="currentColor" stroke-width=".8"/>
+    <path d="M539 119L575 111 592 101 611 98 649 81 665 78 709 64 740 65V124Z" fill="currentColor" opacity=".21"/>
+    <path d="M539 119L575 111 592 101 611 98 649 81 665 78 709 64 740 65V124Z" fill="url(#coast-etch)"/>
+    <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M322 126h54l-7 5h-39Z" fill="currentColor" stroke-width="1"/>
+      <path d="M349 124V78m0 3-21 42 21-2m3-36 20 37-20-2Z" stroke-width="1.05" fill="var(--color-bg)"/>
+      <path d="M352 88q5 19 0 31l18 2Zm-5 8-12 24 12-1Z" fill="url(#coast-etch)" stroke="none"/>
+      <path d="M310 133h72m-55 3h32m-18 4h36m-51 4h26M438 116h23m-41 3h28m-18 4h33m-36 5h21m-15 6h28" opacity=".66" stroke-width=".83"/>
+      <path d="M243 50q6-1 10 4 2-6 10-8m8-12q4 0 7 3 2-5 7-6m-6 22q4-1 7 2 2-4 6-5" stroke-width="1.18"/>
+    </g>
+  </g></g>
+</svg>
+<style>
+  svg { width: min(64%, 100% - 24rem); height: 100%; position: absolute; z-index: -1; inset: auto 0 0 auto; color: #36576a; }
+  .orb { fill: #da7450; }
+  :global([data-theme="dark"]) svg { color: #94b8ca; }
+  :global([data-theme="dark"]) .orb { fill: #e9dbc0; }
+  @media(max-width: 58rem) { svg { width: min(58%, 100% - 21rem); } }
+  @media(max-width: 45rem) { svg { width: 55%; height: 58%; } }
+  @media(max-width: 42rem) { svg { display: none; } }
+</style>

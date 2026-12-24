@@ -61,7 +61,7 @@ test('built homepage has separate complete article entries, not a nested recomme
 })
 
 test('the same uncropped title style is used for both homepage entries', () => {
-  const rows = readFileSync(new URL('../../src/components/PostRow.astro', import.meta.url), 'utf8')
+  const rows = readFileSync(new URL('../../src/components/JournalEntry.astro', import.meta.url), 'utf8')
   const headingRule = rows.match(/\.post-title\s*\{([^}]+)\}/)?.[1]
   assert.ok(headingRule)
   assert.match(headingRule, /overflow-wrap:\s*anywhere/)

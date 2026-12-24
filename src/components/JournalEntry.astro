@@ -1,0 +1,78 @@
+---
+import { getPostCategory, getPostDateTime, getPostReadingMinutes, getPostTags, getPostUrl, formatPostDate, getPostOpening, type PostEntry } from '../lib/posts'
+import PostCover from './PostCover.astro'
+
+interface Props {
+  post: PostEntry
+  feature: { kind: string; label: string }
+}
+const { post, feature } = Astro.props
+const { title, date } = post.data
+const category = getPostCategory(post)
+const tags = getPostTags(post).filter(tag => tag !== category)
+const href = getPostUrl(post)
+const id = `home-${feature.kind}-title`
+---
+
+<article class:list={['article-panel', `article-panel--${feature.kind}`]} aria-labelledby={id}>
+  <header>
+    <time datetime={getPostDateTime(date)}>{formatPostDate(date).replaceAll('-', ' / ')}</time>
+    {category && <a href={`/articles/?category=${encodeURIComponent(category)}`}>{category}</a>}
+    <span>约 {getPostReadingMinutes(post)} 分钟</span>
+    {feature.label.includes('置顶') && <span class="pinned">
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"><path d="M4 2h8m-7 0v5l-2 3h10l-2-3V2m-3 8v5"/></svg>置顶
+    </span>}
+  </header>
+  <h2 class="post-title" id={id}><a data-astro-prefetch href={href}>{title}</a></h2>
+  {(post.data.cover || post.data.image) && <PostCover post={post} linked />}
+  <p>{getPostOpening(post)}</p>
+  <footer>
+    <a data-astro-prefetch class="primary-link" href={href} aria-label={`阅读全文《${title}》`}>阅读全文 <span aria-hidden="true">→</span></a>
+    {tags.length > 0 && (
+      <nav aria-label={`《${title}》的标签`}>
+        {tags.slice(0, 3).map(tag => <a href={`/search/?q=${encodeURIComponent(tag)}`}>#{tag}</a>)}
+      </nav>
+    )}
+  </footer>
+</article>
+
+<style>
+  .article-panel { display: flow-root; }
+  .article-panel + .article-panel { border-top: 1px solid var(--color-line); margin-top: 1.65rem; padding-top: 2.15rem; }
+  .article-panel :global(.post-cover) { float: right; width: min(30%, 10rem); margin: .3rem 0 .5rem 1rem; }
+  header, footer, .pinned, .primary-link, nav { display: flex; align-items: center; flex-wrap: wrap; }
+  header { font-size: .81rem; color: var(--color-muted); gap: .42rem .95rem; }
+  header > :is(a,span):not(.pinned)::before { content: '·'; margin-right: .95rem; color: var(--color-control-border); }
+  header a { letter-spacing: .045em; }
+  time { font: .8rem/1.65 var(--font-utility); letter-spacing: .02em; }
+  .pinned { gap: .19rem; color: var(--vermillion); }
+  .post-title {
+    margin: .78rem 0 1rem;
+    font: 650 clamp(1.55rem, 2.25vw, 1.94rem)/1.47 var(--font-editorial);
+    letter-spacing: .005em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  a { text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  h2 a { color: inherit; transition: color .18s; }
+  h2 a:hover { color: var(--color-primary); text-decoration: none; }
+  p { color: var(--color-text); font-size: 1.02rem; line-height: 1.97; letter-spacing: .023em; margin: 0; text-wrap: pretty; text-align: justify; overflow-wrap: anywhere; }
+  footer { clear: both; justify-content: space-between; gap: 0 1rem; margin-top: .7rem; font-size: .88rem; }
+  .primary-link { min-height: 2.75rem; gap: .6rem; font-weight: var(--weight-label); }
+  .primary-link span { font-size: 1.1rem; transition: transform .25s ease; }
+  .primary-link:hover span { transform: translateX(.22rem); }
+  nav { gap: .1rem 1rem; font-size: .8rem; }
+  nav a { padding-block: .5rem; color: var(--color-muted); overflow-wrap: anywhere; }
+  nav a:hover { color: var(--color-primary); }
+  @media (max-width: 42rem) {
+    header { gap: .3rem .55rem; font-size: .77rem; }
+    header > :is(a,span):not(.pinned)::before { margin-right: .55rem; }
+    time { font-size: .75rem; }
+    .post-title { text-wrap: pretty; margin: .6rem 0 .78rem; font-size: clamp(1.27rem, 5.72vw, 1.55rem); line-height: 1.5; }
+    p { font-size: .975rem; line-height: 1.9; }
+    .article-panel + .article-panel { margin-top: 1.08rem; padding-top: 1.6rem; }
+    nav { gap: 0 .65rem; font-size: .765rem; }
+    footer { margin-top: .45rem; }
+  }
+</style>

@@ -155,7 +155,7 @@ export function installPublicNavigationPrefetch(document, window) {
   const scheduleHomeArticle = () => {
     cancelAutomatic()
     if (window.location.pathname !== '/' || !permitted()) return
-    const link = document.querySelector('.home-articles .article-panel__body h2 a')
+    const link = document.querySelector('.home-articles .article-panel .post-title a')
     if (!link || automaticTargets.has(link.href) || !window.IntersectionObserver) return
     const href = link.href
     observer = new window.IntersectionObserver((entries) => {

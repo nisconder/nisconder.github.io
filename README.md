@@ -28,7 +28,7 @@
 - 音乐页提供完整歌单、曲目切换与移动端触控操作。
 - 首页、文章、项目、音乐和关于页面均可留言；移动端留言区按需展开并延迟加载。
 - `/admin/` 是统一管理门户，可进入文章管理与 Waline 留言管理。
-- 首页展示开发者简介、GitHub 和联系方式。宽屏并排显示文章与开源项目，窄屏先展示文章。合集和音乐收藏排在其后。
+- 首页按发表时间与置顶设置展示文章开头，合集独立成组。宽屏侧栏可切换图形实验与唱片架，窄屏先展示文章与合集。
 - 搜索页内嵌小型标题、摘要和标签索引，输入即可匹配；正文索引按需加载并复用。歌单与留言等第三方资源继续按需加载。
 
 ## 页面切换与动效
@@ -49,10 +49,10 @@
 
 ## 前台组件与验收
 
-- `HomeMasthead.astro` 负责个人简介和联系方式。`SurfaceViewer.astro` 用 Canvas 绘制 `src/lib/surfaces.ts` 生成的三叶结、莫比乌斯带和径向波。拖动或按方向键旋转，按 Home 复位。图形离开视口或标签页隐藏时暂停绘制。系统开启减少动态效果时默认静止。
+- `HomeMasthead.astro` 展示原头像、站名与简介，`Coastline.astro` 绘制海岸线。`SurfaceViewer.astro` 用 Canvas 绘制 `src/lib/surfaces.ts` 生成的三叶结、莫比乌斯带和径向波。拖动或按方向键旋转，按 Home 复位。图形离开视口或标签页隐藏时暂停绘制。系统开启减少动态效果时默认静止。
 - 关于页的交互实验 `LakesideDemo.astro` 保留湖畔时钟、蓝图、手写站名和邮戳。栏目标题与正文标题复用 `SectionMasthead.astro`。
 - 页头、页脚与关于页通过 `Avatar.astro` 共用原头像。更换头像时更新 `source/img/nisconder-avatar.png`。栏目和项目图标分别在 `SectionIcon.astro` 和 `ProjectIcon.astro` 内，标题与标签的字重统一由 `src/styles/global.css` 控制。
-- 首页与归档共用 `PostRow.astro`。文章封面由 `PostCover.astro` 依次读取 `cover`、`image`、`src/assets/diagrams/<文章 ID>.svg` 和 `src/assets/covers/<文章 ID>.svg`。没有封面时文本自动占满整行。桌面阅读页将封面放在目录上方，细线上的游标指示阅读进度。
+- 首页由 `JournalEntry.astro` 显示正文首段，缺少可用段落时采用摘要。首页只显示作者指定的封面。归档由 `PostRow.astro` 展示文章摘要，归档与详情页的封面由 `PostCover.astro` 依次读取 `cover`、`image`、`src/assets/diagrams/<文章 ID>.svg` 和 `src/assets/covers/<文章 ID>.svg`。没有封面时文本自动占满整行。桌面阅读页将封面放在目录上方，细线上的游标指示阅读进度。
 - 首页项目区最多展示三个有手写介绍的项目。`src/data/software.ts` 中的 `spotlight` 指定优先顺序和简短说明，其余项目按项目页原有顺序补位。语言和星标数来自仓库同步数据。
 
 构建后运行 `node --test scripts/tests/*.test.mjs`。本地生产预览启动后，可以用已有的 Playwright 和 Chrome 检查日夜两种主题、窄屏布局、曲面交互、湖畔时钟、搜索、筛选、唱机入口和文章目录。将下方的依赖路径换成安装了 Playwright 的 node_modules 目录。

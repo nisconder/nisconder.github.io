@@ -145,6 +145,20 @@ export function getPostDescription(post: PostEntry, limit = 160): string {
     : description
 }
 
+// Prefer the author's first paragraph to the metadata used for search and sharing.
+export function getPostOpening(post: PostEntry, limit = 165): string {
+  const body = (post.body ?? '').trim().replace(/^(?:#{1,6}[^\n]*\n\s*)+/, '')
+  const opening = body.split(/\r?\n[ \t]*\r?\n|\n(?=#{1,6} )/, 1)[0]
+  if (!opening || /^(?:```|~~~|!\[|<|\||[-*+] |\d+\. )/.test(opening)) return getPostDescription(post, limit)
+  const text = getPostPlainText({ ...post, body: opening })
+  if (!text) return getPostDescription(post, limit)
+  const chars = Array.from(text)
+  if (chars.length <= limit) return text
+  const prefix = chars.slice(0, limit).join('')
+  const end = prefix.match(/^.+[。！？][”」]?/u)?.[0]
+  return end && end.length > limit / 2 ? end : prefix.trimEnd() + '…'
+}
+
 export function getPostReadingMinutes(post: PostEntry): number {
   const text = getPostPlainText(post)
   const cjkCharacters = text.match(/[\u3400-\u9fff\uf900-\ufaff]/g)?.length ?? 0

@@ -5,16 +5,17 @@ import { chapterLabel } from '../lib/chapter-label'
 
 interface Props {
   series: BlogSeries
+  journal?: boolean
   headingLevel?: 2 | 3
 }
-const { series, headingLevel = 2 } = Astro.props
+const { series, journal = false, headingLevel = 2 } = Astro.props
 const Heading = headingLevel === 3 ? 'h3' : 'h2'
 const preview = series.posts.slice(0, 3)
 const remaining = series.posts.slice(preview.length).map(post => [post.data.title, getPostUrl(post)])
 const pages = Math.ceil(series.posts.length / 3)
 ---
 
-<article class="series-card">
+<article class="series-card" data-journal={journal || undefined}>
   <div class="series-card__intro">
     <p class="series-card__meta">系列笔记 <span>·</span> {series.posts.length} 篇</p>
     <Heading class="series-card__title"><a data-astro-prefetch href={series.href}>{series.data.title}</a></Heading>
@@ -107,4 +108,12 @@ const pages = Math.ceil(series.posts.length / 3)
     .series-card__intro { border-radius: var(--card-radius) var(--card-radius) 0 0; padding: 1.1rem 1.2rem 0.65rem; }
     .series-card__contents { padding: 0.85rem 1.2rem; border: 0; border-block-start: 1px solid var(--color-line); border-radius: 0 0 var(--card-radius) var(--card-radius); }
   }
+  [data-journal] { display: block; background: transparent; border: none; }
+  [data-journal] .series-card__intro { background: none; padding: 0; }
+  [data-journal] .series-card__meta { margin-bottom: .65rem; font-size: .83rem; }
+  [data-journal] .series-card__title { font: 650 clamp(1.35rem,2vw,1.7rem)/1.5 var(--font-editorial); }
+  [data-journal] .series-card__description { color: var(--color-text); font-size: 1rem; line-height: 1.92; }
+  [data-journal] .series-card__open, [data-journal] .series-card__contents p { display: none; }
+  [data-journal] .series-card__contents { margin-top: 1rem; padding: 0; border: 0; background: transparent; }
+  [data-journal] .series-card__paper li a { font-size: .94rem; }
 </style>

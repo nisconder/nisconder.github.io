@@ -1,38 +1,38 @@
 :root {
   view-transition-name: none;
   color-scheme: light;
-  --color-bg: #fcfdff;
+  --color-bg: #fbfaf6;
   --color-canvas: var(--color-bg);
-  --accent: #2355ed;
-  --sunlight: #658bff;
+  --accent: #346074;
+  --sunlight: #cf713f;
   --paper-shadow: none;
   --paper-texture: none;
   --printed-edge: inset 0 0 0 1px #10182a10;
   --color-surface: #ffffff;
-  --color-surface-soft: #f3f5f9;
+  --color-surface-soft: #f2f0ea;
   --color-card: #ffffff;
   --color-field: #ffffff;
-  --color-heading: #10131c;
-  --color-text: #242a37;
-  --color-muted: #586174;
-  --color-line: #dfe3eb;
-  --color-line-strong: #cdd3de;
-  --color-control-border: #858f9f;
-  --color-primary: #2452e2;
-  --color-secondary: #3f5788;
-  --color-primary-soft: #edf2ff;
-  --color-secondary-soft: #eef2fa;
+  --color-heading: #202627;
+  --color-text: #343b3b;
+  --color-muted: #626966;
+  --color-line: #e2e1d9;
+  --color-line-strong: #d2d3c9;
+  --color-control-border: #858d88;
+  --color-primary: #215c78;
+  --color-secondary: #51666e;
+  --color-primary-soft: #e7eff2;
+  --color-secondary-soft: #ecf0ed;
   --color-on-primary: #fff;
   --color-on-secondary: #fff;
   --color-reading: var(--color-primary);
   --color-reading-soft: var(--color-primary-soft);
   --color-on-reading: var(--color-on-primary);
-  --color-reading-panel: #243f85;
+  --color-reading-panel: #244e62;
   --color-on-reading-panel: #fff;
   --color-media: var(--color-secondary);
   --color-media-soft: var(--color-secondary-soft);
   --color-on-media: var(--color-on-secondary);
-  --color-media-panel: #38496c;
+  --color-media-panel: #455762;
   --color-on-media-panel: #fff;
   --card-radius: .7rem;
   --control-radius: .45rem;
@@ -47,7 +47,7 @@
   --site-gutter: clamp(1rem, 4vw, 3rem);
   --content-width: 44rem;
   --discussion-width: var(--frame-width);
-  --frame-width: 70rem;
+  --frame-width: 68rem;
   --header-width: calc(var(--frame-width) + 2 * var(--site-gutter));
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
@@ -60,6 +60,8 @@
   --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
   --weight-title: 600;
   --weight-label: 500;
+  --vermillion: #b44e35;
+  --font-editorial: Georgia, "Iowan Old Style", "Songti SC", "Noto Serif SC", "Source Han Serif SC", STSong, SimSun, serif;
   --font-display: Inter, "Segoe UI Variable Display", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
   --font-body: Inter, "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
   --font-utility: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
@@ -103,25 +105,26 @@ html[data-theme-transition]::view-transition-new(root) {
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --color-bg: #0c0e14;
-  --accent: #7194ff;
-  --sunlight: #b0beff;
+  --color-bg: #13181b;
+  --vermillion: #ce6448;
+  --accent: #86bdd0;
+  --sunlight: #ecbd88;
   --paper-shadow: none;
   --printed-edge: inset 0 0 0 1px #ffffff12;
-  --color-surface: #10141c;
-  --color-surface-soft: #151a24;
-  --color-card: #12161e;
-  --color-field: #0f131a;
-  --color-heading: #f5f7fc;
-  --color-text: #dee3ef;
-  --color-muted: #a0acc0;
-  --color-line: #272e3c;
-  --color-line-strong: #353f51;
-  --color-control-border: #626d81;
-  --color-primary: #8caaff;
-  --color-secondary: #abc0e8;
-  --color-primary-soft: #19294c;
-  --color-secondary-soft: #1c2436;
+  --color-surface: #161c1f;
+  --color-surface-soft: #1b2225;
+  --color-card: #181f22;
+  --color-field: #141a1d;
+  --color-heading: #f4f1e8;
+  --color-text: #dde2df;
+  --color-muted: #a7b0af;
+  --color-line: #2d3639;
+  --color-line-strong: #3a4648;
+  --color-control-border: #748588;
+  --color-primary: #90c4d7;
+  --color-secondary: #acbfc0;
+  --color-primary-soft: #223840;
+  --color-secondary-soft: #233134;
   --color-on-primary: #0e1b31;
   --color-on-secondary: #101523;
   --color-reading-panel: #263964;
@@ -538,6 +541,8 @@ a:hover {
 }
 
 .prose h2 {
+  font-family: var(--font-editorial);
+  font-weight: 650;
   margin-block-start: 2em;
   margin-block-end: 0.85em;
   font-size: var(--title-section);
@@ -707,11 +712,11 @@ a:hover {
 
 @media (prefers-contrast: more) {
   :root {
-    --color-line: #272e3c;
+    --color-line: #2d3639;
   }
 
   :root[data-theme='dark'] {
-    --color-line: #272e3c;
+    --color-line: #2d3639;
   }
 
   .button,

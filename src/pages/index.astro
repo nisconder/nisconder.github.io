@@ -1,10 +1,10 @@
 ---
 import { homeProjects, sortedSoftwareProjects } from '../data/software'
 import BaseLayout from '../layouts/BaseLayout.astro'
-import HomeMasthead from '../components/HomeMasthead.astro'
+import SurfaceViewer from '../components/SurfaceViewer.astro'
 import ProjectIcon from '../components/ProjectIcon.astro'
 import SectionIcon from '../components/SectionIcon.astro'
-import PostRow from '../components/PostRow.astro'
+import JournalEntry from '../components/JournalEntry.astro'
 import RecordTurntable from '../components/RecordTurntable.astro'
 import SectionLink from '../components/SectionLink.astro'
 import SeriesCard from '../components/SeriesCard.astro'
@@ -53,205 +53,199 @@ const searchHref = (query: string) => `/search/?q=${encodeURIComponent(query)}`
 
 <BaseLayout
   title="Nisconder"
-  description="Nisconder 的开源项目、开发工具、计算机系统笔记与个人随笔。"
+  description="Nisconder 的个人博客，写开源工具的开发过程、计算机系统笔记和生活随笔。"
   comments
   commentsTitle="在首页留言"
   commentsDescription="站点建议、想讨论的话题，或简单打个招呼，都可以写在这里。"
 >
-  <HomeMasthead />
-
   <div class="home-lead">
-    <section class="home-articles" aria-labelledby="home-articles-title">
-      <SectionLink icon="writing" id="home-articles-title" title="文章选读"
-        href="/articles/" label={`全部 ${publishedPosts.length} 篇文章`} />
-      {homeArticles.map(({ post, kind, label }) => <PostRow post={post} feature={{ kind, label }} />)}
-      {!homeArticles.length && <p>独立文章正在整理，先去<a href="/articles/">文章目录</a>看看。</p>}
-    </section>
-
-    {homeProjects.length > 0 && (
-      <section class="projects" aria-labelledby="home-projects-title">
-        <SectionLink icon="code" id="home-projects-title" title="开源项目"
-          href="/software/" label={`全部 ${sortedSoftwareProjects.length} 个项目`} />
-        <ul>
-          {homeProjects.map(project => (
-            <li>
-              <a href={project.sourceUrl ?? `/software/#${project.slug}`} rel={project.sourceUrl && 'noopener'} target={project.sourceUrl && '_blank'}>
-                <span class="symbol"><ProjectIcon project={project} /></span>
-                <div>
-                  <h3>{project.name}<svg class="external" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></h3>
-                  <p>{project.summary}</p>
-                  <div class="details">
-                    {project.language && <span><i data-lang={project.language}></i>{project.language}</span>}
-                    <span aria-label={`${project.stars ?? 0} 个 GitHub 星标`}>
-                      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 2.55 5.07 5.6.82-4.06 4 1 5.6L10 14.8l-5.09 2.69 1-5.6-4.06-4 5.6-.82Z"/></svg>
-                      {project.stars ?? 0}
-                    </span>
-                  </div>
-                </div>
-              </a>
-            </li>
-          ))}
-        </ul>
+    <div class="journal">
+      <section class="home-articles" aria-label="文章">
+        {homeArticles.map(({ post, kind, label }) => <JournalEntry post={post} feature={{ kind, label }} />)}
+        {!homeArticles.length && <p>独立文章正在整理，先去<a href="/articles/">文章目录</a>看看。</p>}
+        <nav class="home-articles__archive" aria-label="文章归档">
+          <a href="/articles/" data-astro-prefetch>全部 {publishedPosts.length} 篇文章 <span aria-hidden="true">→</span></a>
+        </nav>
       </section>
-    )}
-  </div>
+      {series.length > 0 && (
+        <section class="collection" aria-label="系列笔记">
+          <SeriesCard series={series[0]} journal />
+          {series.length > 1 && <a href="/series/">全部 {series.length} 个合集 →</a>}
+        </section>
+      )}
+    </div>
 
-  {series.length > 0 && (
-    <section class="home-section" aria-labelledby="home-series-title">
-      <SectionLink icon="series" id="home-series-title" title="系列合集"
-        href="/series/" label={`全部 ${series.length} 个合集`} />
-      <SeriesCard series={series[0]} headingLevel={3} />
-    </section>
-  )}
+    <aside aria-label="站点侧栏">
+      <journal-switch>
+        <div class="tools" hidden>
+          <button type="button" aria-pressed="true" aria-controls="math-plate">图形实验</button>
+          {record && <button type="button" aria-pressed="false" aria-controls="album">唱片架</button>}
+          <button class="expand" type="button" title="全屏查看" aria-label="全屏查看" hidden>
+            <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5"/></svg>
+          </button>
+        </div>
+        <section id="math-plate" aria-label="图形实验">
+          <SurfaceViewer />
+        </section>
+        {record && (
+          <section class="home-music" id="album" aria-label="唱片架">
+            <RecordTurntable track={record} />
+            <ol class="track-links" aria-label="更多歌单选曲" start="2">
+              {moreTracks.slice(0, 3).map((track, index) => (
+                <li>
+                  <a href={getTrackListeningUrl(track)}>
+                    <span>{String(index + 2).padStart(2, '0')}</span>
+                    <strong>{track.title}</strong>
+                    <small>{track.author}</small>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+      </journal-switch>
 
-  {record && (
-    <section class="home-music" aria-labelledby="home-music-title">
-      <SectionLink icon="music" id="home-music-title" title="音乐收藏" href="/music/" label="完整歌单" />
-      <div class="listening">
-        <RecordTurntable track={record} />
-        <ol class="track-links" aria-label="更多歌单选曲" start="2">
-          {moreTracks.slice(0, 3).map((track, index) => (
-            <li>
-              <a href={getTrackListeningUrl(track)}>
-                <span class="track-number" aria-hidden="true">{String(index + 2).padStart(2, '0')}</span>
-                <span><strong>{track.title}</strong><small>{track.author}</small></span>
-                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" fill="none" aria-hidden="true">
-                  <path d={isPlayableTrack(track) ? 'm7 4 13 8-13 8Z' : 'M6 18 18 6M7 6h11v11'} />
-                </svg>
-              </a>
-            </li>
+      {homeProjects.length > 0 && (
+        <section class="projects" aria-labelledby="home-projects-title">
+          <SectionLink id="home-projects-title" title="开源项目"
+            href="/software/" label={`全部 ${sortedSoftwareProjects.length} 个`} />
+          <ul>
+            {homeProjects.map(project => (
+              <li>
+                <a href={project.sourceUrl ?? `/software/#${project.slug}`} rel={project.sourceUrl && 'noopener'} target={project.sourceUrl && '_blank'}>
+                  <span class="symbol"><ProjectIcon project={project} /></span>
+                  <h3>{project.name} <span aria-hidden="true">{project.sourceUrl ? '↗' : '→'}</span></h3>
+                  {project.stars != null && <span class="stars" aria-label={`${project.stars} 个 GitHub 星标`}>☆ {project.stars}</span>}
+                  <p>{project.summary}</p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section class="home-search" aria-label="站内搜索">
+        <form action="/search/" method="get" role="search">
+          <input id="home-search-input" aria-label="搜索本站" name="q" type="search" autocomplete="off" placeholder="搜索文章、合集和项目" />
+          <button aria-label="搜索" type="submit"><SectionIcon name="search" /></button>
+        </form>
+        {querySeeds.length > 0 && (
+          <nav aria-label="常用搜索标签">
+            {querySeeds.map((seed) => <a href={searchHref(seed)}>#{seed}</a>)}
+          </nav>
+        )}
+        <nav class="home-dashboard__index" aria-label="按内容浏览">
+          {contentLinks.map(({ href, label, count }) => (
+            <a href={href}><span>{label}</span><strong>{count}</strong></a>
           ))}
-        </ol>
-      </div>
-    </section>
-  )}
-
-  <section class="home-section home-search" aria-labelledby="home-search-title">
-    <h2 id="home-search-title"><SectionIcon name="search" />站内搜索</h2>
-    <form action="/search/" method="get" role="search">
-      <input id="home-search-input" aria-label="搜索本站" name="q" type="search" autocomplete="off" placeholder="搜索文章、合集和项目" />
-      <button class="button" type="submit">搜索</button>
-    </form>
-    <nav class="home-dashboard__index" aria-label="按内容浏览">
-      {contentLinks.map(({ href, label, count }) => (
-        <a href={href}><span>{label}</span><strong>{count}</strong></a>
-      ))}
-    </nav>
-    {querySeeds.length > 0 && (
-      <nav aria-label="常用搜索标签">
-        {querySeeds.map((seed) => <a href={searchHref(seed)}>#{seed}</a>)}
-      </nav>
-    )}
-  </section>
+        </nav>
+      </section>
+    </aside>
+  </div>
 </BaseLayout>
 
+<script>
+  customElements.define('journal-switch', class extends HTMLElement {
+    connectedCallback() {
+      const controls = this.querySelector<HTMLElement>('.tools')!
+      const choices = controls.querySelectorAll<HTMLButtonElement>('[aria-controls]')
+      const expand = controls.querySelector<HTMLButtonElement>('.expand')!
+      const audio = this.querySelector('audio')
+      const select = (choice: HTMLButtonElement) => {
+        choices.forEach(button => {
+          const selected = button === choice
+          button.setAttribute('aria-pressed', String(selected))
+          this.querySelector<HTMLElement>('#' + button.getAttribute('aria-controls'))!.hidden = !selected
+        })
+        const graph = choice === choices[0]
+        if (graph && audio && !audio.paused) audio.pause()
+        expand.hidden = !graph || !document.fullscreenEnabled
+      }
+      choices.forEach(button => { button.onclick = () => select(button) })
+      expand.onclick = () => {
+        const plot = this.querySelector<HTMLElement>('#math-plate')!
+        plot.requestFullscreen().catch(() => { expand.hidden = true })
+      }
+      controls.hidden = false
+      select(choices[0])
+    }
+  })
+</script>
+
 <style>
-  .home-lead, .home-section { margin-top: clamp(1.5rem, 2.6vw, 2.2rem); }
-  .home-section { content-visibility: auto; contain-intrinsic-size: auto 20rem; }
   .home-lead {
     display: grid;
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-    gap: clamp(1.75rem, 5.8vw, 5.5rem);
+    grid-template-columns: minmax(0, 2.22fr) minmax(0, 1fr);
+    gap: clamp(2.7rem, 6.2vw, 5.9rem);
+    padding-top: .95rem;
   }
-  .home-articles:only-child { grid-column: 1 / -1; }
-  .home-music { container-type: inline-size; }
-  .home-search a { display: inline-flex; min-height: 2.75rem; align-items: center; text-decoration: none; }
-  .home-search a:hover { text-decoration: underline; }
-  .track-links { margin: .6rem 0 0; padding: 0; list-style: none; }
-  .track-links a {
-    display: grid;
-    grid-template-columns: 1.6rem minmax(0, 1fr) auto;
-    gap: .65rem;
+  .journal, aside { min-width: 0; }
+  .home-articles__archive {
+    display: flex;
     align-items: center;
-    padding: .8rem .4rem;
-    color: var(--color-text);
-    text-decoration: none;
+    gap: 1.4rem;
+    font-size: .88rem;
+    margin-top: 1.3rem;
   }
+  .home-articles__archive::before { content: ''; flex: 1; border-top: 1px solid var(--color-line); }
+  a { text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .home-articles__archive a { display: flex; align-items: center; min-height: 2.75rem; gap: .65rem; }
+  .collection { margin-top: 1.15rem; }
+  aside { padding-block: 0 1.4rem; }
+  aside > * + * { margin-top: 2.2rem; }
+  journal-switch { display: block; }
+  .tools:not([hidden]) { display: flex; align-items: center; margin-top: -.63rem; margin-bottom: 1.14rem; border-bottom: 1px solid var(--color-line); gap: 1.3rem; }
+  .tools button, .home-search button {
+    padding: 0;
+    color: var(--color-muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    min-height: 2.68rem;
+    font-size: .925rem;
+    letter-spacing: .04em;
+  }
+  .tools [aria-pressed=true] { box-shadow: 0 1px var(--color-heading); color: var(--color-heading); font-weight: 600; }
+  .tools button:hover { color: var(--color-primary); }
+  .tools .expand { width: 2.25rem; margin-left: auto; }
+  .expand svg { margin-left: auto; }
+  #math-plate:fullscreen { display: grid; align-items: center; padding: 5%; background: var(--color-bg); }
+  .home-music { container-type: inline-size; }
+  .track-links, .projects ul { margin: 0; padding: 0; list-style: none; }
+  .track-links { margin-top: .55rem; }
+  .track-links a { display: grid; grid-template-columns: 1.3rem 1fr auto; align-items: baseline; gap: .55rem; color: var(--color-muted); font-size: .78rem; padding-block: .7rem; }
+  .track-links strong, .track-links small { overflow-wrap: anywhere; }
+  .track-links strong { color: var(--color-heading); font-weight: 500; }
+  .track-links small { max-width: 6rem; font-size: .74rem; }
   .track-links li + li { border-top: 1px solid var(--color-line); }
-  .track-number { color: var(--color-muted); font: italic 1.04rem Georgia, serif; }
-  .track-links strong, .track-links small { display: block; line-height: 1.48; overflow-wrap: anywhere; }
-  .track-links strong { font-size: .9rem; font-weight: var(--weight-label); }
-  .track-links small { margin-top: .2rem; font-size: .78rem; color: var(--color-muted); }
-  .track-links svg {
-    width: 1.85rem;
-    height: 1.85rem;
-    padding: .38rem;
-    border: 1px solid var(--color-line-strong);
-    border-radius: 50%;
-    color: var(--color-primary);
-    transition: color var(--motion-feedback), background-color var(--motion-feedback);
-  }
-  .track-links a:hover svg { background-color: var(--color-primary-soft); border-color: currentColor; }
-  .track-links a:hover, .track-links a:hover svg { color: var(--color-primary); }
-
-  .projects ul { margin: 0; padding: 0; list-style: none; }
-  .projects li + li { border-block-start: 1px solid var(--color-line); }
-  .projects a {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 1rem;
-    align-items: start;
-    padding-block: 1.47rem;
-    text-decoration: none;
-    overflow-wrap: anywhere;
-  }
-  .projects li:first-child a { padding-top: .65rem; }
-  .symbol {
-    --icon-size: 1.36rem;
-    display: grid;
-    place-items: center;
-    border: 1px solid var(--color-line);
-    background: var(--color-card);
-    width: 2.8rem;
-    aspect-ratio: 1;
-    border-radius: .58rem;
-  }
-  .projects li:nth-child(2) .symbol { --color-primary: #8763df; }
-  .projects li:nth-child(3) .symbol { --color-primary: #139985; }
-  .projects h3 { margin: 0; font: 600 1.14rem/1.35 var(--font-display); letter-spacing: -.015em; color: var(--color-heading); }
-  .projects p { margin: .28rem 0 .45rem; line-height: 1.65; font-size: .91rem; color: var(--color-muted); }
-  .projects svg { width: .94rem; height: .94rem; stroke: currentColor; stroke-width: 1.35; stroke-linejoin: round; stroke-linecap: round; fill: none; }
-  .external { display: inline-block; vertical-align: -.05rem; margin-left: .3rem; color: var(--color-control-border); transition: transform .2s ease; }
-  .projects a:hover :is(h3, .external) { color: var(--color-primary); }
-  .projects a:hover .external { transform: translate(2px, -2px); }
-  .details, .details span { display: flex; align-items: center; gap: .36rem; }
-  .details { color: var(--color-muted); gap: 1.25rem; font: .76rem/1.4 var(--font-utility); }
-  .details i { height: .48rem; width: .48rem; border-radius: 50%; background: #5783ba; }
-  .details [data-lang='JavaScript'] { background: #eab837; }
-  .details [data-lang='TypeScript'] { background: #337ac4; }
-  .details [data-lang='Python'] { background: #4a8b95; }
-  .home-music { margin-block-start: 2.4rem; }
-  .listening { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 2rem; }
-  .home-dashboard__index { display: flex; flex-wrap: wrap; gap: 1.5rem; font-size: .86rem; color: var(--color-muted); }
-  .home-dashboard__index a { color: inherit; gap: .55rem; }
-  .home-dashboard__index strong { color: var(--color-heading); font: 500 .86rem var(--font-utility); }
-  .home-dashboard__index a:hover { color: var(--color-primary); }
-  .home-search, .home-search form, .home-search nav { display: flex; align-items: center; }
-  .home-search {
-    contain-intrinsic-size: auto 7rem;
-    flex-wrap: wrap;
-    gap: .5rem 1.8rem;
-    padding: clamp(1rem, 2.7vw, 2rem);
-    background: var(--color-surface-soft);
-    border-radius: var(--card-radius);
-  }
-  .home-search h2 { display: flex; align-items: center; gap: .5rem; margin: 0; font-size: 1.25rem; }
-  .home-search form { flex: 1 1 19rem; min-width: 0; gap: .5rem; }
-  .home-search input { min-width: 0; }
-  .home-search button { flex: none; cursor: pointer; }
-  .home-search nav:not(.home-dashboard__index) { gap: 0 1rem; flex-wrap: wrap; font-size: .84rem; }
-  .home-search a { overflow-wrap: anywhere; }
+  .projects li + li { border-top: 1px dotted var(--color-line-strong); }
+  .projects a { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .25rem .74rem; padding-block: 1.1rem; color: var(--color-heading); overflow-wrap: anywhere; }
+  .projects a:hover { color: var(--color-primary); text-decoration: none; }
+  .symbol { --icon-size: 1.17rem; }
+  .projects h3 { margin: 0; font: 600 1rem/1.5 var(--font-body); color: inherit; letter-spacing: 0; }
+  .projects h3 span { font-size: .85rem; font-weight: 400; margin-left: .13rem; color: var(--color-control-border); }
+  .stars { font: .8rem/1.5 var(--font-utility); color: var(--color-muted); }
+  .projects p { text-wrap: balance; grid-column: 2 / -1; margin: 0; font-size: .855rem; line-height: 1.74; color: var(--color-muted); }
+  .home-search form { position: relative; display: flex; align-items: center; }
+  .home-search input { padding: .55rem 2.7rem .55rem .82rem; border: 1px solid var(--color-line-strong); border-radius: .34rem; font-size: .855rem; background: transparent; min-width: 0; width: 100%; }
+  .home-search button { --icon-size: 1.15rem; display: grid; place-content: center; position: absolute; right: 0; width: 2.75rem; }
+  .home-search nav { display: flex; flex-wrap: wrap; gap: 0 .85rem; margin-block-start: .52rem; }
+  .home-search a { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.25rem; font-size: .8rem; overflow-wrap: anywhere; }
+  .home-search .home-dashboard__index { border-top: 1px solid var(--color-line); padding-top: .8rem; justify-content: space-between; }
+  .home-dashboard__index a { color: var(--color-muted); }
+  .home-dashboard__index strong { color: var(--color-heading); font: 500 .85rem var(--font-utility); }
   @media (max-width: 58rem) {
-    .home-lead, .listening { grid-template-columns: minmax(0, 1fr); }
-    .listening { gap: .5rem; }
+    .home-lead, .journal { grid-template-columns: minmax(0, 1fr); }
+    .home-lead { max-width: 43rem; margin-inline: auto; gap: 2rem; }
+    aside { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 2rem; border-top: 1px solid var(--color-line); padding-top: 2rem; }
+    .home-search { grid-column: 1 / -1; }
+    aside > * + * { margin-top: 0; }
+    .tools:not([hidden]) { margin-top: 0; }
+    .projects { order: -1; }
   }
-  @media (min-width: 42rem) and (max-width: 58rem) {
-    .listening { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.4rem; }
-    .track-links { margin: 0; }
-  }
-  @media (max-width: 38rem) {
-    .home-lead { margin-top: 1rem; }
-    .home-search { flex-direction: column; align-items: stretch; }
-    .home-search form { flex-basis: auto; }
+  @media (max-width: 42rem) {
+    .home-lead { padding-top: .6rem; }
+    aside { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
