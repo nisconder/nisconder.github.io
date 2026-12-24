@@ -53,6 +53,7 @@ export interface SoftwareProject {
   projectUrl?: string
   actionLabel?: string
   reviewPost?: string
+  reviewLabel?: string
   featured?: boolean
   fork?: boolean
   archived?: boolean
@@ -87,6 +88,8 @@ const softwareCatalog: SoftwareProject[] = [
     updatedAt: '2026-08-29',
     sourceUrl: 'https://github.com/nisconder/paste-xray',
     projectUrl: 'https://nisconder.github.io/paste-xray/',
+    reviewPost: '2026-12-24-blog160431',
+    reviewLabel: 'Unicode 详解',
     actionLabel: '在线体验',
   },
   {

@@ -1,6 +1,11 @@
+---
+const sample = '报告e\u0301👩‍💻数据.csv'
+const encoder = new TextEncoder()
+const clusters = Array.from(new Intl.Segmenter('zh', { granularity: 'grapheme' }).segment(sample), x => x.segment)
+---
 <filename-figure role="group" aria-label="按 UTF-8 字节数截断文件名">
   <label>文件名
-    <input type="text" spellcheck="false" autocomplete="off" value={'报告e\u0301👩‍💻数据.csv'} />
+    <input type="text" spellcheck="false" autocomplete="off" value={sample} />
   </label>
   <label>字节上限
     <input type="range" min="0" max="64" step="1" value="26" />
@@ -10,6 +15,31 @@
     <div class="result"><bdi data-result></bdi><span data-used></span></div>
     <div data-hint></div>
   </div>
+  <div class="counts" aria-label="输入原文的长度">
+    <span>UTF-8 字节 <b data-bytes>{encoder.encode(sample).length}</b></span>
+    <span>UTF-16 码元 <b data-units>{sample.length}</b></span>
+    <span>码点 <b data-points>{Array.from(sample).length}</b></span>
+    <span>字素簇 <b data-clusters>{clusters.length}</b></span>
+  </div>
+  <div class="examples">
+    <button type="button" data-sample="hidden">试试零宽空格</button>
+    <button type="button" data-sample="nfc">转为 NFC</button>
+    <button type="button" data-sample="default">恢复默认示例</button>
+  </div>
+  <details>
+    <summary>逐字素查看编码</summary>
+    <table aria-label="输入原文的字素与编码">
+      <thead><tr><th scope="col">字素</th><th scope="col">码点</th><th scope="col">UTF-8 字节</th></tr></thead>
+      <tbody data-rows>
+        {clusters.map(s => <tr>
+          <td>{s}</td>
+          <td>{Array.from(s, c => 'U+' + c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')).join(' ')}</td>
+          <td>{Array.from(encoder.encode(s), n => n.toString(16).toUpperCase().padStart(2, '0')).join(' ')}</td>
+        </tr>)}
+      </tbody>
+    </table>
+    <div data-note></div>
+  </details>
 </filename-figure>
 
 <script>
@@ -54,13 +84,65 @@
     return { out: name, hint: '原名可以完整保留' }
   }
 
+  const labels: Record<string, string> = {
+    ' ': '空格', '\t': '制表符', '\u00A0': '不换行空格', '\u00AD': '软连字符',
+    '\u200B': '零宽空格', '\u200C': '零宽非连接符', '\u200D': '零宽连接符',
+    '\u2060': '单词连接符', '\uFEFF': 'BOM', '\u3000': '全角空格',
+  }
+  const hex = (n: number, width: number) => n.toString(16).toUpperCase().padStart(width, '0')
+
   class FileNameFigure extends HTMLElement {
+    private previous?: string
     connectedCallback() {
       this.addEventListener('input', this.render)
+      this.addEventListener('click', this.example)
       this.render()
     }
     disconnectedCallback() {
       this.removeEventListener('input', this.render)
+      this.removeEventListener('click', this.example)
+    }
+    private example = (event: MouseEvent) => {
+      if (!(event.target instanceof HTMLButtonElement)) return
+      const field = this.querySelector<HTMLInputElement>('input[type=text]')!
+      switch (event.target.dataset.sample) {
+        case 'hidden':
+          field.value = '报告e\u0301👩‍💻\u200B数据.csv'
+          this.querySelector('details')!.open = true
+          break
+        case 'nfc':
+          field.value = field.value.normalize('NFC')
+          break
+        case 'default': {
+          field.value = field.defaultValue
+          const range = this.querySelector<HTMLInputElement>('input[type=range]')!
+          range.value = range.defaultValue
+          break
+        }
+      }
+      this.render()
+    }
+    private inspect(name: string) {
+      let points = 0, count = 0
+      for (const _ of name) points++
+      const rows = document.createDocumentFragment()
+      for (const { segment } of split!.segment(name)) {
+        if (++count > 4096) break
+        if (count > 24) continue
+        const row = document.createElement('tr')
+        const long = segment.length > 64
+        const label = labels[segment] ?? (/^[\p{Cc}\p{Cf}]$/u.test(segment) ? '控制字符' : segment)
+        row.insertCell().textContent = long ? '超长字素' : label
+        row.insertCell().textContent = long ? '已折叠' : Array.from(segment, c => 'U+' + hex(c.codePointAt(0)!, 4)).join(' ')
+        row.insertCell().textContent = long ? bytes(segment) + ' 字节' : Array.from(encoder.encode(segment), n => hex(n, 2)).join(' ')
+        rows.append(row)
+      }
+      this.querySelector('[data-bytes]')!.textContent = String(bytes(name))
+      this.querySelector('[data-units]')!.textContent = String(name.length)
+      this.querySelector('[data-points]')!.textContent = String(points)
+      this.querySelector('[data-clusters]')!.textContent = count > 4096 ? '>4096' : String(count)
+      this.querySelector('[data-rows]')!.replaceChildren(rows)
+      this.querySelector('[data-note]')!.textContent = !count ? '暂无字素' : count > 24 ? '仅列出前 24 个字素簇' : ''
     }
     private render = () => {
       const name = this.querySelector<HTMLInputElement>('input[type=text]')!.value
@@ -70,13 +152,17 @@
       this.querySelector('[data-result]')!.textContent = out ?? 'null'
       this.querySelector('[data-used]')!.textContent = out === null ? '—' : '已用 ' + bytes(out) + ' 字节'
       this.querySelector('[data-hint]')!.textContent = hint
+      if (this.previous !== name) {
+        this.inspect(name)
+        this.previous = name
+      }
     }
   }
   if (split && !customElements.get('filename-figure')) customElements.define('filename-figure', FileNameFigure)
 </script>
 
 <style>
-  filename-figure:not(:defined) { display: none; }
+  filename-figure:not(:defined) :is(label, [role=status], .examples) { display: none; }
   filename-figure { display: grid; gap: .62rem; }
   label, .result { display: flex; align-items: center; gap: .72rem; }
   label { white-space: nowrap; }
@@ -97,4 +183,25 @@
   bdi:empty::before { content: '（空）'; }
   [data-used] { white-space: nowrap; }
   [data-hint], bdi { overflow-wrap: anywhere; }
+  .counts, .examples { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+  .counts { border-top: 1px solid var(--color-line); padding-top: .62rem; }
+  .examples { column-gap: .85rem; }
+  .counts b { color: var(--color-heading); font-family: var(--font-utility); }
+  summary, button { color: var(--color-primary); cursor: pointer; }
+  summary { padding-block: .22rem; }
+  button { background: none; border: 0; padding: .5rem 0; font: inherit; }
+  button:hover { text-decoration: underline; }
+  filename-figure table { display: table; table-layout: fixed; width: 100%; margin: .3rem 0; font-size: inherit; }
+  filename-figure table :global(:is(th,td)) {
+    padding: .26rem .4rem;
+    border: 0;
+    border-bottom: 1px solid var(--color-line);
+    overflow-wrap: anywhere;
+    text-align: start;
+    vertical-align: top;
+  }
+  th:first-child { width: 23%; }
+  th:nth-child(2) { width: 35%; }
+  tbody :global(td:first-child) { color: var(--color-heading); unicode-bidi: isolate; }
+  tbody :global(td:not(:first-child)) { font: .94em/1.55 var(--font-utility); }
 </style>

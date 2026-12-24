@@ -157,7 +157,7 @@ const reviews = new Map((await getPublishedPosts()).map(post => [post.id, getPos
                 GitHub 仓库 <span aria-hidden="true">↗</span>
               </a>
             )}
-            {project.reviewPost && reviews.has(project.reviewPost) && <a href={reviews.get(project.reviewPost)}>开发复盘 <span aria-hidden="true">→</span></a>}
+            {project.reviewPost && reviews.has(project.reviewPost) && <a href={reviews.get(project.reviewPost)}>{project.reviewLabel ?? '开发复盘'} <span aria-hidden="true">→</span></a>}
           </div>
         </article>
       ))}

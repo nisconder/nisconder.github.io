@@ -31,13 +31,15 @@ test('the graph reproduces the article totals, including shorter tiles', () => {
 
 const read = path => readFileSync(new URL('../../' + path, import.meta.url), 'utf8').replaceAll('\r\n', '\n')
 
-test('the download is the complete C program printed in the article and linked in RSS', () => {
-  const program = read('dist/cache-tile.c')
-  assert.match(program, /^#include <stdint.h>/)
-  assert.ok(program.includes('int main(void)'))
-  assert.ok(read('source/_posts/2026-12-24-blog160600.md').includes('```c\n' + program + '```'))
-  assert.ok(read('dist/rss.xml').includes('href="https://nisconder.pages.dev/cache-tile.c"'))
-})
+for (const [id, file] of [['160600', 'cache-tile.c'], ['160431', 'unicode-bytes.c']]) {
+  test(`${file} matches the article and is linked in RSS`, () => {
+    const program = read('dist/' + file)
+    assert.match(program, /^#include /)
+    assert.ok(program.includes('int main(void)'))
+    assert.ok(read('source/_posts/2026-12-24-blog' + id + '.md').includes('```c\n' + program + '```'))
+    assert.ok(read('dist/rss.xml').includes('href="https://nisconder.pages.dev/' + file + '"'))
+  })
+}
 
 test('all C traces in the interactive chart match the independent LRU model scan by scan', () => {
   const samples = [...read('dist/index.html').matchAll(/data-stride="(\d+)" data-runs="([^"]+)"/g)]
