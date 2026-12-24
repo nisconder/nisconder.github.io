@@ -81,6 +81,11 @@ export async function syncGitHubProjects({ outputPath = defaultOutput, now = () 
   const target = outputPath instanceof URL ? fileURLToPath(outputPath) : resolve(outputPath)
   const previous = JSON.parse(await readFile(target, 'utf8'))
   const repositories = await fetchRepositories(options)
+  // This account owns the blog itself. A completely empty response cannot
+  // confirm that every previously listed project has been removed.
+  if (!repositories.length) {
+    throw new Error('Empty GitHub repository response; snapshot retained.')
+  }
   const includesBlog = repositories.some((repo) => repo?.name?.toLowerCase() === BLOG_REPOSITORY && isProjectRepository(repo))
   const ownRepositoryDate = includesBlog ? await fetchLatestCodeCommit(options) : undefined
   const normalized = normalizeRepositories(repositories, ownRepositoryDate)

@@ -274,6 +274,22 @@ test('pagination failures preserve the snapshot and report safe request context'
   assert.deepEqual(await readdir(directory), ['snapshot.json'])
 })
 
+test('an empty first page preserves both the pending and published catalogs', async (t) => {
+  for (const initial of [snapshot([], null), snapshot([{ name: 'reliable' }])]) {
+    const { outputPath } = await temporarySnapshot(t, initial)
+    const before = await readFile(outputPath, 'utf8')
+    await assert.rejects(syncGitHubProjects({ outputPath, fetchImpl: async () => response([]) }), /empty/i)
+    assert.equal(await readFile(outputPath, 'utf8'), before)
+  }
+})
+
+test('a nonempty response with only excluded repositories still removes obsolete projects', async (t) => {
+  const { outputPath } = await temporarySnapshot(t, snapshot([{ name: 'obsolete' }]))
+  const result = await syncGitHubProjects({ outputPath, fetchImpl: async () => response([repo('nisconder')]) })
+  assert.deepEqual(result, { changed: true, count: 0 })
+  assert.deepEqual(JSON.parse(await readFile(outputPath, 'utf8')).repositories, [])
+})
+
 test('HTTP failures on later pages preserve the previous snapshot byte-for-byte', async (t) => {
   const { outputPath } = await temporarySnapshot(t, snapshot([{ name: 'reliable' }]))
   const before = await readFile(outputPath, 'utf8')
