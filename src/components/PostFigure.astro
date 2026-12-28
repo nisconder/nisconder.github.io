@@ -7,7 +7,7 @@ interface Props { post: PostEntry; preview?: boolean }
 const { post, preview = false } = Astro.props
 // Match by stable ID, like PostCover. Only the cache comparison also runs in the feed.
 ---
-{post.id === '2026-12-24-blog160600' && <CacheFigure />}
+{post.id === '2026-12-24-blog160600' && <><slot /><CacheFigure /></>}
 {!preview && post.id === '2026-12-24-blog160500' && <SearchFigure />}
 
 <style is:global>

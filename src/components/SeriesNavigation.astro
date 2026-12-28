@@ -1,24 +1,26 @@
 ---
 import type { BlogSeries } from '../lib/series'
 import { getPostUrl } from '../lib/posts'
-import { chapterLabel } from '../lib/chapter-label'
+import { chapterLabel, seriesChapterName } from '../lib/chapter-label'
 interface Props { series: BlogSeries; postId: string; pagination?: boolean }
 const { series, postId, pagination = false } = Astro.props
 const index = series.posts.findIndex(post => post.id === postId)
+const chapterName = seriesChapterName(series.id, series.posts[index].data.title)
+const position = `第 ${index + 1} / ${series.posts.length} 篇`
 const previous = series.posts[index - 1]
 const next = series.posts[index + 1]
 ---
 
 {pagination ? <nav class="series-pagination" aria-label={`${series.data.title}：合集上一篇与下一篇`}>
-  <p><a data-astro-prefetch href={series.href}>{series.data.title}</a><span>第 {index + 1} / {series.posts.length} 篇</span></p>
+  <p><a data-astro-prefetch href={series.href}>{series.data.title}</a><span>{chapterName ?? position}</span></p>
   <div class="series-pagination__links">
     {previous ? <a data-astro-prefetch href={getPostUrl(previous)} rel="prev"><small>← 合集上一篇</small><strong>{previous.data.title}</strong></a> : <div class="series-pagination__edge"><small>这是合集第一篇</small><a data-astro-prefetch href={series.href}>查看完整目录</a></div>}
     {next ? <a data-astro-prefetch href={getPostUrl(next)} rel="next"><small>合集下一篇 →</small><strong>{next.data.title}</strong></a> : <div class="series-pagination__edge"><small>已到合集最后一篇</small><a data-astro-prefetch href={series.href}>返回合集目录 →</a></div>}
   </div>
 </nav> : <aside class="series-navigation" aria-label={`所属合集：${series.data.title}`} data-reader-exclude>
-  <div class="series-navigation__heading"><span>收录于合集</span><a data-astro-prefetch href={series.href}>{series.data.title}</a></div>
+  <div class="series-navigation__heading"><span>{chapterName ?? '收录于合集'}</span><a data-astro-prefetch href={series.href}>{series.data.title}</a></div>
   <details>
-    <summary><span>第 {index + 1} / {series.posts.length} 篇</span><span class="series-navigation__expand">展开合集目录</span><span class="series-navigation__collapse">收起合集目录</span></summary>
+    <summary><span>{chapterName ? `共 ${series.posts.length} 篇` : position}</span><span class="series-navigation__expand">展开合集目录</span><span class="series-navigation__collapse">收起合集目录</span></summary>
     <ol>
       {series.posts.map(post => {
         const chapter = chapterLabel(post.data.title)
@@ -29,22 +31,27 @@ const next = series.posts[index + 1]
 </aside>}
 
 <style>
-  .series-navigation { padding:1rem 1.25rem; margin-block:0 1.5rem; border:var(--panel-border, 1px solid var(--color-line)); border-radius:var(--panel-radius, var(--card-radius)); background:var(--color-panel-secondary, color-mix(in srgb,var(--color-secondary-soft) 70%,var(--color-card))); }
+  .series-navigation { padding:.45rem .9rem; margin-block:0 1rem; border:var(--panel-border, 1px solid var(--color-line)); border-radius:var(--panel-radius, var(--card-radius)); background:var(--color-panel-secondary, color-mix(in srgb,var(--color-secondary-soft) 70%,var(--color-card))); }
   .series-navigation__heading { display:flex; flex-wrap:wrap; align-items:center; gap:0 .75rem; }
-  .series-navigation__heading > span { color:var(--color-secondary); font-size:.75rem; }
-  .series-navigation__heading a { display:inline-flex; align-items:center; min-height:2.75rem; color:var(--color-text); font-weight:650; text-underline-offset:.25em; overflow-wrap:anywhere; }
-  .series-navigation summary { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; min-height:2.75rem; color:var(--color-secondary); font-size:.8125rem; cursor:pointer; }
+  .series-navigation__heading > span { order:2; margin-inline-start:auto; white-space:nowrap; color:var(--color-primary); font:600 .8rem var(--font-body); }
+  .series-navigation__heading a { display:inline-flex; align-items:center; min-height:2.75rem; color:var(--color-text); font-size:.95rem; font-weight:650; text-decoration:none; overflow-wrap:anywhere; }
+  .series-navigation__heading a:is(:hover,:focus-visible) { text-decoration:underline; text-underline-offset:.25em; }
+  .series-navigation summary { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; min-height:2.75rem; border-block-start:1px solid var(--color-line); color:var(--color-secondary); font-size:.84rem; cursor:pointer; }
   .series-navigation summary::after { margin-inline-start:auto; content:'+'; font:1.2rem var(--font-utility); }
   .series-navigation summary span, .series-pagination__edge a { white-space: nowrap; }
   .series-navigation details[open] summary::after { content:'−'; }
   .series-navigation__collapse, .series-navigation details[open] .series-navigation__expand { display:none; }
   .series-navigation details[open] .series-navigation__collapse { display:inline; }
-  .series-navigation ol { display:grid; gap:.1rem; max-height:24rem; overflow:auto; padding:.75rem 0 0; margin:.25rem 0 0; border-block-start:1px solid var(--color-line); list-style:none; }
-  .series-navigation li { display:grid; grid-template-columns:1.5rem minmax(0,1fr); align-items:baseline; gap:.65rem; }
-  .series-navigation li > span { color:var(--color-muted); font: .75rem/1.6 var(--font-utility); }
-  .series-navigation li a { display:flex; align-items:center; min-height:2.75rem; padding:.45rem .5rem; border-radius:var(--control-radius, .65rem); color:var(--color-text); font-size:.8125rem; text-decoration:none; overflow-wrap:anywhere; }
+  .series-navigation ol { display:grid; gap:.1rem; max-height:min(39svh,21rem); overflow:auto; overscroll-behavior:contain; padding:.75rem 0 8px; margin:.25rem 0 0; border-block-start:1px solid var(--color-line); list-style:none; }
+  .series-navigation li { display:grid; grid-template-columns:2.25rem minmax(0,1fr); align-items:baseline; gap:.18rem; }
+  .series-navigation li > span { padding-inline-start:6px; white-space:nowrap; color:var(--color-muted); font: .75rem/1.6 var(--font-utility); }
+  .series-navigation li a { display:flex; align-items:center; gap:.5rem; min-height:2.75rem; padding:.45rem .5rem; border-radius:var(--control-radius, .65rem); color:var(--color-text); font-size:.8125rem; text-decoration:none; overflow-wrap:anywhere; }
   .series-navigation li a:hover, .series-navigation li a[aria-current] { background:var(--color-card); color:var(--color-secondary); }
   .series-navigation li a[aria-current] { font-weight:700; }
+  .series-navigation li:has(a[aria-current]) { background:color-mix(in srgb,var(--color-primary) 11%,transparent); box-shadow:inset 3px 0 var(--color-primary); border-radius:3px; }
+  .series-navigation li:has(a[aria-current]) > span { color:var(--color-primary); }
+  .series-navigation li:has(a[aria-current]) a { background:none; }
+  .series-navigation li a[aria-current]::after { content:'本篇'; margin-inline-start:auto; font:500 .74rem var(--font-body); color:var(--color-primary); white-space:nowrap; }
   .series-pagination { padding-block:1.5rem; border-block-start:1px solid var(--color-line); }
   .series-pagination > p { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.5rem 1rem; margin:0 0 .75rem; font-size:.8125rem; }
   .series-pagination > p a { display:inline-flex; align-items:center; min-height:2.75rem; color:var(--color-secondary); text-underline-offset:.25em; }

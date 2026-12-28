@@ -31,7 +31,7 @@ const playable = isPlayableTrack(track)
     {playable && <button class="turntable__surface" type="button" data-disc-surface aria-label={`播放《${track.title}》`} hidden={!studio}></button>}
   </div>
   <div class="turntable__notes">
-    <div>
+    <div class="turntable__metadata">
       <p>{studio ? '当前曲目' : <span data-preview-status role="status">歌单选曲</span>}{studio && <span class="turntable__position" data-disc-position></span>}</p>
       {studio ? (
         <h2 class="turntable__track" title={track.title} data-disc-title>{track.title}</h2>
@@ -451,13 +451,27 @@ const playable = isPlayableTrack(track)
       align-items: center;
       gap: .45rem;
     }
-    .turntable[data-mode='preview'] .turntable__notes p {
+    .turntable[data-mode='preview']:not([data-feedback]) .turntable__metadata p {
       position: absolute;
       width: 1px;
       height: 1px;
       overflow: hidden;
       clip-path: inset(50%);
     }
+    .turntable[data-mode='preview'][data-feedback] .turntable__metadata {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .turntable[data-mode='preview'][data-feedback] .turntable__metadata p {
+      order: 1;
+      color: #ffdbab;
+      letter-spacing: 0;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+    .turntable[data-mode='preview'][data-feedback] .turntable__metadata p::before,
+    .turntable[data-mode='preview'][data-feedback] [data-disc-artist] { display: none; }
     .turntable[data-mode='preview'] .turntable__track { font-size: .85rem; margin: 0 0 .18rem; }
     .turntable[data-mode='preview'] :is(.turntable__track, [data-disc-artist]) {
       white-space: nowrap;

@@ -12,6 +12,7 @@ const { title, date } = post.data
 const category = getPostCategory(post)
 const tags = getPostTags(post).filter(tag => tag !== category)
 const href = getPostUrl(post)
+const readLabel = `阅读全文《${title}》`
 const id = `home-${post.id}-title`
 ---
 
@@ -27,9 +28,11 @@ const id = `home-${post.id}-title`
   <h2 class="post-title" id={id}><a data-astro-prefetch href={href}>{title}</a></h2>
   {(post.data.cover || post.data.image) && <PostCover post={post} linked />}
   <p>{getPostOpening(post)}</p>
-  <PostFigure post={post} preview />
+  <PostFigure post={post} preview>
+    <a data-astro-prefetch class="opening-link" href={href} aria-label={readLabel}>阅读全文 <span aria-hidden="true">→</span></a>
+  </PostFigure>
   <footer>
-    <a data-astro-prefetch class="primary-link" href={href} aria-label={`阅读全文《${title}》`}>阅读全文 <span aria-hidden="true">→</span></a>
+    <a data-astro-prefetch class="primary-link" href={href} aria-label={readLabel}>阅读全文 <span aria-hidden="true">→</span></a>
     {tags.length > 0 && (
       <nav aria-label={`《${title}》的标签`}>
         {tags.slice(0, 3).map(tag => <a href={`/search/?q=${encodeURIComponent(tag)}`}>#{tag}</a>)}
@@ -75,11 +78,31 @@ const id = `home-${post.id}-title`
   nav { gap: .1rem 1rem; font-size: .8rem; }
   nav a { padding-block: .5rem; color: var(--color-muted); overflow-wrap: anywhere; }
   nav a:hover { color: var(--color-primary); }
+  .opening-link { display: none; }
+  @media (max-width: 58rem) {
+    /* Only a feed figure supplies this extra slot. Keep one visible reading action. */
+    .article-panel:has(> .opening-link) { text-wrap: balance; }
+    p:has(+ .opening-link) { display: inline; }
+    .opening-link {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      min-height: 2.75rem;
+      gap: .3rem;
+      margin-inline-start: .5rem;
+      color: var(--color-primary);
+      font: 600 .88rem var(--font-body);
+    }
+    .opening-link span { font-size: 1.15rem; }
+    .opening-link ~ footer .primary-link { display: none; }
+    .opening-link + :global(cache-figure) { margin-top: .48rem; }
+  }
   @media (max-width: 42rem) {
     header { gap: .3rem .55rem; font-size: .77rem; }
     header > :is(a,span):not(.pinned)::before { margin-right: .55rem; }
     time { font-size: .75rem; }
     .post-title { margin: .6rem 0 .78rem; font-size: clamp(1.17rem, 5.12vw, 1.55rem); line-height: 1.5; }
+    .article-panel:has(> .opening-link) .post-title { margin-block-end: .5rem; }
     p { font-size: .975rem; line-height: 1.9; }
     .article-panel + .article-panel { margin-top: 1.08rem; padding-top: 1.6rem; }
     nav { gap: 0 .65rem; font-size: .765rem; }

@@ -483,6 +483,11 @@ const interestPoints = await getInterestJourney('article', post, postSeries[0])
     font-weight: var(--weight-label);
   }
 
+  .reading-guide--mobile nav a[aria-current='location'] {
+    box-shadow: inset 2px 0 var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface-soft));
+  }
+
   .reading-guide__back {
     display: inline-flex;
     min-height: 2.75rem;
@@ -532,6 +537,7 @@ const interestPoints = await getInterestJourney('article', post, postSeries[0])
     }
 
     .reading-guide--mobile {
+      position: relative;
       border: 1px solid var(--color-line);
       border-radius: var(--control-radius);
       background: var(--color-surface-soft);
@@ -574,8 +580,8 @@ const interestPoints = await getInterestJourney('article', post, postSeries[0])
       transform: rotate(225deg);
     }
 
-    .reading-guide--mobile[open] summary {
-      border-block-end: 1px solid var(--color-line-strong);
+    .reading-guide--mobile[open] {
+      border-radius: var(--control-radius) var(--control-radius) 0 0;
     }
 
     .reading-guide__mobile-label,
@@ -592,7 +598,14 @@ const interestPoints = await getInterestJourney('article', post, postSeries[0])
     }
 
     .reading-guide--mobile nav {
+      /* Keep the prose and reading progress fixed while the menu is open. */
+      position: absolute;
+      inset-inline: -1px;
+      inset-block-start: 100%;
       max-height: min(55svh, 22rem);
+      border: 1px solid var(--color-line);
+      border-radius: 0 0 var(--control-radius) var(--control-radius);
+      background: var(--color-surface-soft);
       padding: 0.45rem;
       overflow-y: auto;
       overscroll-behavior: contain;
@@ -665,6 +678,7 @@ const interestPoints = await getInterestJourney('article', post, postSeries[0])
     const currentLabels = [...root.querySelectorAll('[data-current-heading]')]
     const mobileToc = root.querySelector('[data-mobile-toc]')
     const topLink = root.querySelector('[data-reading-top]')
+    let openedDirectory
 
     let bodyStart = 0
     let bodyEnd = 1
@@ -700,13 +714,33 @@ const interestPoints = await getInterestJourney('article', post, postSeries[0])
       })
     }
 
+    // Reposition once on open. Never chase the reader's own scrolling through the list.
+    const revealCurrent = (details, viewportHeight) => {
+      const series = details !== mobileToc
+      const list = details.querySelector(series ? ':scope > ol' : ':scope > nav')
+      if (!list) return
+      const current = list.querySelector('a[aria-current]')
+      if (!current) {
+        list.scrollTop = 0
+        return
+      }
+      const box = list.getBoundingClientRect()
+      const row = current.getBoundingClientRect()
+      const offset = row.top - box.top - (box.height - row.height) / 2
+      if (row.top < box.top || row.bottom > box.bottom) list.scrollTop += offset
+      // A series card can start near the bottom of a short screen. Keep its
+      // summary reachable, without moving the page for the sticky article TOC.
+      if (series && box.bottom > viewportHeight - 12 && box.top > 80) {
+        window.scrollBy({ top: Math.min(box.bottom - viewportHeight + 12, box.top - 80), behavior: 'instant' })
+      }
+    }
+
     const update = () => {
       updateFrame = 0
       if (signal.aborted || !root.isConnected) return
       const scrollY = window.scrollY
       const viewportHeight = window.innerHeight
       const nextWidth = window.innerWidth
-      if (topLink) topLink.hidden = scrollY <= viewportHeight
       if (nextWidth !== viewportWidth) {
         viewportWidth = nextWidth
         measurementPending = true
@@ -724,6 +758,9 @@ const interestPoints = await getInterestJourney('article', post, postSeries[0])
         }))
       }
 
+      if (openedDirectory?.open) revealCurrent(openedDirectory, viewportHeight)
+      openedDirectory = undefined
+      if (topLink) topLink.hidden = scrollY <= viewportHeight
       const readingLine = scrollY + viewportHeight * 0.32
       const ratio = (readingLine - bodyStart) / Math.max(bodyEnd - bodyStart, 1)
       setProgress(Math.round(Math.min(1, Math.max(0, ratio)) * 100))
@@ -751,7 +788,13 @@ const interestPoints = await getInterestJourney('article', post, postSeries[0])
     // Width is checked in the read phase; height-only changes need no remeasure.
     window.addEventListener('resize', queueUpdate, { passive: true, signal })
     // Details before the prose move its start without resizing the prose itself.
-    root.addEventListener('toggle', queueMeasurement, { capture: true, signal })
+    root.addEventListener('toggle', ({ target }) => {
+      if (target instanceof HTMLDetailsElement && target.open &&
+          (target === mobileToc || target.matches('.series-navigation details'))) {
+        openedDirectory = target
+      }
+      queueMeasurement()
+    }, { capture: true, signal })
     if ('ResizeObserver' in window) {
       // The first notification follows natural layout. Do not read even the
       // viewport dimensions while the initial script is binding a dirty page.

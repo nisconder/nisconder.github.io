@@ -20,14 +20,23 @@ export function bindRecordPreview(deck: HTMLElement, audio: HTMLAudioElement, si
   let request = 0
   let passingAudio = false
   const options = { signal }
+  const narrow = deck.ownerDocument.defaultView?.matchMedia('(max-width: 365px)')
+  const updateStatus = () => {
+    const message = narrow?.matches && state === 'error' ? '播放失败'
+      : narrow?.matches && state === 'loading' ? '缓冲中'
+      : previewStates[state][1]
+    if (status.textContent !== message) status.textContent = message
+  }
+  narrow?.addEventListener('change', updateStatus, options)
   const show = (next: keyof typeof previewStates) => {
     state = next
-    const [action, message] = previewStates[next]
+    const [action] = previewStates[next]
     deck.toggleAttribute('data-playing', next === 'playing')
+    deck.toggleAttribute('data-feedback', next === 'loading' || next === 'error')
     button.setAttribute('aria-label', action + '《' + title + '》')
     surface.setAttribute('aria-label', action + '《' + title + '》')
     label.textContent = action
-    status.textContent = message
+    updateStatus()
   }
 
   const toggle = async () => {

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import test from 'node:test'
+import { seriesChapterName } from '../../src/lib/chapter-label.ts'
 import { resolvePublishedSeries } from '../../src/lib/series-order.mjs'
 
 const post = (id, data = {}) => ({
@@ -100,15 +101,29 @@ test('the collection listing sorts by title with an ID tie breaker, never by cha
   assert.deepEqual(result.map((entry) => entry.id), ['c', 'a', 'b'])
 })
 
-test('imported ICS notes link to the live collection without overriding its configurable sequence', () => {
+test('other collections and unnumbered additions keep their configured position', () => {
+  assert.equal(seriesChapterName('other', '专题 00：概览'), undefined)
+  assert.equal(seriesChapterName('other', '专题 10：实验'), undefined)
+  assert.equal(seriesChapterName('other', '附录：术语'), undefined)
+  assert.equal(seriesChapterName('ics-8086', '补充练习'), undefined)
+})
+
+test('ICS notes retain chapter numbering and the final collection links without a duplicate introduction', () => {
   const postDirectory = new URL('../../source/_posts/', import.meta.url)
   const files = readdirSync(postDirectory).filter((name) => /^ics-8086-.*\.md$/.test(name))
   assert.equal(files.length, 18)
   for (const file of files) {
     const markdown = readFileSync(new URL(file, postDirectory), 'utf8')
+    const title = markdown.match(/^title: "(.+)"\r?$/m)?.[1]
+    assert.ok(title, file)
+    const number = file.split('-')[2]
+    const name = number === '00' ? '导读' : number === '99' ? '附录' : `第 ${Number(number)} 章`
+    assert.equal(seriesChapterName('ics-8086', title), name, file)
     assert.doesNotMatch(markdown, /\[(?:上一篇|下一篇)\]\([^)]*\)|^- (?:上一篇|下一篇)：\[/m, file)
-    assert.match(markdown, /^> \[合集目录\]\(\/series\/ics-8086\/\)\r?$/m, file)
+    assert.doesNotMatch(markdown, /^> (?:\*\*ICS 与 8086 汇编复习|\[合集目录\])/m, file)
     assert.match(markdown, /## 系列导航\r?\n\r?\n- \[合集目录\]\(\/series\/ics-8086\/\)/, file)
+    if (number !== '00') assert.match(markdown, /^- \[系列导读\]\(\/2026\/10\/30\/ics-8086-00-overview\/\)/m, file)
+    if (number !== '99') assert.match(markdown, /^- \[考前速查与易错点\]\(\/2026\/10\/30\/ics-8086-99-review-checklist\/\)/m, file)
     assert.doesNotMatch(markdown, /\[系列导读与完整目录\]/, file)
   }
 })

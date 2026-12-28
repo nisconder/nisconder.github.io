@@ -105,6 +105,18 @@ async function layouts(theme) {
             if (playlist.bottom > bounds('aside[aria-label="站点侧栏"]').top + 1) problems.push('player overlaps sidebar')
           } else if (playlist.bottom > articles.top || playlist.height > 90) problems.push('compact player layout')
           if (innerWidth <= 430 && bounds('.post-title').top >= innerHeight - 40) problems.push('article below first screen')
+          for (const panel of document.querySelectorAll('.article-panel')) {
+            const actions = [...panel.querySelectorAll('a[aria-label^="阅读全文"]')].filter(a => a.offsetWidth)
+            if (actions.length !== 1 || actions[0].href !== panel.querySelector('.post-title a').href) {
+              problems.push('expected one visible reading link to the article')
+              continue
+            }
+            const chart = panel.querySelector('cache-figure')?.getBoundingClientRect()
+            const action = actions[0].getBoundingClientRect()
+            if (chart && (innerWidth <= 928 ? action.bottom > chart.top : action.top < chart.bottom)) {
+              problems.push('reading link on wrong side of the figure')
+            }
+          }
           for (const cover of document.querySelectorAll('.post-cover')) {
             if (cover.clientWidth > articles.width * .36 || cover.clientWidth === 0) problems.push('cover sizing')
           }
@@ -388,7 +400,68 @@ async function interactions(width) {
   await page.close()
 }
 
+async function readingAndPreview(width, theme) {
+  const page = await localPage(width, theme)
+  await page.setViewportSize({ width, height: width === 320 ? 640 : 844 })
+  await visit(page, '/')
+  await page.locator('[data-preview-toggle]').waitFor()
+  const player = page.locator('.home-music')
+  const idle = await player.boundingBox()
+  // Trigger the UI event without requesting any audio.
+  await page.locator('audio').first().evaluate(audio => audio.dispatchEvent(new Event('error')))
+  const feedback = page.locator('[data-preview-status]')
+  assert.match(await feedback.innerText(), /播放失败|无法播放/)
+  assert.ok(await feedback.evaluate(node => {
+    const row = node.parentElement
+    return row.clientHeight > 1 && row.scrollWidth <= row.clientWidth + 1 &&
+      getComputedStyle(row).clipPath === 'none'
+  }), 'the error is visible in the compact player')
+  assert.ok(Math.abs((await player.boundingBox()).height - idle.height) <= 1, 'status keeps player height')
+  assert.equal(await player.locator('[data-disc-artist]').isVisible(), false)
+  await page.locator('audio').first().evaluate(audio => audio.dispatchEvent(new Event('pause')))
+  assert.ok(await player.locator('[data-disc-artist]').isVisible())
+
+  async function openAtCurrent(selector, list) {
+    const disclosure = page.locator(selector)
+    await disclosure.locator('summary').press('Enter')
+    await page.waitForFunction(selector => {
+      const box = document.querySelector(selector)
+      const current = box?.querySelector('a[aria-current]')?.getBoundingClientRect()
+      const bounds = box?.getBoundingClientRect()
+      return current?.height && current.top >= Math.max(0, bounds.top) - 1 &&
+        current.bottom <= Math.min(innerHeight, bounds.bottom) + 1
+    }, selector + ' > ' + list)
+  }
+
+  await visit(page, '/2026/10/30/ics-8086-10-debug-assembly-labs/')
+  assert.match(await page.locator('.series-navigation').innerText(), /第 10 章/)
+  assert.doesNotMatch(await page.locator('.prose').innerText(), /^ICS 与 8086 汇编复习 · 第/)
+  await visit(page, '/2026/10/30/ics-8086-99-review-checklist/')
+  await openAtCurrent('.series-navigation details', 'ol')
+  assert.match(await page.locator('.series-navigation a[aria-current]').innerText(), /考前速查/)
+
+  await visit(page, '/2026/12/24/2026-12-24-blog160431/')
+  const heading = page.locator('.prose :is(h2,h3)[id]').nth(-3)
+  const hash = await heading.evaluate(h => {
+    h.scrollIntoView({ block: 'start', behavior: 'instant' })
+    return '#' + h.id
+  })
+  await page.waitForFunction(hash =>
+    document.querySelector('[data-mobile-toc] [aria-current]')?.getAttribute('href') === hash, hash)
+  const position = () => heading.evaluate(h => [scrollY, h.getBoundingClientRect().top])
+  const original = await position()
+  await openAtCurrent('[data-mobile-toc]', 'nav')
+  assert.deepEqual(await position(), original, 'only the sticky list scrolls')
+  await page.keyboard.press('Escape')
+  assert.ok(await page.locator('[data-mobile-toc] summary:focus').count())
+  assert.deepEqual(await position(), original, 'closing the list keeps the reading position')
+  await page.close()
+  console.log(width, theme, 'reading and compact player passed')
+}
+
 try {
+  await readingAndPreview(320, 'light')
+  await readingAndPreview(390, 'dark')
   for (const width of [390, 1440]) await mastheadMotion(width)
   for (const theme of ['light', 'dark']) await layouts(theme)
   for (const width of [320, 1280]) await articleFigures(width)

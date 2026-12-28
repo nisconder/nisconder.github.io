@@ -248,33 +248,60 @@ test('the home record starts on actual playback and stops on buffering, pause an
   const deck = new Element()
   deck.dataset.previewSrc = '/example.mp3'
   deck.ownerDocument = new EventTarget()
+  const narrow = Object.assign(new EventTarget(), { matches: false })
+  deck.ownerDocument.defaultView = Object.assign(new EventTarget(), { matchMedia: () => narrow })
   const nodes = new Map(['preview-toggle', 'disc-surface', 'control-label', 'preview-status', 'disc-title']
     .map(key => ['[data-' + key + ']', new Element()]))
+  nodes.get('[data-disc-title]').textContent = '测试曲目'
   deck.querySelector = selector => nodes.get(selector)
   const audio = new Element('audio')
   audio.paused = true
   audio.currentTime = 0
   audio.play = () => { audio.paused = false; return Promise.resolve() }
   audio.pause = () => { audio.paused = true; audio.dispatchEvent(new Event('pause')) }
-  bindRecordPreview(deck, audio, new AbortController().signal)
+  const controller = new AbortController()
+  bindRecordPreview(deck, audio, controller.signal)
   const spinning = () => deck.hasAttribute('data-playing')
+  const feedback = () => deck.hasAttribute('data-feedback')
+  const status = () => nodes.get('[data-preview-status]').textContent
   const tap = selector => nodes.get(selector).dispatchEvent(new Event('click'))
   assert.equal(audio.src, undefined)
   assert.equal(spinning(), false)
+  assert.equal(feedback(), false)
   tap('[data-disc-surface]')
   assert.equal(audio.src, deck.dataset.previewSrc)
   assert.equal(spinning(), false, 'a play request alone does not start the animation')
+  assert.equal(feedback(), true)
+  assert.equal(status(), '正在缓冲…')
   audio.dispatchEvent(new Event('playing'))
   assert.equal(spinning(), true)
+  assert.equal(feedback(), false)
   audio.dispatchEvent(new Event('waiting'))
   assert.equal(spinning(), false)
+  assert.equal(feedback(), true)
   audio.dispatchEvent(new Event('playing'))
   tap('[data-preview-toggle]')
   assert.equal(audio.paused, true)
   assert.equal(spinning(), false)
+  assert.equal(feedback(), false)
   audio.dispatchEvent(new Event('error'))
   assert.equal(spinning(), false)
+  assert.equal(feedback(), true)
+  assert.equal(status(), '音频暂时无法播放')
   assert.equal(nodes.get('[data-control-label]').textContent, '重试')
+  narrow.matches = true
+  narrow.dispatchEvent(new Event('change'))
+  assert.equal(status(), '播放失败')
+  assert.equal(nodes.get('[data-preview-toggle]').getAttribute('aria-label'), '重试《测试曲目》')
+  tap('[data-preview-toggle]')
+  assert.equal(status(), '缓冲中')
+  tap('[data-preview-toggle]')
+  assert.equal(feedback(), false, 'cancel restores the artist row')
+  audio.dispatchEvent(new Event('error'))
+  controller.abort()
+  narrow.matches = false
+  narrow.dispatchEvent(new Event('change'))
+  assert.equal(status(), '播放失败', 'a disconnected preview ignores later viewport changes')
 })
 
 test('deep links select the requested record without autoplay and tolerate stale song ids', async () => {
