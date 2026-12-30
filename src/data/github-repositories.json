@@ -1,7 +1,7 @@
 {
   "version": 1,
   "owner": "nisconder",
-  "syncedAt": "2026-12-29T19:14:02.740Z",
+  "syncedAt": "2026-12-30T16:16:34.258Z",
   "repositories": [
     {
       "id": 1449359414,
@@ -152,7 +152,7 @@
       "sourceUrl": "https://github.com/nisconder/npm-safe",
       "projectUrl": "https://www.npmjs.com/package/@npm-safe/core",
       "language": "TypeScript",
-      "stars": 10,
+      "stars": 9,
       "createdAt": "2026-07-29T10:29:10Z",
       "pushedAt": "2026-12-29T11:37:38Z",
       "topics": [
@@ -195,7 +195,7 @@
       "sourceUrl": "https://github.com/nisconder/npm-safe-forDSH",
       "projectUrl": "https://www.npmjs.com/package/@npm-safe/dsh-tool-npm-safe",
       "language": "JavaScript",
-      "stars": 5,
+      "stars": 4,
       "createdAt": "2026-08-19T12:27:29Z",
       "pushedAt": "2026-12-29T11:44:33Z",
       "topics": [
