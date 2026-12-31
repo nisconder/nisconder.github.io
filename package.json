@@ -6,7 +6,8 @@
   "scripts": {
     "predev": "node scripts/prepare-static.mjs",
     "dev": "astro dev",
-    "prebuild": "node scripts/prepare-static.mjs",
+    "lint": "node --test scripts/tests/site-config.test.mjs",
+    "prebuild": "npm run lint && node scripts/prepare-static.mjs",
     "build": "astro build",
     "build:series": "node scripts/build-series.mjs",
     "preview": "astro preview",

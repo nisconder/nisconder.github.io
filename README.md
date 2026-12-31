@@ -286,6 +286,8 @@ Cloudflare Pages 连接 `nisconder/nisconder.github.io`，生产分支为 `main`
 
 站点的规范地址由 `astro.config.mjs` 的 `site` 决定。再次换域名时还需要同步 `static/robots.txt` 和 `source/admin/config.yml` 中的展示地址。OAuth 和 Waline 后端保持独立部署，新域名下的管理员登录仍需单独验证；如后端限制来源域名，应更新其白名单，而不是盲目替换 OAuth 回调。
 
+`npm run lint` 离线检查 robots 的 Sitemap 和 Decap 的 `site_url`、`display_url`，也随 `npm run build` 在复制静态资源前执行。检查只比较公开站点地址，允许独立的认证服务和历史 RSS GUID。
+
 RSS 正文从 Markdown 渲染结果生成，不包含网页目录或阅读进度控件。`src/lib/feed-identity.ts` 保留迁移前两篇文章的原 GUID，仅文章链接切到新域名；新文章使用不依赖域名的标识。请勿为了清除旧域名文字而改写历史 GUID。
 
 订阅地址为 `https://nisconder.pages.dev/rss.xml`，包含所有已发布文章的全文（包括合集章节），排除草稿，按发布日期倒序排列；合集排序和文章置顶不会改变 RSS 顺序。页面提供完整的订阅自动发现地址，Pages 为 RSS 返回 `application/rss+xml` 并要求缓存重新验证。正文链接与图片地址以文章地址为基准补全，查询参数中的 HTML 转义只处理一次。
