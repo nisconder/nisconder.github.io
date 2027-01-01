@@ -15,7 +15,7 @@
     "netlify": "npm run build"
   },
   "dependencies": {
-    "astro": "7.2.6"
+    "astro": "7.5.4"
   },
   "overrides": {
     "anymatch": {
